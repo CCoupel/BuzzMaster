@@ -22,10 +22,10 @@ const cat = { icon: '🎬', label: 'Expression' }
 const order = (el, sels) => sels.map((s) => [...el.querySelectorAll('*')].indexOf(el.querySelector(s)))
 
 describe('RoueTv tablette — disposition B (#329)', () => {
-  it('ordre : indice, plateau, annonce, zone de la roue, cagnotte de mon équipe seule', () => {
+  it('ordre : catégorie (zone 1), carte de la présentation (zone 2), plateau, annonce, zone de la roue, cagnotte de mon équipe seule', () => {
     const { container } = render(<RoueTv gameState={gs()} teams={teams} catMeta={cat} isVPlayer teamName="Rouges" onStop={() => {}} />)
     const root = container.querySelector('[data-testid="roue-vp"]')
-    const idx = order(root, ['.roue-vp-hint', '.roue-bonus-wrap', '.roue-vp-info', '.roue-vp-zone', '.roue-vp-mybank'])
+    const idx = order(root, ['.roue-vp-z1', '.roue-vp-z2 .roue-vp-pres', '.roue-bonus-wrap', '.roue-vp-info', '.roue-vp-zone', '.roue-vp-mybank'])
     expect(idx.every((i) => i >= 0)).toBe(true)
     expect([...idx].sort((a, b) => a - b)).toEqual(idx)
   })
@@ -54,12 +54,38 @@ describe('RoueTv tablette — disposition B (#329)', () => {
     fireEvent.click(getByRole('button', { name: /Arrêter la roue/ }))
     expect(onStop).toHaveBeenCalledTimes(1)
   })
-  it('CSS : hauteur de zone fixe, indice centré, aucun défilement', () => {
+  it('CSS (M2 A) : zones SPEEDY, présentation en clamp(1.2rem, 3.5vh, 3rem), plateau sans plafond 40cqh, aucune marge fixe de 3.2rem', () => {
     const css = readFileSync(join(here, 'RoueTv.css'), 'utf8')
-    expect(css).toMatch(/\.roue-vp-zone \{[^}]*flex: 0 0 auto;/)
-    expect(css).toMatch(/\.roue-vp-strip \.roue-vp-zone \{ height: calc\(var\(--vp-cw\) \* 0\.731/)
-    expect(css).toMatch(/\.roue-vp-hint \{[^}]*justify-content: center/)
+    expect(css).toMatch(/\.roue-vp-z1 \{ height: 10vh;/)
+    expect(css).toMatch(/\.roue-vp-z2 \{ height: 10vh;[^}]*width: 90%/)
+    expect(css).toMatch(/\.roue-vp-z4 \{ height: 25vh;[^}]*width: 95%/)
+    expect(css).toMatch(/\.roue-vp-pres \{[^}]*font-size: clamp\(1\.2rem, 3\.5vh, 3rem\)/)
+    expect(css).toMatch(/\.roue-vp-pres-card \{[^}]*padding: 1\.5vh 3vw/)
+    expect(css).not.toMatch(/3\.2rem/)
     expect(css).not.toMatch(/overflow(-x|-y)?\s*:\s*(auto|scroll)/)
+    const board = readFileSync(join(here, 'RoueGameBoard.css'), 'utf8')
+    expect(board).not.toMatch(/40cqh/)
+    expect(board).toMatch(/\.rgb-tablet \{ --rgb-cs: min\(calc\(\(100cqw - 28px\) \/ 14 - 3px\), calc\(\(100cqh - 9px\) \/ 4\)\)/)
+  })
+  it('CSS : aucune taille de texte fixe en rem sur la tablette (clamp / vh / vw seulement)', () => {
+    const css = readFileSync(join(here, 'RoueTv.css'), 'utf8')
+    const rules = (css.match(/[^{}]*\.roue-vp[^{}]*\{[^}]*\}/g) || [])
+    expect(rules.length).toBeGreaterThan(10)
+    for (const r of rules) {
+      for (const m of r.matchAll(/font-size:\s*([^;}]+)/g)) {
+        expect(m[1].trim(), r).not.toMatch(/^[\d.]+rem$/)
+      }
+    }
+  })
+  it('catégorie : en zone 1 (paysage), répétée dans la carte (portrait) ; sans présentation, zone 2 vide', () => {
+    const a = render(<RoueTv gameState={gs()} teams={teams} catMeta={cat} isVPlayer teamName="Rouges" />)
+    expect(a.container.querySelector('.roue-vp-z1.has-pres')).not.toBeNull()
+    expect(a.container.querySelector('.roue-vp-pres-card .roue-vp-cat-card').textContent).toMatch(/Expression/)
+    cleanup()
+    const b = render(<RoueTv gameState={gs({ question: { TYPE: 'ROUE' } })} teams={teams} catMeta={cat} isVPlayer teamName="Rouges" />)
+    expect(b.container.querySelector('.roue-vp-z1.has-pres')).toBeNull()
+    expect(b.container.querySelector('.roue-vp-z1 .roue-vp-cat').textContent).toMatch(/Expression/)
+    expect(b.container.querySelector('.roue-vp-pres-card')).toBeNull()
   })
   it('CSS : bandeau tablette = chaîne TV (cadre 0,731 × case, ruban 84 %, cellules top/bottom 0) en unités de la zone (cqw)', () => {
     const css = readFileSync(join(here, 'RoueTv.css'), 'utf8')

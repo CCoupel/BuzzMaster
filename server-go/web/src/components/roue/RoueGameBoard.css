@@ -8,7 +8,8 @@
 @supports (height: 1cqh) {
   .rgb-tv { --rgb-cs: min(6vw, calc((100cqh - 1.5vh) / 4)); }
   .rgb-tv.rgb-arc { --rgb-cs: min(4.9vw, calc((100cqh - 1.5vh) / 4)); }
-  .rgb-tablet { --rgb-cs: min(calc((100cqw - 28px) / 14 - 3px), calc((40cqh - 9px) / 4)); }
+  /* v13.1.1 (#329, M2 A) : le plateau remplit sa zone (conteneur `.roue-bonus-wrap`, comme `.roue-mid` sur la TV) — plus de plafond à 40 % de l'écran. */
+  .rgb-tablet { --rgb-cs: min(calc((100cqw - 28px) / 14 - 3px), calc((100cqh - 9px) / 4)); }
 }
 .rgb-admin { --rgb-cs: 2.1rem; gap: 3px; }
 .rgb-cell { display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: calc(var(--rgb-cs) * 0.62); border-radius: 0.5vh; background: rgba(255, 255, 255, 0.04); color: #111827; }
