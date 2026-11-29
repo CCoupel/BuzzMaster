@@ -1,6 +1,15 @@
 # Changelog des Contrats API
 
 ---
+## [20261129-b] — v13.1.1 — Tablette Roue : zones générales (#329, documentation)
+
+`roue.md` §12, ligne « Tablettes ». **Aucun BREAKING**, documentation seule (aucune donnée ni action nouvelle).
+- **[CHANGED — documentation]** L'indice n'est plus « sur sa propre ligne au-dessus du plateau, comme sur la TV » :
+  la tablette suit les zones générales des tablettes (maquette `v13.1.1/ui/vplayer_roue__general_layout.html`).
+  Catégorie en zone 1, présentation dans une carte en zone 2 (catégorie dans la carte en portrait), plateau, annonce
+  et lettres en zone 3, roue et cagnotte de l'équipe du joueur en zone 4. La partie roue et l'arrêt sont inchangés.
+
+---
 ## [20261129-a] — v13.1.1 — Composant `Wheel` : bandeau en perspective (#330)
 
 `wheel-component.md` §10 (nouveau). **Aucun BREAKING.**
