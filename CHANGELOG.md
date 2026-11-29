@@ -20,8 +20,7 @@ Deux corrections visuelles sur la Roue de la Fortune, côté interface seulement
   zone 1 (10 % de la hauteur) badges joueur / équipe et catégorie ; zone 2 la présentation dans la carte de la question (fond translucide, bordure
   arc-en-ciel), sur 2 lignes au plus : la zone grandit plutôt que de laisser la carte déborder. Le texte est au corps de la question SPEEDY sur grand écran
   (`clamp(1,2 rem ; 3,5 vh ; 3 rem)`, au lieu de 17 px fixes) ; à 1024 px de large et moins, SPEEDY réduit le sien (1,4 rem puis 1 rem), la Roue garde
-  ce `clamp` : elle reste plus lisible en portrait et sur tablette, mais sur un téléphone en paysage elle peut être un peu plus petite que SPEEDY
-  (plancher de 1,2 rem, soit 19,2 px contre 22,4 px). Zone 3 le plateau, l'annonce et les lettres ;
+  ce `clamp` (plancher 1,2 rem, soit 19,2 px ; 3,5 vh au-delà de 548 px de haut). Zone 3 le plateau, l'annonce et les lettres ;
   zone 4 (25 %) la roue et la cagnotte de mon équipe seule. En portrait, la catégorie passe dans la carte (quand la question a une présentation). Tous les textes de la tablette grandissent
   avec l'écran (plus de taille fixe) et le plateau remplit sa zone au lieu d'être plafonné à 40 % de la hauteur. Le comportement de la zone de la roue (mouvement,
   arrêt à pleine vitesse, calque tapable) est inchangé ; l'arc occupe désormais 17,5 % de la hauteur de l'écran de jeu (17 % en portrait) au lieu de toute la
