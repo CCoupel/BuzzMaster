@@ -5,7 +5,7 @@
   "branch": "milestone/v13.1.1",
   "version": "13.1.1",
   "started_at": "2026-11-29T16:10:00Z",
-  "updated_at": "2026-11-29T16:20:00Z",
+  "updated_at": "2026-11-29T19:15:00Z",
   "cycles": 0,
   "issue_nums": [
     329,
@@ -21,6 +21,19 @@
     "plan": {
       "status": "completed",
       "report": "_work/reports/plan-20261129-v13.1.1-r2.md"
+    },
+    "dev": {
+      "status": "completed"
+    },
+    "review": {
+      "status": "completed"
+    },
+    "qa": {
+      "status": "completed"
+    },
+    "qualif": {
+      "status": "completed",
+      "version": "13.1.1.5"
     }
   },
   "cadrage": {
@@ -41,7 +54,7 @@
     "current": "LOT-1",
     "items": {
       "LOT-1": {
-        "status": "pending",
+        "status": "completed",
         "issues": [
           330,
           329
