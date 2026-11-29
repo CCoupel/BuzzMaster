@@ -9,21 +9,23 @@ Deux corrections visuelles sur la Roue de la Fortune, côté interface seulement
 ### Changed
 
 - **Bandeau de la Roue en perspective (#330)** — sur la TV et sur la tablette joueur, le bandeau est vu comme une roue de la tranche :
-  case sous le pointeur pleine luminosité et légèrement agrandie (+6 %), cases voisines plus étroites, moins hautes et assombries (14° par case),
-  masquées au-delà d'environ 6 cases. Le mouvement (lancement, croisière, freinage, bascule de 600 ms) est inchangé.
-  Le bandeau de la RAFALE alphabétique, l'arc et le rendu réduit (aperçu de l'éditeur, essai des réglages) restent plats.
+  case sous le pointeur pleine luminosité et légèrement plus haute (+6 %, en hauteur seulement, effet qui s'estompe dès une case d'écart), cases voisines plus étroites, moins hautes et assombries (14° par case),
+  masquées au-delà d'environ 6 cases. Le mouvement (lancement, croisière, freinage) est inchangé, et la bascule garde sa durée de 600 ms.
+  Le bandeau de la RAFALE alphabétique et le rendu réduit (aperçu de l'éditeur, essai des réglages) restent plats ; l'arc est inchangé.
 - **Bandeau de la tablette : même système d'affichage que la TV (#330)** — cadre, ruban (84 % du cadre) et cases se dimensionnent comme sur la TV,
   les unités de l'écran TV étant converties en unités de la zone tablette à partir de la largeur de case (10 % de la largeur de la zone en paysage,
-  18 % en portrait mobile). À largeur égale, une case a donc la même proportion qu'à la TV (environ 1,6 fois plus large que haute en 16:9)
-  et la hauteur de la zone suit la case au lieu d'un pourcentage de l'écran.
+  18 % en portrait, sur tout appareil). À largeur égale, une case a donc la même proportion qu'à la TV (environ 1,6 fois plus large que haute en 16:9)
+  et la hauteur de la zone suit la case au lieu de remplir toute la place restante.
 - **Tablette joueur de la Roue en mise en page générale VPlayer (#329)** — mêmes quatre zones que la question SPEEDY, en unités d'écran :
   zone 1 (10 % de la hauteur) badges joueur / équipe et catégorie ; zone 2 la présentation dans la carte de la question (fond translucide, bordure
   arc-en-ciel), sur 2 lignes au plus : la zone grandit plutôt que de laisser la carte déborder. Le texte est au corps de la question SPEEDY sur grand écran
   (`clamp(1,2 rem ; 3,5 vh ; 3 rem)`, au lieu de 17 px fixes) ; à 1024 px de large et moins, SPEEDY réduit le sien (1,4 rem puis 1 rem), la Roue garde
-  ce `clamp` et reste donc plus lisible. Zone 3 le plateau, l'annonce et les lettres ;
-  zone 4 (25 %) la roue et la cagnotte de mon équipe seule. En portrait, la catégorie passe dans la carte. Tous les textes de la tablette grandissent
-  avec l'écran (plus de taille fixe) et le plateau remplit sa zone au lieu d'être plafonné à 40 % de la hauteur. La zone de la roue (bandeau,
-  perspective, arc, arrêt à pleine vitesse) est inchangée. En portrait téléphone, le plateau reste limité par ses 14 colonnes (≈ 22 px par case).
+  ce `clamp` : elle reste plus lisible en portrait et sur tablette, mais sur un téléphone en paysage elle peut être un peu plus petite que SPEEDY
+  (plancher de 1,2 rem, soit 19,2 px contre 22,4 px). Zone 3 le plateau, l'annonce et les lettres ;
+  zone 4 (25 %) la roue et la cagnotte de mon équipe seule. En portrait, la catégorie passe dans la carte (quand la question a une présentation). Tous les textes de la tablette grandissent
+  avec l'écran (plus de taille fixe) et le plateau remplit sa zone au lieu d'être plafonné à 40 % de la hauteur. Le comportement de la zone de la roue (mouvement,
+  arrêt à pleine vitesse, calque tapable) est inchangé ; l'arc occupe désormais 17,5 % de la hauteur de l'écran de jeu (17 % en portrait) au lieu de toute la
+  place restante, pour laisser sa place à la cagnotte. En portrait téléphone, le plateau reste limité par ses 14 colonnes (≈ 22 px par case).
 
 ### Added
 
