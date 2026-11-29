@@ -2,7 +2,7 @@
 
 Historique des versions du projet BuzzControl.
 
-## [13.1.1] - 2026-11-29 — Roue en perspective et tablette Roue recentrée (#329, #330)
+## [13.1.1] - 2026-11-29 — Roue en perspective et tablette Roue en mise en page SPEEDY (#329, #330)
 
 Deux corrections visuelles sur la Roue de la Fortune, côté interface seulement (aucun changement serveur ni protocole).
 
