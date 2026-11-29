@@ -140,6 +140,7 @@
 - **v12.1.0 (#309)** : la carte passe à **5 paramètres** — maximum, pas, BANQUEROUTE, PERDU **et BONUS** (0–4) —, en deux groupes Points / Cases spéciales ; ce sont les **réglages par défaut** des questions ROUE. La règle « 4 paramètres » ci-dessus est remplacée par celle-ci. _(v12.1.0, wheel_bonus, GATE 2 LOT-2, 2026-11-21)_
 ## vplayer_roue (tablette)
 - Plateau sur toute la largeur ; paysage et portrait. _(v12.0.0, #144, GATE 1.5, 2026-11-16)_
+- Cagnotte de mon équipe seule, en bas de la tablette. _(v13.1.1, #329, M1 B, 2026-11-29)_
 
 ## Roue de la Fortune — mécanique (v12.1.0)
 - Pas de manche « bonus final », pas de round spécial, pas de lettres offertes (R S T L N E) : #146 et #148 fermées « not planned ». _(v12.1.0, cadrage, 2026-11-21)_
@@ -189,3 +190,6 @@
 
 ## picto (TV, tablettes, admin, anim)
 - Pas de « Trouvé par » ni de points dans la zone réponse ou sur les tablettes : une seule équipe joue la question. La TV montre le mot seul. Le crédit se voit par l'animation de points commune (`TvPointsAward`, #265), avec le montant réellement crédité. L'issue « Trouvé » (sans « par … ») ne reste que sur l'admin et l'anim. _(v13.0.0, LOT-2.3, revue M1, décision utilisateur 2026-11-24)_
+
+## Wheel (bandeau en perspective, TV et tablette)
+- Perspective du bandeau pour la Roue de la Fortune (TV et tablette), jamais pour la RAFALE alphabétique, qui reste plate. _(v13.1.1, #330, P1/P2, 2026-11-29)_
