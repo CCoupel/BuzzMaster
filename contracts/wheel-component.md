@@ -197,9 +197,9 @@ Révision du 2026-11-29, **additive** (aucun BREAKING). Maquette validée :
 `docs/mockup/v13.1.1/ui/tv_wheel_strip__perspective.html` (14° par case).
 
 - Prop ajoutée, facultative : **`perspective`** — `false` (défaut : bandeau plat, rendu inchangé) ou `true`. Sans effet
-  en `layout="arc"` et en `size="compact"` (rendus inchangés). Activée par les écrans TV : `RoueTv` (branche TV) et
-  `RafaleLetterWheel` sur la TV. Sur la tablette joueur : selon le point P1 du plan v13.1.1 (défaut recommandé :
-  non activée, la tablette garde le bandeau plat).
+  en `layout="arc"` et en `size="compact"` (rendus inchangés). Activée **par la Roue de la Fortune seulement** :
+  `RoueTv` la passe à `FortuneWheel` sur la TV **et** sur la tablette joueur (décisions utilisateur P1 / P2 du
+  2026-11-29). `RafaleLetterWheel` (RAFALE alphabétique) ne l'active pas : bandeau plat inchangé.
 - Géométrie (fonction pure exportée par `geometry.js`, testée sans DOM) — pour une cellule à la distance signée `d`
   (en cases, dans `]-n/2, n/2]`) du pointeur, angle `θ = d × α`, `α = 14°` :
   - cellule cachée si `|θ| ≥ 0,98 × 90°` ;

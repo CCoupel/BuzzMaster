@@ -5,8 +5,8 @@
 
 `wheel-component.md` §10 (nouveau). **Aucun BREAKING.**
 - **[NEW]** Prop facultative `perspective` (défaut `false`) de `Wheel` : bandeau vu de la tranche (14° par case,
-  k 0,28, assombrissement 0,51), pour `layout="strip"` et `size="tv"` seulement. Activée sur la TV (Roue de la Fortune,
-  RAFALE alphabétique) ; tablette selon le point P1 du plan v13.1.1.
+  k 0,28, assombrissement 0,51), pour `layout="strip"` et `size="tv"` seulement. Activée par la Roue de la Fortune
+  (TV et tablette joueur) ; la RAFALE alphabétique reste plate (décisions P1 / P2 du 2026-11-29).
 - **[NEW]** Fonction pure de placement d'une cellule en perspective dans `geometry.js` (testée sans DOM).
 
 ---
