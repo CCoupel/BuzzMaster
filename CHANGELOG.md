@@ -31,6 +31,10 @@ Deux corrections visuelles sur la Roue de la Fortune, côté interface seulement
 - Prop `perspective` du composant `Wheel` (facultative, `false` par défaut) et fonctions pures `stripPerspective` / `signedDistance`
   (`contracts/wheel-component.md` §10).
 
+### Tests / CI
+
+- **Tests Go flaky « TempDir RemoveAll cleanup: directory not empty » (#325)** — les sauvegardes d'arrière-plan du moteur (`safeGo`) sont désormais comptées (`game.WaitBackgroundSaves`) et les tests de `game` et `server` attendent leur fin avant le nettoyage du dossier temporaire (`bgTempDir`) ; aucun changement de comportement en production.
+
 ## [13.1.0] - 2026-11-26 — Rafale Picto, Pool Picto, présélection des gagnants au crédit, sécurité des dépendances Go (#318, #321, #322, #324, #326)
 
 Cette version ajoute le type Rafale Picto (#318) et le Pool Picto avec génération IA (#324), corrige le décompte Picto sur la tablette du dessinateur (#326), et ajoute la présélection des gagnants au crédit (#321) ; la mise à jour x/net est en #322.

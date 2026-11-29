@@ -272,7 +272,7 @@ func TestHTTPServer_LightingConfig_EnvOverride_NeverWritesToDisk(t *testing.T) {
 		t.Errorf("BUZZCONTROL_HUE_API_KEY ne doit JAMAIS être recopiée dans le champ persisté api_key, got %q", got)
 	}
 
-	diskPath := t.TempDir() + "/unused" // sanity: on ne connaît pas le chemin réel de config.Save() ici,
+	diskPath := bgTempDir(t) + "/unused" // sanity: on ne connaît pas le chemin réel de config.Save() ici,
 	_ = diskPath                        // la garantie testée est l'absence de la clé dans le struct en mémoire post-Save,
 	// qui EST ce que config.Save() sérialise — un struct sans la clé ne peut
 	// pas l'écrire sur disque, quel que soit le chemin réel.

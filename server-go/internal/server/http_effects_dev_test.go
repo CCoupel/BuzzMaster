@@ -38,7 +38,7 @@ func devEff(id, moment string) string {
 func devEffectsServer(t *testing.T) (*HTTPServer, string) {
 	t.Helper()
 	srv, _ := setupTestHTTPServer(t)
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	native := fstest.MapFS{
 		"pul.yaml": {Data: []byte(devEff("pul", "chrono"))},
 		"cal.yaml": {Data: []byte(devEff("cal", "calm"))},

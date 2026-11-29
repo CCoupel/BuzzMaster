@@ -1,7 +1,7 @@
 // #285 (v11.4.0, LOT-4, révision 2 du contrat — 0ee50546) — complément de spécification par la frontière HTTP :
 // DELETE refusé en 409 quand SEUL l'historique référence la catégorie, noms réservés Windows refusés en 400,
 // clé Unicode (« CINÉMA ») acceptée de bout en bout. Source : contracts/http-endpoints.md §POST/DELETE /api/categories.
-// Aucun symbole du dev : HTTP + JSON brut + méthodes existantes du moteur. Préfixe tw285. Fixtures sous t.TempDir().
+// Aucun symbole du dev : HTTP + JSON brut + méthodes existantes du moteur. Préfixe tw285. Fixtures sous bgTempDir(t).
 package server
 
 import (

@@ -36,8 +36,53 @@ const DefaultTickInterval = time.Second
 // fn's error return, if any, is also logged, which most existing call
 // sites did not do before (errors were silently discarded by `go
 // e.SaveXxx()` — a bare `go` statement drops return values).
+// bgSaveTracker counts the in-flight safeGo goroutines so that callers who
+// own the files those saves write to (tests removing a TempDir, #325) can wait
+// for them to finish. Production never waits: the counter is a mutex-guarded
+// integer, negligible next to the disk write it tracks.
+type bgSaveTracker struct {
+	mu   sync.Mutex
+	cond *sync.Cond
+	n    int
+}
+
+var bgSaves = func() *bgSaveTracker {
+	t := &bgSaveTracker{}
+	t.cond = sync.NewCond(&t.mu)
+	return t
+}()
+
+func (t *bgSaveTracker) add() {
+	t.mu.Lock()
+	t.n++
+	t.mu.Unlock()
+}
+
+func (t *bgSaveTracker) done() {
+	t.mu.Lock()
+	t.n--
+	if t.n == 0 {
+		t.cond.Broadcast()
+	}
+	t.mu.Unlock()
+}
+
+// WaitBackgroundSaves blocks until every background save started through
+// safeGo has finished (including saves chained from another one, since a
+// child is counted before its parent completes). Meant for tests: call it
+// before the directory the saves write into is removed.
+func WaitBackgroundSaves() {
+	bgSaves.mu.Lock()
+	for bgSaves.n > 0 {
+		bgSaves.cond.Wait()
+	}
+	bgSaves.mu.Unlock()
+}
+
 func safeGo(name string, fn func() error) {
+	bgSaves.add()
 	go func() {
+		defer bgSaves.done()
 		defer recoverBackgroundPanic(name)
 		if err := fn(); err != nil {
 			log.Printf("[Engine] background %s failed: %v", name, err)

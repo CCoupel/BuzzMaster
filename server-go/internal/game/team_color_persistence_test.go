@@ -19,7 +19,7 @@ import (
 // TestTeam_ColorName_SurvivesSaveLoadRoundtrip verifies COLOR_NAME survives a full
 // SetTeams → SaveTeams → (fresh engine) LoadTeams round-trip.
 func TestTeam_ColorName_SurvivesSaveLoadRoundtrip(t *testing.T) {
-	teamsPath := filepath.Join(t.TempDir(), "teams.json")
+	teamsPath := filepath.Join(bgTempDir(t), "teams.json")
 
 	e1 := NewEngine()
 	e1.SetTeamsPath(teamsPath)
@@ -61,7 +61,7 @@ func TestTeam_ColorName_SurvivesSaveLoadRoundtrip(t *testing.T) {
 // COLOR_NAME) still round-trips cleanly — COLOR_NAME stays empty, no panic, no
 // spurious value introduced by the save/load path.
 func TestTeam_ColorName_AbsentForLegacyTeam(t *testing.T) {
-	teamsPath := filepath.Join(t.TempDir(), "teams.json")
+	teamsPath := filepath.Join(bgTempDir(t), "teams.json")
 
 	e1 := NewEngine()
 	e1.SetTeamsPath(teamsPath)

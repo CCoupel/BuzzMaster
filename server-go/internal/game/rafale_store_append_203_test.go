@@ -180,7 +180,7 @@ func TestAppendRafaleQuestions_EmptyBatch_NoOp(t *testing.T) {
 // its own brief window during which a concurrent Load could observe a
 // count strictly between before/after).
 func TestAppendRafaleQuestions_ConcurrentReader_NeverObservesPartialWrite(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	reservoirPath := filepath.Join(dir, "reservoir.json")
 
 	writer := NewEngine()
@@ -309,7 +309,7 @@ func TestAppendRafaleQuestions_ConcurrentWithUpsert_NoDeadlockNoDuplicateID(t *t
 // generated question must be indiscernible from a hand-entered one (contract
 // §9 "Migration et compatibilité").
 func TestAppendRafaleQuestions_JSONRoundTrip(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	reservoirPath := filepath.Join(dir, "reservoir.json")
 
 	e := NewEngine()

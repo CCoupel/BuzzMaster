@@ -44,9 +44,9 @@ func newStopTestServer(t *testing.T) (*HTTPServer, int) {
 	// the internal once.Do has already fired before SetInstance is used.
 	// Isolate from the tracked fixture (bugfix #143) — see
 	// setupTestHTTPServer's comment in http_test.go for why.
-	t.Chdir(t.TempDir())
+	t.Chdir(bgTempDir(t))
 	_ = config.Get()
-	dataDir := t.TempDir()
+	dataDir := bgTempDir(t)
 	cfg := &config.Config{
 		Server: config.ServerConfig{HTTPPort: port},
 		Storage: config.StorageConfig{
@@ -170,9 +170,9 @@ func TestHTTPServerStop_GracefulDrain(t *testing.T) {
 
 	// Minimal config. Isolate from the tracked fixture (bugfix #143) — see
 	// setupTestHTTPServer's comment in http_test.go for why.
-	t.Chdir(t.TempDir())
+	t.Chdir(bgTempDir(t))
 	_ = config.Get()
-	dataDir := t.TempDir()
+	dataDir := bgTempDir(t)
 	cfg := &config.Config{
 		Server: config.ServerConfig{HTTPPort: port},
 		Storage: config.StorageConfig{

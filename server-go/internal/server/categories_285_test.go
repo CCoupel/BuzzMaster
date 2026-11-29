@@ -5,7 +5,7 @@
 //
 // RÈGLE docs/TEST_PROCEDURE.md §2.3 : aucun symbole du dev — uniquement HTTP + JSON brut + méthodes EXISTANTES du
 // moteur (SetPhase, AddGameEvent, SetHistoryPath, SaveHistory, UpsertRafaleQuestion, SnapshotRafaleReservoir…) ;
-// le fichier compile avant le code et échoue à l'exécution (RED). Fixtures sous t.TempDir() uniquement. Préfixe tw285.
+// le fichier compile avant le code et échoue à l'exécution (RED). Fixtures sous bgTempDir(t) uniquement. Préfixe tw285.
 package server
 
 import (

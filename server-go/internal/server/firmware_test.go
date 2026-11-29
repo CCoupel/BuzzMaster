@@ -17,7 +17,7 @@ func makeFirmwareData(size int) []byte {
 }
 
 func TestFirmwareManager_IsOutdated(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	fm := NewFirmwareManager(dir, "3.1.0")
 
 	// Save a firmware with version 3.1.0
@@ -33,7 +33,7 @@ func TestFirmwareManager_IsOutdated(t *testing.T) {
 }
 
 func TestFirmwareManager_UpToDate(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	fm := NewFirmwareManager(dir, "3.1.0")
 
 	data := makeFirmwareData(300 * 1024)
@@ -48,7 +48,7 @@ func TestFirmwareManager_UpToDate(t *testing.T) {
 }
 
 func TestFirmwareManager_EmptyVersion(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	fm := NewFirmwareManager(dir, "3.1.0")
 
 	data := makeFirmwareData(300 * 1024)
@@ -63,7 +63,7 @@ func TestFirmwareManager_EmptyVersion(t *testing.T) {
 }
 
 func TestFirmwareManager_SaveAndLoad(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	fm := NewFirmwareManager(dir, "3.1.0")
 
 	originalData := makeFirmwareData(300 * 1024) // 300 KB
@@ -107,7 +107,7 @@ func TestFirmwareManager_SaveAndLoad(t *testing.T) {
 }
 
 func TestFirmwareManager_TooSmall(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	fm := NewFirmwareManager(dir, "3.1.0")
 
 	// 100 KB – below the 200 KB minimum
@@ -119,7 +119,7 @@ func TestFirmwareManager_TooSmall(t *testing.T) {
 }
 
 func TestFirmwareManager_TooLarge(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	fm := NewFirmwareManager(dir, "3.1.0")
 
 	// FirmwareMaxSize + 1 byte – strictly above the maximum
@@ -131,7 +131,7 @@ func TestFirmwareManager_TooLarge(t *testing.T) {
 }
 
 func TestFirmwareManager_NoFirmware(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	// Use empty serverVersion to simulate a server with no reference version at all.
 	fm := NewFirmwareManager(dir, "")
 
@@ -151,7 +151,7 @@ func TestFirmwareManager_NoFirmware(t *testing.T) {
 // to prevent path traversal attacks. A malicious version like "../../../etc/passwd"
 // must NOT create any file outside the firmware directory.
 func TestFirmwareManager_PathTraversal(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	fm := NewFirmwareManager(dir, "3.1.0")
 
 	data := makeFirmwareData(300 * 1024) // 300 KB – valid size
@@ -200,7 +200,7 @@ func TestFirmwareManager_ValidVersionFormats(t *testing.T) {
 	}
 
 	for _, version := range validVersions {
-		dir := t.TempDir()
+		dir := bgTempDir(t)
 		fm := NewFirmwareManager(dir, "3.1.0")
 		data := makeFirmwareData(300 * 1024)
 
@@ -336,7 +336,7 @@ func TestIsMergedBinary(t *testing.T) {
 // ---------------------------------------------------------------------------
 
 func TestFirmwareManager_GetAppFirmware_AppOnly(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	fm := NewFirmwareManager(dir, "3.6.2")
 
 	appData := makeFirmwareData(300 * 1024)
@@ -357,7 +357,7 @@ func TestFirmwareManager_GetAppFirmware_AppOnly(t *testing.T) {
 }
 
 func TestFirmwareManager_GetAppFirmware_Merged(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	fm := NewFirmwareManager(dir, "3.6.2")
 
 	appSize := 300 * 1024 // 300 KB app portion
@@ -391,7 +391,7 @@ func TestFirmwareManager_GetAppFirmware_Merged(t *testing.T) {
 }
 
 func TestFirmwareManager_GetAppFirmware_MergedTooSmall(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	fm := NewFirmwareManager(dir, "3.6.2")
 
 	// Manually write a "merged binary" that is smaller than appPartitionOffset (0x10000)
@@ -419,7 +419,7 @@ func TestFirmwareManager_GetAppFirmware_MergedTooSmall(t *testing.T) {
 // ---------------------------------------------------------------------------
 
 func TestFirmwareManager_SaveFirmware_MergedBinary(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	fm := NewFirmwareManager(dir, "3.6.2")
 
 	// Typical merged binary: ~1MB total (bootloader + partitions + app)
@@ -446,7 +446,7 @@ func TestFirmwareManager_SaveFirmware_MergedBinary(t *testing.T) {
 }
 
 func TestFirmwareManager_SaveFirmware_MergedBinaryAtMaxSize(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	fm := NewFirmwareManager(dir, "3.6.2")
 
 	// FirmwareMaxSize is exactly 3MB — must be accepted
@@ -461,7 +461,7 @@ func TestFirmwareManager_SaveFirmware_MergedBinaryAtMaxSize(t *testing.T) {
 }
 
 func TestFirmwareManager_SaveFirmware_MergedBinaryExceedsMaxSize(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	fm := NewFirmwareManager(dir, "3.6.2")
 
 	// FirmwareMaxSize + 1 byte must be rejected even for merged binaries

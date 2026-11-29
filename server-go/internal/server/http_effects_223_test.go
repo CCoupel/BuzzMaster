@@ -595,7 +595,7 @@ func tw223TrialServer(t *testing.T) (*HTTPServer, *devHueBridge, *tw223TrialProv
 	srv, bridge := tw225ServerWithDriver(t)
 	_, self, _, _ := runtime.Caller(0)
 	natives := filepath.Join(filepath.Dir(self), "..", "..", "assets", "effects")
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	srv.Effects = &tw223Provider{m: effects.NewManager(os.DirFS(natives), dir, nil), dir: dir}
 	prov := &tw223TrialProvider{devProvider: srv.Lighting.(*devProvider)}
 	srv.Lighting = prov

@@ -13,7 +13,7 @@ import (
 func newPictoPoolEngine(t *testing.T) *Engine {
 	t.Helper()
 	e := NewEngine()
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	e.SetPictoPath(dir + "/files/picto/reservoir.json")
 	e.SetPictoUsedPath(dir + "/config/picto_used.json")
 	return e
@@ -217,8 +217,8 @@ func TestPictoPool_Draw_MarksUsedAtDraw_ResetMakesAvailable(t *testing.T) {
 
 func TestPictoPool_TwoInstances_DoNotShareEntriesNorUsedMarks(t *testing.T) {
 	e := newPictoPoolEngine(t)
-	e.SetRafalePath(t.TempDir() + "/r.json")
-	e.SetRafaleUsedPath(t.TempDir() + "/ru.json")
+	e.SetRafalePath(bgTempDir(t) + "/r.json")
+	e.SetRafaleUsedPath(bgTempDir(t) + "/ru.json")
 	if _, err := e.UpsertRafaleQuestion(RafaleQuestion{Question: "Q ?", Answer: "A", Category: CategoryHistory, Difficulty: 1}); err != nil {
 		t.Fatal(err)
 	}

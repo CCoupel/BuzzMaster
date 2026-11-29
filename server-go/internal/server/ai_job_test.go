@@ -286,7 +286,7 @@ func TestAIJob_ProgressEmittedImmediatelyOnAdminConnect_WhenJobRunning(t *testin
 	// ai_batching_test.go's own callers. Without this, the background job
 	// goroutine (still sleeping inside blockingAnthropicServer's 3s delay)
 	// outlives the test: it later writes generated questions into
-	// setupTestHTTPServer's t.TempDir()-backed dataDir, racing that
+	// setupTestHTTPServer's bgTempDir(t)-backed dataDir, racing that
 	// directory's automatic cleanup ("unlinkat: directory not empty") under
 	// load — not reproducible in isolation, since a lightly-loaded run
 	// finishes the write before cleanup fires. Do NOT shorten

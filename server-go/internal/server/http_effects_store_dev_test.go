@@ -31,7 +31,7 @@ func (p stStoreProv) EffectsImport(f []effects.ImportFile, c string) ([]effects.
 func stStoreServer(t *testing.T) (*HTTPServer, string) {
 	t.Helper()
 	srv, _ := setupTestHTTPServer(t)
-	dir := filepath.Join(t.TempDir(), "effects")
+	dir := filepath.Join(bgTempDir(t), "effects")
 	native := fstest.MapFS{"pul.yaml": {Data: []byte(devEff("pul", "chrono"))}}
 	srv.Effects = stStoreProv{devEffectsProv{m: effects.NewManager(native, dir, nil)}}
 	return srv, dir

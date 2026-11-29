@@ -75,8 +75,8 @@ func fileNames(entries []os.DirEntry) []string {
 // The test provokes a cmd.Start() failure (invalid binary format → no valid ELF/PE
 // magic bytes) so os.Exit(0) is never called, allowing file-system assertions.
 func TestPerformRestart_CurrentExeUnmodified(t *testing.T) {
-	exeDir := t.TempDir()
-	updatesDir := t.TempDir()
+	exeDir := bgTempDir(t)
+	updatesDir := bgTempDir(t)
 
 	// Current binary — small file with known, distinctive content.
 	currentExe := filepath.Join(exeDir, "buzzcontrol")
@@ -129,8 +129,8 @@ func TestPerformRestart_CurrentExeUnmodified(t *testing.T) {
 //
 // Together, (1) and (2) prove the copy targeted exeDir and was cleaned up there.
 func TestPerformRestart_VersionedBinaryCopiedToExeDir(t *testing.T) {
-	exeDir := t.TempDir()
-	updatesDir := t.TempDir()
+	exeDir := bgTempDir(t)
+	updatesDir := bgTempDir(t)
 
 	currentExe := filepath.Join(exeDir, "buzzcontrol")
 	if runtime.GOOS == "windows" {
@@ -191,8 +191,8 @@ func TestPerformRestart_CopyFails_NoPanic(t *testing.T) {
 		t.Skip("directory chmod semantics differ on Windows — test skipped")
 	}
 
-	exeDir := t.TempDir()
-	updatesDir := t.TempDir()
+	exeDir := bgTempDir(t)
+	updatesDir := bgTempDir(t)
 
 	currentExe := filepath.Join(exeDir, "buzzcontrol")
 	if err := os.WriteFile(currentExe, []byte("current"), 0755); err != nil {
@@ -206,7 +206,7 @@ func TestPerformRestart_CopyFails_NoPanic(t *testing.T) {
 	if err := os.Chmod(exeDir, 0555); err != nil {
 		t.Fatalf("cannot chmod exeDir to read-only: %v", err)
 	}
-	// Restore write permission so t.TempDir() cleanup works.
+	// Restore write permission so bgTempDir(t) cleanup works.
 	t.Cleanup(func() { os.Chmod(exeDir, 0755) })
 
 	u := newTestUpdater(t, "4.0.10")
@@ -227,8 +227,8 @@ func TestPerformRestart_CopyFails_NoPanic(t *testing.T) {
 // Non-regression: a failed launch must not leave an invalid/partial binary in the
 // server's directory, which could prevent future restart attempts or confuse the OS.
 func TestPerformRestart_StartFails_NoOrphanFile(t *testing.T) {
-	exeDir := t.TempDir()
-	updatesDir := t.TempDir()
+	exeDir := bgTempDir(t)
+	updatesDir := bgTempDir(t)
 
 	currentExe := filepath.Join(exeDir, "buzzcontrol")
 	if runtime.GOOS == "windows" {
@@ -271,8 +271,8 @@ func TestPerformRestart_StartFails_NoOrphanFile(t *testing.T) {
 //
 // This guards against applying a truncated or corrupt download.
 func TestPerformRestart_TooSmallBinary(t *testing.T) {
-	exeDir := t.TempDir()
-	updatesDir := t.TempDir()
+	exeDir := bgTempDir(t)
+	updatesDir := bgTempDir(t)
 
 	currentExe := filepath.Join(exeDir, "buzzcontrol")
 	if runtime.GOOS == "windows" {

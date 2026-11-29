@@ -21,7 +21,7 @@ package server
 // itself.
 //
 // This file fails RED until #143 lands: config path indirection
-// (SetConfigPath) in internal/config/config.go + t.Chdir(t.TempDir())
+// (SetConfigPath) in internal/config/config.go + t.Chdir(bgTempDir(t))
 // isolation in the internal/server tests that call config.Save() indirectly
 // via handleConfig (plan tasks 1-2). Once #143 lands, `internal/server/
 // config.json` is never written by the suite and this passes cleanly.
@@ -97,7 +97,7 @@ func TestMain(m *testing.M) {
 			"anti-pollution guard: %s was modified by the test suite (sha256 %s -> %s). "+
 				"config.Get()/Save() must resolve a path independent of the process CWD (#143), "+
 				"and internal/server tests that reach handleConfig's POST path must isolate "+
-				"themselves with t.Chdir(t.TempDir()) (plan tasks 1-2).\n",
+				"themselves with t.Chdir(bgTempDir(t)) (plan tasks 1-2).\n",
 			trackedFixturePath, fixtureHashBeforeSuite, after)
 		if code == 0 {
 			code = 1

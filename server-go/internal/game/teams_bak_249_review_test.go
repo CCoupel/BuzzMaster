@@ -8,7 +8,7 @@ import (
 
 // #249 review mineur 4: first normalisation at load keeps teams.json.bak, never overwrites it.
 func TestLoadTeams_NormalisationKeepsAOneShotBackup(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	path := filepath.Join(dir, "teams.json")
 	orig := `{"Les Bleus":{"NAME":"Ancien nom"}}`
 	if err := os.WriteFile(path, []byte(orig), 0o644); err != nil {
@@ -38,7 +38,7 @@ func TestLoadTeams_NormalisationKeepsAOneShotBackup(t *testing.T) {
 }
 
 func TestLoadTeams_CleanFileCreatesNoBackup(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	path := filepath.Join(dir, "teams.json")
 	_ = os.WriteFile(path, []byte(`{"A":{"NAME":"A"}}`), 0o644)
 	e := NewEngine()

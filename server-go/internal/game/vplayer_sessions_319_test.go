@@ -25,13 +25,11 @@ type sessEngine319 struct {
 
 func newSessEngine319(t *testing.T) *sessEngine319 {
 	t.Helper()
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	s := &sessEngine319{e: NewEngine(), dir: dir, sessions: filepath.Join(dir, "vplayer_sessions.json"), bumpers: filepath.Join(dir, "bumpers.json")}
 	s.e.SetBumpersPath(s.bumpers)
 	s.e.SetVPlayerSessionsPath(s.sessions)
 	s.e.SetPhase(PhaseEnroll)
-	// Les sauvegardes du moteur sont asynchrones (safeGo) : on laisse finir avant que TempDir ne soit nettoyé.
-	t.Cleanup(func() { time.Sleep(300 * time.Millisecond) })
 	return s
 }
 

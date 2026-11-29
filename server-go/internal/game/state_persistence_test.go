@@ -16,7 +16,7 @@ import (
 // TestSaveState_LoadState_Roundtrip verifies the persisted subset survives a
 // save+load cycle on a fresh Engine (simulating a restart).
 func TestSaveState_LoadState_Roundtrip(t *testing.T) {
-	statePath := filepath.Join(t.TempDir(), "game_state.json")
+	statePath := filepath.Join(bgTempDir(t), "game_state.json")
 
 	e1 := NewEngine()
 	e1.SetStatePath(statePath)
@@ -65,7 +65,7 @@ func TestSaveState_LoadState_Roundtrip(t *testing.T) {
 // yet) is not an error — NewEngine()'s own defaults apply.
 func TestLoadState_NoFile_NoError(t *testing.T) {
 	e := NewEngine()
-	e.SetStatePath(filepath.Join(t.TempDir(), "does-not-exist.json"))
+	e.SetStatePath(filepath.Join(bgTempDir(t), "does-not-exist.json"))
 
 	if err := e.LoadState(); err != nil {
 		t.Fatalf("LoadState on a missing file should not error, got: %v", err)
@@ -97,7 +97,7 @@ func TestSaveState_NoPathConfigured_NoOp(t *testing.T) {
 // task 19 — CreateTemp+Chmod+Rename, same pattern as SaveTeams/SaveBumpers,
 // NOT SaveHistory/SaveStatuses' direct os.WriteFile).
 func TestSaveState_NoLeftoverTempFile(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	statePath := filepath.Join(dir, "game_state.json")
 
 	e := NewEngine()
@@ -120,7 +120,7 @@ func TestSaveState_NoLeftoverTempFile(t *testing.T) {
 // TestSaveState_WritesFormatVersion verifies the envelope's version field —
 // the first versioned on-disk format in this project (plan task 20).
 func TestSaveState_WritesFormatVersion(t *testing.T) {
-	statePath := filepath.Join(t.TempDir(), "game_state.json")
+	statePath := filepath.Join(bgTempDir(t), "game_state.json")
 	e := NewEngine()
 	e.SetStatePath(statePath)
 	e.SetQuizMeta("Quiz", "", "", nil, nil, "", "")
@@ -144,7 +144,7 @@ func TestSaveState_WritesFormatVersion(t *testing.T) {
 // forward-compatibility expectation for an envelope that has no migration
 // code yet).
 func TestLoadState_NewerFormatVersion_DoesNotFail(t *testing.T) {
-	statePath := filepath.Join(t.TempDir(), "game_state.json")
+	statePath := filepath.Join(bgTempDir(t), "game_state.json")
 	future := `{"format_version": 999, "QUIZ_NAME": "From the future"}`
 	if err := os.WriteFile(statePath, []byte(future), 0644); err != nil {
 		t.Fatalf("could not write fixture: %v", err)
@@ -165,7 +165,7 @@ func TestLoadState_NewerFormatVersion_DoesNotFail(t *testing.T) {
 // (e.g. written before that field existed) must not clobber NewEngine()'s
 // own 20-default with 0.
 func TestLoadState_MissingVirtualPlayerLimit_DoesNotZeroExistingDefault(t *testing.T) {
-	statePath := filepath.Join(t.TempDir(), "game_state.json")
+	statePath := filepath.Join(bgTempDir(t), "game_state.json")
 	noLimit := `{"format_version": 1, "QUIZ_NAME": "Quiz"}`
 	if err := os.WriteFile(statePath, []byte(noLimit), 0644); err != nil {
 		t.Fatalf("could not write fixture: %v", err)
