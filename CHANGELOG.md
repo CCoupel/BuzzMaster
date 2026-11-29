@@ -23,7 +23,7 @@ Deux corrections visuelles sur la Roue de la Fortune, côté interface (aucun ch
   ce `clamp` (plancher 1,2 rem, soit 19,2 px ; 3,5 vh de 548 à 1371 px de haut, plafond 3 rem = 48 px au-delà). Zone 3 le plateau, l'annonce et les lettres ;
   zone 4 (25 %) la roue et la cagnotte de mon équipe seule. En portrait, la catégorie passe dans la carte (quand la question a une présentation). Tous les textes de la tablette suivent
   la taille de l'écran et le plateau remplit sa zone. Le mouvement de la roue, son arrêt à pleine vitesse et son calque tapable ne changent pas ; l'arc occupe
-  17,5 % de la hauteur de l'écran de jeu (17 % en portrait), la cagnotte occupe le reste. En portrait téléphone, le plateau reste limité par ses 14 colonnes (≈ 22 px par case).
+  17,5 % de la hauteur de l'écran de jeu (17 % en portrait), dans la zone 4 où la cagnotte de mon équipe tient dessous. En portrait téléphone, le plateau reste limité par ses 14 colonnes (≈ 22 px par case).
 
 ### Added
 
