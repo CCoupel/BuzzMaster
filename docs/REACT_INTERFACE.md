@@ -1994,7 +1994,7 @@ Règles d'interface :
   l'appui et la réception.
 - Sur la tablette joueur, mise en page en quatre zones (`RoueTv.jsx` branche `isVPlayer`, `RoueTv.css`) : zone 1 (10vh) badges de
   `VPlayerPage` et catégorie ; zone 2 (10vh minimum, 17vh en portrait) carte de `ROUE_PRESENTATION` (jamais la phrase ; 2 lignes
-  au plus, corps `clamp(1.2rem, 3.5vh, 3rem)`, la catégorie est dans la carte en portrait) ; zone 3 plateau, annonce et lettres ;
+  au plus, corps `clamp(1.2rem, 3.5vh, 3rem)`, la catégorie est dans la carte en portrait, seulement s'il y a une présentation ; sans présentation, pas de carte et la catégorie reste en zone 1) ; zone 3 plateau, annonce et lettres ;
   zone 4 (25vh) zone de la roue et cagnotte de mon équipe seule.
 
 ### Branchements
