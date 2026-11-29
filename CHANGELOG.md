@@ -12,6 +12,8 @@ Deux corrections visuelles sur la Roue de la Fortune, côté interface seulement
   case sous le pointeur pleine luminosité et légèrement agrandie (+6 %), cases voisines plus étroites, moins hautes et assombries (14° par case),
   masquées au-delà d'environ 6 cases. Le mouvement (lancement, croisière, freinage, bascule de 600 ms) est inchangé.
   Le bandeau de la RAFALE alphabétique, l'arc et le rendu réduit (aperçu de l'éditeur, essai des réglages) restent plats.
+- **Bandeau de la tablette : même mise en page que la TV (#330)** — la largeur des cases suit désormais la largeur de la zone de la roue
+  (comme les 10 vw de la TV) et non sa hauteur : le cylindre en perspective occupe toute la largeur de l'écran, en paysage comme en portrait.
 - **Tablette joueur de la Roue recentrée (#329)** — l'indice (centré), le plateau et l'annonce sont au centre vertical de l'écran ;
   la zone de la roue, de hauteur fixe, est dessous ; la cagnotte de mon équipe seule est en bas. La ligne « équipe + cagnotte » du haut
   disparaît : les badges joueur / équipe ne recouvrent plus la Roue. La roue reste tapable à pleine vitesse pour l'équipe qui a la main.

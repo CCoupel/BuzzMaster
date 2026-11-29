@@ -57,7 +57,9 @@
 .roue-vp-zone .fortune-wheel-timer { height: 6px; top: auto; bottom: 0; left: 0; right: 0; border-radius: 0; background: transparent; z-index: 5; }
 .roue-vp-glyph { display: none; position: absolute; left: 0; right: 0; bottom: 6%; text-align: center; font-size: 1rem; font-weight: 800; z-index: 4; pointer-events: none; }
 /* Bandeau : cases dimensionnées sur la zone (paysage : toute la hauteur ; portrait : bandeau de 120 px centré) */
-.roue-vp-zone .wheel-strip { --cell-w: clamp(56px, 18cqmin, 96px); }
+/* #330 (retour GATE LOT) : la largeur des cases suit la LARGEUR de la zone (comme la TV : 10 vw), et non sa hauteur, pour que le cylindre
+   en perspective occupe toute la largeur avec les mêmes proportions (≈ 10 cases utiles de chaque côté de la zone en paysage). */
+.roue-vp-zone .wheel-strip { --cell-w: clamp(48px, 10cqw, 112px); }
 .roue-vp-zone .wheel-cell { --wheel-fs: clamp(16px, 9cqmin, 36px); }
 .roue-vp-zone .wheel-cell .wheel-icon { font-size: clamp(14px, 6cqmin, 24px); }
 .roue-vp-zone .wheel-cell .wheel-lab.multi { --wheel-mfs: clamp(8px, 3.4cqmin, 11px); }
@@ -66,6 +68,7 @@
 /* Hauteur FIXE de la zone (paysage : 22 % de l'écran, voir .roue-vp-zone ; portrait : 120 px de bandeau + cadre, 140 px pour l'arc). */
 @media (orientation: portrait) {
   .roue-vp-zone { height: 126px; }
+  .roue-vp-zone .wheel-strip { --cell-w: clamp(40px, 13cqw, 72px); } /* mobile : écran étroit, cases un peu plus larges pour rester lisibles */
   .roue-vp-arc .roue-vp-zone { height: 140px; }
   .roue-vp-zone.tap .roue-vp-glyph { display: block; }
 }
