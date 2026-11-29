@@ -1,6 +1,15 @@
 # Changelog des Contrats API
 
 ---
+## [20261129-a] — v13.1.1 — Composant `Wheel` : bandeau en perspective (#330)
+
+`wheel-component.md` §10 (nouveau). **Aucun BREAKING.**
+- **[NEW]** Prop facultative `perspective` (défaut `false`) de `Wheel` : bandeau vu de la tranche (14° par case,
+  k 0,28, assombrissement 0,51), pour `layout="strip"` et `size="tv"` seulement. Activée sur la TV (Roue de la Fortune,
+  RAFALE alphabétique) ; tablette selon le point P1 du plan v13.1.1.
+- **[NEW]** Fonction pure de placement d'une cellule en perspective dans `geometry.js` (testée sans DOM).
+
+---
 ## [20261125-a] — v13.1.0 — Pool Picto : formats de réponse et lecture de la liste pendant une manche (relecture docs LOT-2)
 
 `picto-pool.md` révision 3, §4 précisé et aligné sur le code (`pool_http.go`, `http_picto.go`). **Aucun BREAKING.**
