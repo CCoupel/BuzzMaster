@@ -4,7 +4,7 @@
 **Date** : 2026-11-29
 **Testeur** : QA (scénarios `AUTO`) ; **l'utilisateur** pour les scénarios `HUMAIN` (rendu visuel, TV et tablette réelles)
 **Contrat** : `contracts/wheel-component.md` §10 (prop `perspective`, géométrie 14° par case, k = 0,28, b = 0,51)
-**Maquettes** : `docs/mockup/v13.1.1/ui/tv_wheel_strip__perspective.html` (#330), `docs/mockup/v13.1.1/ui/vplayer_roue__board_centered.html` (#329, proposition B) ; contraintes `docs/mockup/DECISIONS.md`
+**Maquettes** : `docs/mockup/v13.1.1/ui/tv_wheel_strip__perspective.html` (#330), `docs/mockup/v13.1.1/ui/vplayer_roue__board_centered.html` (#329, M1 B), `_work/mockup/v13.1.1/ui/vplayer_roue__general_layout.html` (#329, M2 A « Zones SPEEDY » : remplace M1 pour la mise en page générale) ; contraintes `docs/mockup/DECISIONS.md`
 **Tests automatiques** : écrits par `dev-frontend` (`geometry.perspective.330`, `Wheel.perspective.330`, `RoueTv` tablette) — voir `tests/INDEX.md`
 
 ## Prérequis
@@ -12,7 +12,7 @@
 - [ ] QUALIF v13.1.1.x, sauvegarde de `data/` faite
 - [ ] Une question Roue de la Fortune avec au moins 12 cases (valeurs, une case BONUS 🎁, une case désactivée/jouée après quelques tours), 2 équipes avec joueurs
 - [ ] TV (`/tv`) en plein écran, `/admin` et `/anim` ouverts
-- [ ] Tablette réelle (ou téléphone) sur `/vplayer`, utilisée en **paysage** puis en **portrait**
+- [ ] Tablette réelle **et** téléphone sur `/vplayer`, en **paysage** puis en **portrait** ; une question SPEEDY jouable sur le même appareil pour la comparaison
 - [ ] Une manche RAFALE alphabétique disponible (scénario 3)
 
 ---
@@ -84,38 +84,40 @@
 
 ---
 
-## Scénario 5 — Tablette joueur, paysage : disposition B (#329)
+## Scénario 5 — Tablette joueur, paysage : zones SPEEDY et comparaison à la question SPEEDY (#329, M2 A)
 
 **Validation** : HUMAIN — **Issues** : #329 #330
 
-**Objectif** : Conforme à `vplayer_roue__board_centered.html` en paysage.
+**Objectif** : La tablette Roue suit la mise en page générale de la question SPEEDY (maquette `vplayer_roue__general_layout.html`, proposition A) ; la présentation n'est plus trop petite. Jouer d'abord une question SPEEDY sur la même tablette, puis la Roue, et comparer. Faire l'essai sur **tablette et sur téléphone** en paysage.
 
 | Etape | Action | Resultat Attendu | Resultat Obtenu | OK ? |
 |-------|--------|-----------------|----------------|------|
-| 1 | Tablette en paysage sur une partie Roue de la Fortune en cours | Badges joueur / équipe en haut ; indice **centré** ; plateau au **centre vertical** de l'écran | | |
-| 2 | Regarder sous le plateau | Zone de la roue à hauteur fixe (≈ 22 % de l'écran), bandeau **en perspective** | | |
-| 3 | Regarder le bas de l'écran | Cagnotte de **mon équipe seule** (puce équipe + montant), pas celle des autres équipes ; plus de ligne « équipe + cagnotte » en haut | | |
-| 4 | Vérifier les badges permanents joueur / équipe | Ne recouvrent ni l'indice, ni le plateau, ni la cagnotte | | |
-| 5 | Faire avancer la partie (annonce, lettres proposées, changement d'équipe) | Le bloc central garde sa place ; annonce et lettres visibles ; aucun saut de mise en page | | |
-| 6 | Vérifier l'écran | Statique : aucun défilement, aucune barre | | |
+| 1 | Roue de la Fortune en cours, appareil en paysage ; repérer les 4 zones comme en SPEEDY | Zone 1 : badges joueur/équipe et catégorie ; zone 2 : présentation dans une carte ; zone 3 : plateau, annonce, lettres ; zone 4 : roue et cagnotte | | |
+| 2 | Comparer la taille du texte de la présentation (carte) à celle de la question SPEEDY, côte à côte | Taille **comparable** à la question SPEEDY (plus petite qu'avant : plus de texte fixe de 17 px) ; lisible à bout de bras | | |
+| 3 | Regarder le plateau | Aucun plafond de 40 % : le plateau remplit sa zone, cases lisibles | | |
+| 4 | Regarder la roue | Bandeau en perspective, mêmes proportions que la TV (comparer côte à côte), cases non carrées | | |
+| 5 | Regarder le bas de l'écran | Cagnotte de **mon équipe seule** en bas ; pas de ligne cagnotte en haut | | |
+| 6 | Badges permanents, petite tablette / téléphone | Ne recouvrent ni catégorie, ni carte, ni plateau, ni cagnotte | | |
+| 7 | Faire avancer la partie (annonce, lettres) | Aucun saut de mise en page ; écran statique, aucun défilement | | |
 
 **Verdict** : [ ] PASS  [ ] FAIL
 
 ---
 
-## Scénario 6 — Tablette joueur, portrait (mobile) : disposition B et lisibilité des cases étroites
+## Scénario 6 — Tablette joueur, portrait : zones SPEEDY, comparaison à SPEEDY, bandeau bas
 
 **Validation** : HUMAIN — **Issues** : #329 #330
 
-**Objectif** : Mêmes critères en portrait ; **point de vigilance QUALIF** : la perspective reste lisible sur cases étroites.
+**Objectif** : Mêmes critères en portrait, sur **tablette et sur téléphone**. Plateau en portrait ≈ 22 px par case sur téléphone : **accepté** (14 colonnes fixes, décision utilisateur), ne pas le noter KO pour cette seule raison.
 
 | Etape | Action | Resultat Attendu | Resultat Obtenu | OK ? |
 |-------|--------|-----------------|----------------|------|
-| 1 | Mobile / tablette en portrait, même partie | Mêmes blocs et même ordre qu'en paysage ; zone de la roue ≈ 120 px de haut | | |
-| 2 | Lire les cases latérales du bandeau (valeurs, 🎁) | Les cases voisines du centre sont **lisibles** (valeur ou 🎁 identifiable) ; seules les plus lointaines peuvent être illisibles/masquées | | |
-| 3 | Vérifier badges / cagnotte / indice | Aucun recouvrement, cagnotte de mon équipe seule en bas | | |
-| 4 | Vérifier l'écran | Aucun défilement | | |
-| 5 | Tourner l'appareil paysage ↔ portrait en cours de partie | La disposition s'adapte sans erreur ni écran cassé | | |
+| 1 | Même partie, appareil en portrait ; comparer à la question SPEEDY en portrait | Mêmes zones que SPEEDY ; catégorie dans la carte ; présentation de taille comparable à SPEEDY | | |
+| 2 | Regarder le plateau | Cases petites mais plateau entier visible (≈ 22 px par case sur téléphone, accepté) | | |
+| 3 | Bandeau bas (≈ 55 px de zone, cases ≈ 18 % de la zone) | « 1500 » et BANQUE ROUTE lisibles sur les cases voisines du centre ; cible tactile suffisante pour taper la roue ; glyphe/libellé ne recouvrant pas les cases ; si le bandeau est trop petit, le noter en commentaire | | |
+| 4 | Cagnotte et badges | Cagnotte de mon équipe seule en bas ; badges sans recouvrement | | |
+| 5 | Écran | Statique, aucun défilement | | |
+| 6 | Tourner l'appareil paysage ↔ portrait en cours de partie | Disposition adaptée sans erreur ni écran cassé | | |
 
 **Verdict** : [ ] PASS  [ ] FAIL
 
