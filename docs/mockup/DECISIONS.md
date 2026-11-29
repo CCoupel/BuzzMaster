@@ -141,6 +141,7 @@
 ## vplayer_roue (tablette)
 - Plateau sur toute la largeur ; paysage et portrait. _(v12.0.0, #144, GATE 1.5, 2026-11-16)_
 - Cagnotte de mon équipe seule, en bas de la tablette. _(v13.1.1, #329, M1 B, 2026-11-29)_
+- La tablette suit les zones générales SPEEDY ; textes en unités d'écran, jamais en taille fixe. Propositions refusées : B (TV en miniature, cagnotte en haut) et C (indice entre les badges). Plateau portrait ≈ 22 px accepté (14 colonnes inchangées, « on ne change rien »). _(v13.1.1, #329, M2 A, 2026-11-29)_
 
 ## Roue de la Fortune — mécanique (v12.1.0)
 - Pas de manche « bonus final », pas de round spécial, pas de lettres offertes (R S T L N E) : #146 et #148 fermées « not planned ». _(v12.1.0, cadrage, 2026-11-21)_

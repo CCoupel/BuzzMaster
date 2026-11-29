@@ -71,7 +71,7 @@
 | game_state_picto | #192 #194 manche | `v13.0.0/conception/game_state_picto__manche.html` | v13.0.0 | Conception : couloirs par acteur d'une manche Picto, avec relance de la question (nouveau tirage libre, feuille vierge) et quatre issues (validée 2026-11-23, proposition B) |
 | picto_draw_relay | #193 strokes | `v13.0.0/architecture/picto_draw_relay__strokes.html` | v13.0.0 | Architecture : relais du dessin tablette → serveur → TV / admin / anim, envoi qui perd la trame (`TrySendToTypes`) et rattrapage par `PICTO_CANVAS` (validée 2026-11-23, proposition B) |
 | tv_wheel_strip | #330 perspective | `v13.1.1/ui/tv_wheel_strip__perspective.html` | v13.1.1 | Bandeau de la roue (`Wheel`, `layout="strip"`) sur la TV, vu de la tranche : 14° par case, cellules latérales plus étroites, moins hautes et assombries (k ≈ 0,28, assombrissement ≈ 0,51) ; Roue de la Fortune seulement, TV et tablette joueur (P1 / P2 du 2026-11-29 : la RAFALE alphabétique reste plate) ; arc et rendu compact inchangés (validée 2026-11-29) ; complète `v11.4.0/ui/tv_rafale_started__letter_wheel.html` et `v12.0.0/ui/tv_roue_started__phrase_board_wheel.html` |
-| vplayer_roue | #329 board_centered | `v13.1.1/ui/vplayer_roue__board_centered.html` | v13.1.1 | Tablette joueur ROUE : bloc central indice + plateau, roue dessous, cagnotte de mon équipe seule en bas (B, validée 2026-11-29) ; complète `v12.0.0/ui/vplayer_roue__buzz_turn.html` (ne l'obsolète pas) |
+| vplayer_roue | #329 general_layout | `v13.1.1/ui/vplayer_roue__general_layout.html` | v13.1.1 | Tablette joueur ROUE suivant les zones générales SPEEDY : indice en carte, plateau au centre, roue en bas, textes en unités d'écran (A, validée 2026-11-29) ; remplace `board_centered` ; complète `v12.0.0/ui/vplayer_roue__buzz_turn.html` |
 
 ## Obsolètes
 | Fichier | Remplacée par | Version |
@@ -80,6 +80,7 @@
 | `v13.0.0/ui/admin_game_picto__conduct.html` | `v13.0.0/ui/admin_game_picto__found_credit.html` | v13.0.0 |
 | `v13.0.0/ui/tv_picto_started__zones.html` | `v13.0.0/ui/tv_picto_started__word_only.html` | v13.0.0 |
 | `v13.0.0/ui/vplayer_picto__drawer_guessers.html` | `v13.0.0/ui/vplayer_picto__word_only.html` | v13.0.0 |
+| `v13.1.1/ui/vplayer_roue__board_centered.html` | `v13.1.1/ui/vplayer_roue__general_layout.html` | v13.1.1 |
 | `v11.7.0/ui/ambiance_page__light_groups_numbered.html` | `v11.7.0/ui/ambiance_page__light_groups_zones.html` | v11.7.0 |
 | `v11.7.0/ui/ambiance_settings_panel__light_effects_numbered.html` | `v11.7.0/ui/ambiance_settings_panel__light_effects_zones.html` | v11.7.0 |
 | `v11.7.0/ui/ambiance_page__effects_catalogue.html` | `v11.7.0/ui/ambiance_page__effects_catalogue_zones.html` | v11.7.0 |

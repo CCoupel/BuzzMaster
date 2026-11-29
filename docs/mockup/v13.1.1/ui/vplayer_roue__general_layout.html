@@ -1,0 +1,261 @@
+<!--
+mockup:
+  composant: vplayer_roue
+  feature: general_layout
+  version: 13.1.1
+  type: ui
+  issue: "#329"
+  validee_le: 2026-11-29
+  proposition_retenue: "A — Zones SPEEDY : indice en carte, plateau au centre, roue en bas"
+  complete: ["v12.0.0/ui/vplayer_roue__buzz_turn.html", "v12.2.0/ui/tv_roue_started__bonus_on_value.html"]
+  remplace: ["v13.1.1/ui/vplayer_roue__board_centered.html"]
+-->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vplayer_roue · mise en page générale (#329)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%A8%3C/text%3E%3C/svg%3E">
+<style>
+* { box-sizing:border-box; }
+body { margin:0; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; background:#111827; color:#e5e7eb; border-top:6px solid #2f6fed; }
+.mock-bar { position:sticky; top:0; z-index:300; background:#000; padding:.5rem 1rem; display:flex; flex-wrap:wrap; gap:.4rem 1rem; font-size:.78rem; align-items:center; }
+.mock-bar strong { color:#fff; } .grp { display:flex; gap:.3rem; flex-wrap:wrap; }
+.mock-bar button { font:inherit; font-size:.76rem; padding:.26rem .6rem; border-radius:.4rem; border:1px solid #4b5563; background:#1f2937; color:#fff; cursor:pointer; }
+.mock-bar button.on { background:#4f46e5; border-color:#818cf8; }
+.mock-head { max-width:1200px; margin:.6rem auto 0; padding:0 1rem; } .mock-head h1 { font-size:1.05rem; margin:.2rem 0; color:#fff; }
+.mock-head p { font-size:.82rem; color:#9ca3af; line-height:1.45; margin:.3rem 0; } .mock-head b { color:#e5e7eb; }
+table.cmp { border-collapse:collapse; font-size:.74rem; margin:.4rem 0; } table.cmp td, table.cmp th { border:1px solid #374151; padding:.2rem .45rem; text-align:left; } table.cmp th { background:#1f2937; color:#fff; }
+.tabs { display:flex; gap:.35rem; flex-wrap:wrap; max-width:1200px; margin:.6rem auto 0; padding:0 1rem; }
+.tabs button { font:inherit; font-size:.85rem; padding:.45rem .8rem; border-radius:.5rem .5rem 0 0; border:1px solid #374151; border-bottom:0; background:#1f2937; color:#cbd5e1; cursor:pointer; }
+.tabs button.on { background:#2f6fed; color:#fff; border-color:#2f6fed; font-weight:700; }
+.pitch { max-width:1200px; margin:0 auto; padding:.55rem 1rem; font-size:.84rem; background:#0b1222; border-top:2px solid #2f6fed; color:#cbd5e1; } .pitch b { color:#fff; }
+section[data-proposition] { display:none; } section[data-proposition].on { display:block; }
+.row { display:flex; gap:1.5rem; justify-content:center; align-items:flex-start; padding:.8rem 1rem 1.2rem; flex-wrap:wrap; }
+.who { text-align:center; font-size:.8rem; color:#cbd5e1; margin-bottom:.35rem; font-weight:700; } .who small { color:#9ca3af; font-weight:500; }
+.fit { position:relative; } .fit > .dev { transform-origin:0 0; position:absolute; left:0; top:0; }
+.notes { max-width:1200px; margin:0 auto 2rem; padding:0 1rem; font-size:.8rem; color:#9ca3af; } .notes li { margin:.2rem 0; } .notes b { color:#e5e7eb; }
+
+/* ---------- Appareil, rendu en px CSS réels de l'appareil, puis mis à l'échelle ---------- */
+.dev { border:8px solid #374151; border-radius:1.4rem; overflow:hidden; background:radial-gradient(circle at 50% 10%, #1f2a5a, #0b1020 70%); position:relative; font-family:'Fredoka', Inter, system-ui, sans-serif; }
+.scr { position:absolute; inset:0; overflow:hidden; display:flex; flex-direction:column; align-items:center; }
+.badge { position:absolute; transform:translateX(-50%); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; border-radius:10px; text-shadow:0 2px 4px rgba(0,0,0,.8); box-shadow:0 4px 12px rgba(0,0,0,.3); white-space:nowrap; z-index:20; max-width:30%; overflow:hidden; }
+.card { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.15); border-radius:1rem; box-shadow:0 1vh 4vh rgba(0,0,0,.3); position:relative; text-align:center; font-weight:600; line-height:1.25; display:flex; align-items:center; justify-content:center; gap:.5em; flex-wrap:wrap; }
+.card.rainbow { border:3px solid transparent; background:linear-gradient(#1c2452,#1c2452) padding-box, linear-gradient(90deg,#ef4444,#f97316,#eab308,#22c55e,#06b6d4,#6366f1,#ec4899,#ef4444) border-box; }
+.card .inner { position:relative; }
+.chip { background:rgba(255,255,255,.14); border-radius:999px; padding:.12em .7em; font-weight:800; text-transform:uppercase; white-space:nowrap; letter-spacing:.04em; }
+.pres { color:#fde68a; font-weight:800; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.board { display:grid; justify-content:center; flex:0 0 auto; }
+.bc { border-radius:4px; background:rgba(255,255,255,.04); display:flex; align-items:center; justify-content:center; font-weight:900; color:#111827; }
+.bc.t { background:#1d4ed8; box-shadow:inset 0 0 0 2px rgba(255,255,255,.25); } .bc.s { background:#f8fafc; }
+.bc.lit { background:#fde047; box-shadow:0 0 12px #fde047, inset 0 0 0 2px #fff; }
+.msg { text-align:center; font-weight:800; white-space:nowrap; } .msg em { font-style:normal; color:#fbbf24; } .msg.win { color:#4ade80; }
+.letters { text-align:center; color:#9ca3af; white-space:nowrap; } .letters b { display:inline-block; min-width:1.4em; margin:0 .08em; border-radius:.3em; background:rgba(255,255,255,.14); color:#fff; line-height:1.5; } .letters b.miss { text-decoration:line-through; color:#fca5a5; background:rgba(239,68,68,.18); }
+.bank { display:flex; justify-content:center; align-items:center; gap:.5em; font-weight:800; white-space:nowrap; } .bank .me { border-radius:999px; padding:.12em .7em; color:#fff; } .bank small { color:#9ca3af; font-weight:500; }
+/* zone de la roue (inchangée : rendu livré en 13.1.1.4) */
+.zone { position:relative; overflow:hidden; border-radius:1rem; border:3px solid rgba(255,255,255,.15); background:rgba(0,0,0,.35); flex:0 0 auto; --acc:#ef4444; }
+.zone.tap { border-color:var(--acc); box-shadow: inset 0 0 0 4px var(--acc), inset 0 0 22px var(--acc); }
+.glyph { position:absolute; left:0; right:0; bottom:6%; text-align:center; font-weight:800; z-index:150; pointer-events:none; text-shadow:0 1px 3px #000; }
+.strip { position:absolute; inset:0; }
+.strip .cell { position:absolute; top:50%; left:50%; border-radius:8px; border:3px solid rgba(255,255,255,.85); display:flex; align-items:center; justify-content:center; font-weight:900; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.6); white-space:nowrap; }
+.strip .cell.special { font-size:.5em !important; text-align:center; line-height:1.05; white-space:normal; }
+.strip .fade { position:absolute; inset:0; pointer-events:none; z-index:120; background:linear-gradient(90deg, rgba(0,0,0,.35), transparent 22%, transparent 78%, rgba(0,0,0,.35)); }
+.pointer { position:absolute; top:0; bottom:0; left:50%; transform:translateX(-50%); border:4px solid var(--acc); border-radius:10px; z-index:130; box-shadow:0 0 14px var(--acc); }
+.timer { position:absolute; left:0; bottom:0; height:6px; width:62%; background:#fde047; z-index:140; }
+.arcsvg { position:absolute; left:50%; transform:translateX(-50%); top:6px; }
+/* SPEEDY (référence) */
+.sp-timer { display:flex; flex-direction:column; align-items:center; gap:4px; width:100%; }
+.sp-timer .t { background:rgba(0,0,0,.4); border-radius:.75rem; padding:.3rem 1rem; color:#22c55e; font-weight:700; }
+.sp-timer .bar { height:12px; width:95%; background:rgba(255,255,255,.1); border-radius:6px; overflow:hidden; } .sp-timer .bar i { display:block; height:100%; width:64%; background:#22c55e; }
+.sp-buzz { border-radius:1.5rem; background:radial-gradient(circle, #ef4444, #991b1b); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:900; letter-spacing:.1em; box-shadow:0 .4rem 0 rgba(0,0,0,.35); }
+/* repères de zones */
+.zl { position:absolute; left:4px; right:4px; border:1.5px dashed rgba(250,204,21,.75); border-radius:6px; pointer-events:none; z-index:200; display:none; }
+.zl span { position:absolute; right:4px; top:2px; font:600 11px Inter, sans-serif; color:#fde047; background:rgba(0,0,0,.6); padding:0 4px; border-radius:3px; }
+body.zones .zl { display:block; }
+</style>
+</head>
+<body>
+<div class="mock-bar">
+  <strong>Appareil :</strong><span class="grp" id="devsel"><button data-d="tab" class="on">Tablette 1024×640</button><button data-d="phone">Téléphone 844×390</button></span>
+  <strong>Orientation :</strong><span class="grp" id="ori"><button data-o="land" class="on">Paysage</button><button data-o="port">Portrait</button></span>
+  <strong>Joueur :</strong><span class="grp" id="ply"><button data-p="R" class="on">Rouges (a la main)</button><button data-p="B">Bleus (attend)</button></span>
+  <strong>Moment :</strong><span class="grp" id="states"><button data-s="turn">Début de tour</button><button data-s="spin" class="on">Roue lancée</button><button data-s="letter">Case affichée</button><button data-s="solved">Phrase trouvée</button></span>
+  <strong>Forme :</strong><span class="grp" id="lay"><button data-l="strip" class="on">Bandeau</button><button data-l="arc">Arc</button></span>
+  <strong>Comparer avec :</strong><span class="grp" id="ref"><button data-r="cur" class="on">Roue actuelle (B)</button><button data-r="speedy">SPEEDY</button><button data-r="none">Rien</button></span>
+  <span class="grp"><button id="zonesBtn">Repères de zones</button><button id="spinBtn">▶ Faire tourner</button></span>
+</div>
+
+<div class="mock-head">
+  <h1>Tablette joueur ROUE — mise en page générale, comme SPEEDY (#329) — version retenue A</h1>
+  <p>Retour du GATE LOT-1 : <b>la phrase de présentation est trop petite</b>, et la tablette Roue ne suit ni la TV ni la mise en page générale des autres jeux (SPEEDY). La roue et le bandeau (validés en 13.1.1.4) <b>ne changent pas</b>. Chaque appareil est dessiné à ses <b>dimensions réelles</b> (px CSS), puis réduit à l'écran : les tailles de texte se comparent d'un appareil à l'autre.</p>
+  <table class="cmp">
+    <tr><th></th><th>Tablette 1024×640 (paysage)</th><th>Téléphone 844×390 (paysage)</th><th>Téléphone 390×844 (portrait)</th></tr>
+    <tr><td>Présentation Roue, aujourd'hui (<code>.roue-vp-pres</code> 1.05rem fixe)</td><td>17 px</td><td>17 px</td><td>16 px</td></tr>
+    <tr><td>Question SPEEDY (<code>clamp(1.2rem, 3.5vh, 3rem)</code>)</td><td>22 px</td><td>19 px</td><td>30 px</td></tr>
+    <tr><td>Présentation sur la TV (3.4vh, écran 1080 p)</td><td colspan="3">37 px</td></tr>
+    <tr><td>Case du plateau, aujourd'hui (plafond 40 % de la hauteur)</td><td>≈ 56 px</td><td>≈ 31 px</td><td>≈ 21 px (largeur)</td></tr>
+  </table>
+</div>
+
+<div class="pitch" id="pitch"></div>
+<section data-proposition="A" class="on"><div class="row" id="dA"></div></section>
+
+<ul class="notes">
+  <li><b>Inchangés</b> : badges joueur / équipe en haut (ceux de toutes les pages VPlayer, à 15 % et 85 % de la largeur) ; zone de la roue (bandeau en perspective, cases à 10 % de la largeur en paysage, 18 % en portrait ; arc) ; roue tapable sur toute la zone à pleine vitesse ; BONUS en travers du plateau.</li>
+  <li><b>Textes en unités d'écran</b> comme SPEEDY et la TV (vh avec un minimum en rem), jamais en taille fixe : la présentation passe de 17 px à 22 px sur tablette et à 30 px en portrait.</li>
+  <li><b>Plateau</b> : il prend tout l'espace laissé par les autres zones, au lieu du plafond de 40 % de la hauteur.</li>
+  <li><b>Zones</b> : zone 1 (10 %) badges + catégorie à la place du chronomètre (en portrait, la catégorie passe dans la carte) ; zone 2 la présentation dans la carte de la question SPEEDY, même taille de texte ; zone 3 plateau, annonce, lettres ; zone 4 (25 %) roue + <b>cagnotte de mon équipe seule</b> (décision M1 B gardée).</li>
+  <li><b>Plateau en portrait</b> : ≈ 22 px par case sur un téléphone, limité par les 14 colonnes : accepté tel quel (décision P3 du 2026-11-29).</li>
+  <li>Écran statique : aucun défilement en paysage comme en portrait (repères de zones : bouton « Repères de zones »).</li>
+</ul>
+
+<script>
+const PITCH = {
+  A: "<b>Zones SPEEDY</b> (version retenue) : zone haute 10 % (badges + catégorie), zone question (présentation dans la carte SPEEDY), zone centrale (plateau, annonce, lettres), zone basse 25 % (roue + cagnotte de mon équipe).",
+};
+const DEV = { tab: { land:[1024,640], port:[640,1024] }, phone: { land:[844,390], port:[390,844] } };
+const ROWS = ['LA ROUE DE', 'LA FORTUNE'], FOUND = 'LRTN', COLS = 14;
+const SEG = [500,'BANQUE ROUTE',300,200,1000,250,'TOUR PERDU',400,150,600,300,800,250,'TOUR PERDU',500,350,200,1500,300,'BANQUE ROUTE',400,250,700,450];
+const PAL = ['#f97316','#3b82f6','#22c55e','#eab308','#a855f7','#ec4899','#14b8a6','#f43f5e'];
+const segColor = (v, i) => v === 'BANQUE ROUTE' ? '#111827' : v === 'TOUR PERDU' ? '#9ca3af' : PAL[i % PAL.length];
+const st = { t:'A', d:'tab', o:'land', p:'R', s:'spin', l:'strip', r:'cur', pos:4 };
+const clamp = (a, b, c) => Math.max(a, Math.min(b, c));
+const REM = 16;
+
+function ctx() {
+  const [W, H] = DEV[st.d][st.o]; const vh = H / 100, vw = W / 100;
+  const mine = st.p === 'R'; const team = mine ? { n:'Rouges', c:'#ef4444', v:1250 } : { n:'Bleus', c:'#3b82f6', v:700 };
+  return { W, H, vh, vw, mine, team, player: mine ? 'Camille' : 'Hugo', port: st.o === 'port' };
+}
+function badges(c) {
+  const fs = clamp(REM, 3 * c.vh, 2.5 * REM), mh = clamp(2 * REM, 5 * c.vh, 3.5 * REM), pad = `${clamp(.4 * REM, c.vh, .75 * REM)}px ${clamp(.8 * REM, 2 * c.vw, 1.5 * REM)}px`;
+  const b = (left, bg, txt) => `<div class="badge" style="top:16px;left:${left}%;font-size:${fs}px;min-height:${mh}px;padding:${pad};background:${bg}">${txt}</div>`;
+  return b(15, '#8b5cf6', c.player) + b(85, c.team.c, c.team.n);
+}
+const badgeBottom = (c) => 16 + clamp(2 * REM, 5 * c.vh, 3.5 * REM) + 8;
+function board(cs, gap) {
+  const lines = ['', ...ROWS, '']; let h = '';
+  lines.forEach(r => { const pad = Math.floor((COLS - r.length) / 2);
+    for (let i = 0; i < COLS; i++) { const ch = i < pad ? undefined : r[i - pad];
+      if (!ch || ch === ' ') { h += '<div class="bc"></div>'; continue; }
+      const shown = st.s === 'solved' || FOUND.includes(ch), lit = st.s === 'letter' && ch === 'E';
+      h += shown ? `<div class="bc s">${ch}</div>` : `<div class="bc ${lit ? 'lit' : 't'}"></div>`; } });
+  cs = Math.max(8, Math.floor(cs));
+  return `<div class="board" style="grid-template-columns:repeat(${COLS},${cs}px);grid-auto-rows:${cs}px;gap:${gap}px;font-size:${Math.round(cs * .62)}px">${h}</div>`;
+}
+function msgText(c) {
+  if (st.s === 'solved') return c.mine ? '🎉 Votre équipe a trouvé la phrase : +1 250 points' : 'Les Rouges ont trouvé la phrase';
+  if (st.s === 'turn') return c.mine ? 'À votre équipe de jouer' : 'Aux <em>ROUGES</em> de jouer';
+  if (st.s === 'spin') return c.mine ? 'La roue tourne — arrêtez-la !' : 'Les <em>Rouges</em> vont arrêter la roue';
+  return 'Case <em>500</em> — proposez une consonne';
+}
+const msg = (c, fs) => `<div class="msg${st.s === 'solved' ? ' win' : ''}" style="font-size:${fs}px">${msgText(c)}</div>`;
+const letters = (fs) => st.s === 'solved' ? `<div class="letters" style="font-size:${fs}px">&nbsp;</div>` : `<div class="letters" style="font-size:${fs}px">Lettres proposées : <b>L</b><b>R</b><b class="miss">S</b><b>T</b><b class="miss">P</b><b>N</b></div>`;
+const bank = (c, fs) => `<div class="bank" style="font-size:${fs}px"><span class="me" style="background:${c.team.c}">${c.team.n}</span><span>${st.s === 'solved' && c.mine ? '+1 250' : c.team.v.toLocaleString('fr-FR').replace(/\s/g, ' ')} <small>cagnotte</small></span></div>`;
+const CAT = '🎬 Expression', PRES = 'Une émission culte de la télé';
+// zone de la roue : rendu livré (cases 10 % de la largeur en paysage, 18 % en portrait ; hauteur = case × 0.731)
+function zoneSpec(c, innerW) { const cw = innerW * (c.port ? .18 : .10); return { cw, h: st.l === 'strip' ? cw * .731 + 6 : Math.max(110, c.H * (c.port ? .17 : .22)) }; }
+function zone(c, innerW, h) {
+  const tap = c.mine && st.s === 'spin';
+  return `<div class="zone${tap ? ' tap' : ''}" data-zone style="width:${innerW}px;height:${h}px" data-w="${innerW}" data-h="${h}" data-cw="${zoneSpec(c, innerW).cw}">
+    ${st.l === 'strip' ? '<div class="strip"></div><div class="pointer"></div>' : '<svg class="arcsvg"></svg>'}
+    ${st.s === 'spin' ? '<div class="timer"></div>' : ''}${tap ? `<span class="glyph" style="font-size:${clamp(14, 2.4 * c.vh, 22)}px">👆 Touchez la roue</span>` : ''}</div>`;
+}
+const zl = (top, h, label) => `<div class="zl" style="top:${top}px;height:${h}px"><span>${label}</span></div>`;
+
+// ---------- Roue actuelle (B, livrée 13.1.1.4) ----------
+function layoutCur(c) {
+  const padTop = 3.2 * REM, cqw = c.W - 20, cqh = c.H - padTop - 10;
+  const cs = Math.min((cqw - 28) / 14 - 3, (.4 * cqh - 9) / 4);
+  const z = zoneSpec(c, cqw);
+  const hint = `<div style="display:flex;${c.port ? 'flex-direction:column;' : ''}gap:.4rem;align-items:center;justify-content:center;text-align:center"><span class="chip" style="font-size:${.74 * REM}px">${CAT}</span><span class="pres" style="font-size:${(c.port ? 1 : 1.05) * REM}px">${PRES}</span></div>`;
+  return `<div class="scr" style="padding:${padTop}px 10px 10px;gap:8px">${badges(c)}<div style="flex:1"></div>${hint}${board(cs, 3)}
+    <div style="display:flex;${c.port ? 'flex-direction:column;' : ''}gap:${c.port ? 4 : 18}px;align-items:center;justify-content:center">${msg(c, .95 * REM)}${letters(.78 * REM)}</div>
+    <div style="flex:1"></div>${zone(c, cqw, z.h)}${bank(c, .85 * REM)}</div>`;
+}
+// ---------- A : zones SPEEDY ----------
+function layoutA(c) {
+  const z1 = 10 * c.vh, z2 = 10 * c.vh, z4 = 25 * c.vh, innerW = c.W * .95;
+  const z = zoneSpec(c, innerW);
+  const mfs = clamp(REM, 2.8 * c.vh, 2 * REM), lfs = clamp(.75 * REM, 2 * c.vh, 1.3 * REM);
+  const z3 = c.H - z1 - z2 - z4, avail = z3 - mfs * 1.5 - lfs * 1.7 - 24;
+  const cs = Math.min((c.W * .94) / 14 - 4, (avail - 12) / 4);
+  const qfs = clamp(1.2 * REM, 3.5 * c.vh, 3 * REM), cfs = clamp(.8 * REM, 2.2 * c.vh, 1.6 * REM);
+  const bfs = clamp(.9 * REM, 2.4 * c.vh, 1.6 * REM);
+  const qh = c.port ? z2 * 1.7 : z2;
+  return `<div class="scr">${badges(c)}
+    <div style="height:${z1}px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding-top:8px">${c.port ? '' : `<span class="chip" style="font-size:${cfs}px">${CAT}</span>`}</div>
+    <div style="height:${qh}px;flex:0 0 auto;width:90%;display:flex;align-items:center;justify-content:center"><div class="card rainbow" style="padding:${1.2 * c.vh}px ${3 * c.vw}px;font-size:${qfs}px;${c.port ? 'flex-direction:column;gap:4px' : ''}">${c.port ? `<span class="chip" style="font-size:${cfs}px">${CAT}</span>` : ''}<span class="pres inner">${PRES}</span></div></div>
+    <div style="flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%">${board(Math.min(cs, (c.H - z1 - qh - z4 - mfs * 1.5 - lfs * 1.7 - 36) / 4), 4)}${msg(c, mfs)}${letters(lfs)}</div>
+    <div style="height:${z4}px;flex:0 0 auto;width:95%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:${.8 * c.vh}px;padding-bottom:${2 * c.vh}px">${zone(c, innerW, Math.min(z.h, z4 * .7))}${bank(c, bfs)}</div>
+    ${zl(0, z1, 'Zone 1 · 10 % — badges + catégorie')}${zl(z1, qh, 'Zone 2 · présentation')}${zl(z1 + qh, c.H - z1 - qh - z4, 'Zone 3 · plateau')}${zl(c.H - z4, z4, 'Zone 4 · 25 % — roue + cagnotte')}</div>`;
+}
+// ---------- Référence SPEEDY ----------
+function layoutSpeedy(c) {
+  const z1 = 10 * c.vh, z2 = 10 * c.vh, z4 = 25 * c.vh;
+  const qfs = clamp(1.2 * REM, 3.5 * c.vh, 3 * REM), tfs = clamp(1.5 * REM, 4 * c.vh, 3 * REM);
+  return `<div class="scr">${badges(c)}
+    <div style="height:${z1}px;flex:0 0 auto;width:100%;display:flex;align-items:center;padding-top:8px"><div class="sp-timer"><span class="t" style="font-size:${tfs}px">0:24</span><div class="bar"><i></i></div></div></div>
+    <div style="height:${z2}px;flex:0 0 auto;width:90%;display:flex;align-items:center;justify-content:center"><div class="card rainbow" style="padding:${1.5 * c.vh}px ${3 * c.vw}px;font-size:${qfs}px"><span class="inner">Quel est le plus long fleuve de France ?</span></div></div>
+    <div style="flex:1;min-height:0;width:76%;display:flex;align-items:center;justify-content:center;padding:${2 * c.vh}px 0"><div class="sp-buzz" style="width:100%;height:100%;font-size:${clamp(2 * REM, 8 * c.vh, 5 * REM)}px">BUZZ</div></div>
+    <div style="height:${z4}px;flex:0 0 auto;width:95%"></div>
+    ${zl(0, z1, 'Zone 1 · 10 % — chronomètre')}${zl(z1, z2, 'Zone 2 · 10 % — question')}${zl(z1 + z2, c.H - z1 - z2 - z4, 'Zone 3 · média / buzz')}${zl(c.H - z4, z4, 'Zone 4 · 25 % — réponses')}</div>`;
+}
+
+const LAYOUT = { A: layoutA, cur: layoutCur, speedy: layoutSpeedy };
+const zones = [];
+function device(kind, label, sub, availW) {
+  const c = ctx(); const sc = Math.min(1, availW / (c.W + 16));
+  return `<div><div class="who">${label} <small>${sub} · ${c.W}×${c.H} · échelle ${Math.round(sc * 100)} %</small></div>
+    <div class="fit" style="width:${(c.W + 16) * sc}px;height:${(c.H + 16) * sc}px"><div class="dev" style="width:${c.W + 16}px;height:${c.H + 16}px;transform:scale(${sc})">${LAYOUT[kind](c)}</div></div></div>`;
+}
+function render() {
+  document.querySelectorAll('section[data-proposition]').forEach(s => s.classList.toggle('on', s.dataset.proposition === st.t));
+  document.getElementById('pitch').innerHTML = PITCH[st.t];
+  const total = Math.min(window.innerWidth - 40, 1400), two = st.r !== 'none';
+  const availW = two ? (total - 24) / 2 : total;
+  let h = device(st.t, `Proposition ${st.t}`, st.p === 'R' ? 'joueur des Rouges' : 'joueur des Bleus', availW);
+  if (st.r === 'cur') h += device('cur', 'Aujourd\'hui : Roue (B, 13.1.1.4)', 'référence', availW);
+  if (st.r === 'speedy') h += device('speedy', 'Référence : question SPEEDY', 'mise en page générale', availW);
+  const host = document.getElementById('d' + st.t); host.innerHTML = h;
+  zones.length = 0; host.querySelectorAll('[data-zone]').forEach(z => { zones.push(z); paintZone(z); });
+}
+function paintZone(z) {
+  const W = +z.dataset.w, H = +z.dataset.h, n = SEG.length, CW = +z.dataset.cw;
+  if (st.l === 'strip') {
+    const box = z.querySelector('.strip');
+    z.querySelector('.pointer').style.width = (CW + 6) + 'px';
+    if (!box.children.length) { SEG.forEach((v, i) => { const c = document.createElement('div'); c.className = 'cell' + (typeof v !== 'number' ? ' special' : ''); c.style.background = segColor(v, i); c.textContent = v; box.appendChild(c); }); const f = document.createElement('div'); f.className = 'fade'; box.appendChild(f); }
+    const a = 14 * Math.PI / 180, k = .28, b = .51;
+    [...box.querySelectorAll('.cell')].forEach((c, i) => {
+      let d = ((i - st.pos) % n + n) % n; if (d > n / 2) d -= n; const th = d * a;
+      if (Math.abs(th) >= Math.PI / 2 * .98) { c.style.visibility = 'hidden'; return; }
+      const cs = Math.cos(th), sn = Math.sin(th), x = (CW / a) * sn, sy = 1 - k * (1 - cs) + .06 * Math.max(0, 1 - Math.abs(d)), br = 1 - b * Math.abs(sn);
+      const w = CW - 6, hh = Math.min(H - 12, CW * .62);
+      Object.assign(c.style, { visibility:'visible', width: w + 'px', height: hh + 'px', marginLeft: (-w / 2) + 'px', marginTop: (-hh / 2) + 'px', fontSize: Math.round(CW * .3) + 'px', transform: `translateX(${x.toFixed(1)}px) scale(${cs.toFixed(3)},${sy.toFixed(3)})`, filter: `brightness(${br.toFixed(3)})`, zIndex: Math.round(cs * 100) });
+    });
+  } else {
+    const svg = z.querySelector('svg'), size = Math.min(W * .98, H * 2.6);
+    svg.setAttribute('width', size); svg.setAttribute('height', size); svg.setAttribute('viewBox', '0 0 1000 1000');
+    let g = `<g transform="rotate(${-(st.pos / n) * 360} 500 500)">`;
+    SEG.forEach((v, i) => { const p = (r, a) => `${500 + r * Math.cos(a)} ${500 + r * Math.sin(a)}`, a0 = (-90 + (i - .5) * 360 / n) * Math.PI / 180, a1 = (-90 + (i + .5) * 360 / n) * Math.PI / 180;
+      g += `<path d="M ${p(330, a0)} L ${p(480, a0)} A 480 480 0 0 1 ${p(480, a1)} L ${p(330, a1)} A 330 330 0 0 0 ${p(330, a0)} Z" fill="${segColor(v, i)}" stroke="#fff" stroke-width="3"/>`;
+      const am = -90 + i * 360 / n, tx = 500 + 405 * Math.cos(am * Math.PI / 180), ty = 500 + 405 * Math.sin(am * Math.PI / 180);
+      g += `<text x="${tx}" y="${ty}" transform="rotate(${am + 90} ${tx} ${ty})" text-anchor="middle" dominant-baseline="central" font-size="${typeof v === 'number' ? 40 : 22}" font-weight="900" fill="#fff">${typeof v === 'number' ? v : v.split(' ')[0]}</text>`; });
+    svg.innerHTML = g + `</g><path d="M 480 0 L 520 0 L 500 40 Z" fill="#ef4444"/>`;
+  }
+}
+const bind = (id, key, attr) => document.querySelectorAll(`#${id} button`).forEach(b => b.addEventListener('click', () => { document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle('on', x === b)); st[key] = b.dataset[attr]; render(); }));
+bind('devsel', 'd', 'd'); bind('ori', 'o', 'o'); bind('ply', 'p', 'p'); bind('states', 's', 's'); bind('lay', 'l', 'l'); bind('ref', 'r', 'r');
+document.getElementById('zonesBtn').addEventListener('click', () => document.body.classList.toggle('zones'));
+let anim = null;
+document.getElementById('spinBtn').addEventListener('click', () => { const n = SEG.length, from = st.pos, to = Math.round(from) + 2 * n + Math.floor(Math.random() * n), t0 = performance.now();
+  if (anim) cancelAnimationFrame(anim);
+  const f = (t) => { const p = Math.min(1, (t - t0) / 4000); st.pos = from + (to - from) * (1 - Math.pow(1 - p, 3)); zones.forEach(paintZone); if (p < 1) anim = requestAnimationFrame(f); else { st.pos = ((to % n) + n) % n; zones.forEach(paintZone); } };
+  anim = requestAnimationFrame(f); });
+window.addEventListener('resize', render);
+render();
+</script>
+</body>
+</html>
