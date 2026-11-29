@@ -58,7 +58,7 @@
 .roue-vp-glyph { display: none; position: absolute; left: 0; right: 0; bottom: 6%; text-align: center; font-size: 1rem; font-weight: 800; z-index: 4; pointer-events: none; }
 /* Bandeau : cases dimensionnées sur la zone (paysage : toute la hauteur ; portrait : bandeau de 120 px centré) */
 /* #330 (retour GATE LOT) : la largeur des cases suit la LARGEUR de la zone (comme la TV : 10 vw), et non sa hauteur, pour que le cylindre
-   en perspective occupe toute la largeur avec les mêmes proportions (≈ 10 cases utiles de chaque côté de la zone en paysage). */
+   en perspective garde les mêmes proportions que sur la TV (10 cases = la largeur de la zone ; ≈ 6 cases visibles de chaque côté ; plafond 112 px). */
 .roue-vp-zone .wheel-strip { --cell-w: clamp(48px, 10cqw, 112px); }
 .roue-vp-zone .wheel-cell { --wheel-fs: clamp(16px, 9cqmin, 36px); }
 .roue-vp-zone .wheel-cell .wheel-icon { font-size: clamp(14px, 6cqmin, 24px); }
