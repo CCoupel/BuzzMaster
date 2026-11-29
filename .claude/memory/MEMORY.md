@@ -5,13 +5,14 @@
 
 ## État courant (2026-11-29) — v13.1.1 « corrections » : milestone livré, PROD à publier
 
-- **Milestone v13.1.1** (#49, corrections) : QUALIF 13.1.1.5 validée par l'utilisateur le 2026-11-29, CI verte, non-régression
+- **Milestone v13.1.1** (#49, corrections : #329, #330, #325) : QUALIF 13.1.1.5 validée par l'utilisateur le 2026-11-29, CI verte, non-régression
   complète VALIDATED. Documentation finalisée (CHANGELOG 13.1.1, ADMIN_GUIDE, REACT_INTERFACE, `contracts/roue.md` §12).
   **PROD : à publier par deployer** (SHA et tag à compléter après publication).
-- **Contenu livré** (frontend seul) :
+- **Contenu livré** (#329, #330 frontend ; #325 backend/tests) :
   - **#329** : tablette Roue en zones SPEEDY (zones générales 1–4), texte de présentation en unités d'écran (clamp), cagnotte
     d'équipe en bas.
   - **#330** : bandeau de la Roue en perspective, TV et tablette ; RAFALE reste plate.
+  - **#325** (LOT-2) : tests Go flaky « TempDir RemoveAll : directory not empty » corrigés à la cause commune : `safeGo` compte ses goroutines, `game.WaitBackgroundSaves()` réservé aux tests, helper `bgTempDir(t)` dans `game` et `server` (commits `a3fa267f`, `f9551652`, `55822275`) ; QA -race vert (3 runs CI sur 5 étaient rouges avant). Rapports : `code-review-20261129-212500.md`, `qa-20261129-190000.md`.
 - **Décisions** : P1 TV et tablette ; P2 Roue seule (pas RAFALE) ; M1 variante B puis M2 variante A ; P3 plateau portrait
   ≈ 22 px accepté. Rapports : `_work/reports/plan-20261129-v13.1.1-r3-m2.md`, `qa-20261129-180000.md`.
 - **Travail en cours** : aucun.
@@ -20,7 +21,6 @@
 
 - **#259** : endpoints sans authentification (`/api/picto/*`, `/questions`, `/files`, `/ws/*`) ; la liste des mots Picto est
   lisible hors manche par qui peut joindre le serveur (refus 409 seulement pendant `STARTED` / `PAUSED`).
-- **#325** : flakes Go « TempDir RemoveAll : directory not empty » (écriture asynchrone après la fin du test) : `TestCategories285_HistoryBackups_RotateToFive_…`, `TestRafaleAlpha282_Pool_LettersIgnoreUsedQuestions`, `TestHTTPServer_RafaleResetAllUsed_ReflectedInRealGETReread`, `TestHTTPServer_RafaleResetAllUsed_ClearsEveryEntry_ReservoirUntouched` (liste complète dans le commentaire de l'issue).
 - **#327** : à reprendre selon le suivi GitHub.
 - `PoolPage` ne se recharge pas à la fin de la manche Picto (il faut rouvrir l'onglet).
 - Récapitulatif TV et tablette tronqué au-delà d'une dizaine de mots trouvés (voulu : TV statique).
@@ -28,8 +28,9 @@
 - Roue : plateau portrait ≈ 22 px accepté (décision P3 v13.1.1) ; ne pas rouvrir sans retour d'usage.
 - Scénarios IA 4 et 5 (génération Pool Picto et Pool Speedy, job croisé) jamais testés avec une clé API réelle ; à rejouer
   à la QUALIF finale.
-- Tests Go lents sous `-race` (`cmd/server`, `internal/server`, `internal/game`) : découpage à prévoir.
-- `gofmt -l` : fichiers non conformes préexistants ; pas de script lint npm ; stash ancien non nettoyé.
+- Tests Go lents sous `-race` (`cmd/server`, `internal/server`, `internal/game`) : `game`/`server` ≈ 140 s sous -race (hors budget, préexistant) ; découpage à prévoir.
+- Tests `cmd/server` (network_267), `ambiance` (effects_223) et demo : `NewEngine` + `TempDir` encore non protégés par `bgTempDir` ; à surveiller (info de la review #325).
+- `gofmt -l` : 4 fichiers de test `game` non formatés, préexistants (engine_connstate, engine_memotion, picto_rafale_318_dev, roue_144) ; pas de script lint npm ; stash ancien non nettoyé.
 - `StartImmediate` sans la garde `participantsConform` (proposé depuis v12.0, non traité).
 - Libellé « Reveal » dans le texte d'issue TIMEOUT de `PictoPanel.jsx` (le bouton admin s'appelle « REPONSE ») : à aligner.
 - Point UX non bloquant (v11.4) : écran Groupes — lignes provisoires `cfg-` remplacées à l'arrivée de l'inventaire.
