@@ -57,7 +57,7 @@ describe('RoueTv tablette — disposition B (#329)', () => {
   it('CSS (M2 A) : zones SPEEDY, présentation en clamp(1.2rem, 3.5vh, 3rem), plateau sans plafond 40cqh, aucune marge fixe de 3.2rem', () => {
     const css = readFileSync(join(here, 'RoueTv.css'), 'utf8')
     expect(css).toMatch(/\.roue-vp-z1 \{ height: 10vh;/)
-    expect(css).toMatch(/\.roue-vp-z2 \{ height: 10vh;[^}]*width: 90%/)
+    expect(css).toMatch(/\.roue-vp-z2 \{ min-height: 10vh;[^}]*width: 90%/) // grandit avec la carte (2 lignes) : jamais de débordement
     expect(css).toMatch(/\.roue-vp-z4 \{ height: 25vh;[^}]*width: 95%/)
     expect(css).toMatch(/\.roue-vp-pres \{[^}]*font-size: clamp\(1\.2rem, 3\.5vh, 3rem\)/)
     expect(css).toMatch(/\.roue-vp-pres-card \{[^}]*padding: 1\.5vh 3vw/)

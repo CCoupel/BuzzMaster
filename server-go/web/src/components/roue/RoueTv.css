@@ -26,12 +26,11 @@
 .roue-wheel-strip .wheel-cell { --wheel-fs: 5.4vh; }
 
 /* Tablette (M5 révisée, M2 A v13.1.1 #329) : mise en page générale VPlayer (comme la question SPEEDY, PlayerDisplay.css) — 4 zones en unités d'écran,
-   textes en clamp(rem, vh, rem), aucune taille fixe. Zone 1 (10vh : badges de VPlayerPage en surimpression + catégorie), zone 2 (10vh : carte de la
-   présentation, 17vh en portrait avec la catégorie), zone 3 (le reste : plateau + annonce + lettres), zone 4 (25vh, 95 % : roue + cagnotte de mon équipe).
+   textes en clamp(rem, vh, rem), aucune taille fixe. Zone 1 (10vh : badges de VPlayerPage en surimpression + catégorie), zone 2 (10vh minimum, la carte de 2 lignes ne déborde jamais : la zone grandit et la zone 3 rétrécit ; 17vh en portrait avec la catégorie), zone 3 (le reste : plateau + annonce + lettres), zone 4 (25vh, 95 % : roue + cagnotte de mon équipe).
    La roue remplace le bouton d'arrêt ; habillage de FortuneWheel seulement (géométrie de Wheel intacte). */
 .roue-vp { container-type: size; position: absolute; inset: 0; padding: 0; display: flex; flex-direction: column; align-items: center; box-sizing: border-box; overflow: hidden; color: #e5e7eb; }
 .roue-vp-z1 { height: 10vh; flex: 0 0 auto; width: 100%; box-sizing: border-box; padding-top: 8px; display: flex; align-items: center; justify-content: center; min-width: 0; }
-.roue-vp-z2 { height: 10vh; flex: 0 0 auto; width: 90%; display: flex; align-items: center; justify-content: center; min-width: 0; }
+.roue-vp-z2 { min-height: 10vh; flex: 0 0 auto; width: 90%; display: flex; align-items: center; justify-content: center; min-width: 0; }
 .roue-vp-z3 { flex: 1 1 0; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
 .roue-vp-z4 { height: 25vh; flex: 0 0 auto; width: 95%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.8vh; padding-bottom: 2vh; box-sizing: border-box; }
 .roue-vp-mybank { display: flex; justify-content: center; align-items: center; gap: 0.6em; font-size: clamp(0.9rem, 2.4vh, 1.6rem); flex: 0 0 auto; min-width: 0; }
@@ -46,7 +45,7 @@
 .roue-vp-pres-card::before { content: ''; position: absolute; inset: -3px; background: linear-gradient(90deg, #ef4444, #f97316, #eab308, #22c55e, #06b6d4, #6366f1, #ec4899, #ef4444); background-size: 200% 100%; border-radius: var(--radius-xl, 1.5rem); z-index: -1; animation: rainbow-border 3s linear infinite; }
 .roue-vp-pres { font-family: var(--font-display, inherit); font-size: clamp(1.2rem, 3.5vh, 3rem); font-weight: 600; color: #fde68a; text-align: center; line-height: 1.3; text-shadow: 0 0.2vh 1vh rgba(0, 0, 0, 0.3); min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 @media (orientation: portrait) {
-  .roue-vp-z2 { height: 17vh; }
+  .roue-vp-z2 { min-height: 17vh; }
   .roue-vp-pres-card { flex-direction: column; gap: 0.4vh; }
   .roue-vp-cat-card { display: inline-block; }
   .roue-vp-z1.has-pres .roue-vp-cat { display: none; }
