@@ -342,3 +342,4 @@
 | server-go/web/src/pages/AnimPage.rafale-picto.318.test.jsx | unit | anim | #318 anim : Trouvé / Passer avec EPOCH, Passer grisé à 0 passe, absent en pause, fil sans mots à venir (rouge jusqu'à T26) | feature | |
 | server-go/web/src/pages/GamePage.rafale-picto.318.test.jsx | unit | admin-game | #318 admin : crédit pré-rempli à PICTO_ROUND_POINTS + équipe présélectionnée, panneau de manche (rouge jusqu'à T27) | feature | |
 | tests/procedures/LOT-3.md | manual | admin-game, anim, tv, vplayer | LOT-3 v13.1.0 : manche Rafale Picto complète sur TV et tablettes réelles (HUMAIN, #318) | feature | |
+| tests/procedures/roue/perspective/lot-1/ | manual | frontend, tv, vplayer | LOT-1 v13.1.1 : Roue de la Fortune en perspective TV et tablette, tablette recentrée B, RAFALE plate, freinage intact (HUMAIN, #329 #330) | feature | |
