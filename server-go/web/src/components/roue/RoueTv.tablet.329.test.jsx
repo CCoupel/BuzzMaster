@@ -56,21 +56,21 @@ describe('RoueTv tablette — disposition B (#329)', () => {
   })
   it('CSS : hauteur de zone fixe, indice centré, aucun défilement', () => {
     const css = readFileSync(join(here, 'RoueTv.css'), 'utf8')
-    expect(css).toMatch(/\.roue-vp-zone \{[^}]*flex: 0 0 auto; height: 22cqh/)
+    expect(css).toMatch(/\.roue-vp-zone \{[^}]*flex: 0 0 auto;/)
+    expect(css).toMatch(/\.roue-vp-strip \.roue-vp-zone \{ height: calc\(var\(--vp-cw\) \* 0\.731/)
     expect(css).toMatch(/\.roue-vp-hint \{[^}]*justify-content: center/)
     expect(css).not.toMatch(/overflow(-x|-y)?\s*:\s*(auto|scroll)/)
   })
-  it('CSS : cases du bandeau tablette carrées (hauteur = --cell-w), centrées, non étirées', () => {
+  it('CSS : bandeau tablette = chaîne TV (cadre 0,731 × case, ruban 84 %, cellules top/bottom 0) en unités de la zone (cqw)', () => {
     const css = readFileSync(join(here, 'RoueTv.css'), 'utf8')
-    const r = (css.match(/\.roue-vp-zone \.wheel-track-persp > \.wheel-cell \{[^}]*\}/) || [''])[0]
-    expect(r).toMatch(/height: min\(var\(--cell-w\), 100%\)/)
-    expect(r).toMatch(/margin-block: auto/)
-  })
-  it('CSS : largeur des cases du bandeau proportionnelle à la largeur de la zone (cqw), comme la TV (vw)', () => {
-    const css = readFileSync(join(here, 'RoueTv.css'), 'utf8')
-    const rules = css.match(/\.roue-vp-zone \.wheel-strip \{[^}]*--cell-w[^}]*\}/g) || []
-    expect(rules.length).toBeGreaterThanOrEqual(2) // paysage + portrait
-    for (const r of rules) expect(r).toMatch(/cqw/)
+    expect(css).toMatch(/\.roue-vp-zone \{ --vp-cw: 10cqw; \}/)
+    expect(css).toMatch(/\.roue-vp-zone \.wheel-strip \{ --cell-w: var\(--vp-cw\); \}/)
+    expect(css).toMatch(/orientation: portrait\) \{[^@]*--vp-cw: 18cqw/)
+    expect(css).not.toMatch(/margin-block: auto/) // plus de règle de hauteur propre à la tablette
+    expect(css).not.toMatch(/\.roue-vp-zone \.wheel-strip \{ --cell-w: clamp/)
+    const wheel = readFileSync(join(here, '..', 'wheel', 'Wheel.css'), 'utf8')
+    expect(wheel).toMatch(/\.wheel-track \{[^}]*top: 8%;[^}]*bottom: 8%/) // ruban 84 % du cadre, commun TV / tablette
+    expect(wheel).toMatch(/\.wheel-track-persp > \.wheel-cell \{[^}]*top: 0;[^}]*bottom: 0/)
   })
 })
 

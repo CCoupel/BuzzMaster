@@ -48,7 +48,7 @@
   .roue-vp-info .roue-letters { white-space: nowrap; }
 }
 /* Zone de la roue : occupe la place de l'ancien bouton ; toute la zone est la cible du doigt quand elle est tapable */
-.roue-vp-zone { flex: 0 0 auto; height: 22cqh; min-height: 0; position: relative; overflow: hidden; border-radius: 1rem; border: 3px solid rgba(255, 255, 255, 0.15); background: rgba(0, 0, 0, 0.35); padding: 0; font: inherit; color: inherit; display: flex; flex-direction: column; justify-content: center; width: 100%; box-sizing: border-box; container-type: size; --wheel-accent: var(--roue-accent); }
+.roue-vp-zone { flex: 0 0 auto; min-height: 0; position: relative; overflow: hidden; border-radius: 1rem; border: 3px solid rgba(255, 255, 255, 0.15); background: rgba(0, 0, 0, 0.35); padding: 0; font: inherit; color: inherit; display: flex; flex-direction: column; justify-content: center; width: 100%; box-sizing: border-box; container-type: size; --wheel-accent: var(--roue-accent); }
 .roue-vp-zone .fortune-wheel { flex: 1 1 auto; min-height: 0; }
 .roue-vp-tap { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; z-index: 6; -webkit-tap-highlight-color: transparent; }
 .roue-vp-zone.tap { border-color: var(--roue-accent); cursor: pointer; animation: roue-vp-ring 1s ease-in-out infinite alternate; }
@@ -56,21 +56,21 @@
 @keyframes roue-vp-ring { from { box-shadow: inset 0 0 0 0 var(--roue-accent); } to { box-shadow: inset 0 0 0 5px var(--roue-accent), inset 0 0 26px var(--roue-accent); } }
 .roue-vp-zone .fortune-wheel-timer { height: 6px; top: auto; bottom: 0; left: 0; right: 0; border-radius: 0; background: transparent; z-index: 5; }
 .roue-vp-glyph { display: none; position: absolute; left: 0; right: 0; bottom: 6%; text-align: center; font-size: 1rem; font-weight: 800; z-index: 4; pointer-events: none; }
-/* Bandeau : cases dimensionnées sur la zone (paysage : toute la hauteur ; portrait : bandeau de 120 px centré) */
-/* #330 (retour GATE LOT) : la largeur des cases suit la LARGEUR de la zone (comme la TV : 10 vw), et non sa hauteur, pour que le cylindre
-   en perspective garde les mêmes proportions que sur la TV (10 cases = la largeur de la zone ; ≈ 6 cases visibles de chaque côté ; plafond 112 px). */
-.roue-vp-zone .wheel-strip { --cell-w: clamp(48px, 10cqw, 112px); }
-/* Cases CARRÉES (hauteur = largeur), centrées verticalement ; jamais étirées sur la hauteur de la zone (bornées par elle si elle est plus basse). */
-.roue-vp-zone .wheel-track-persp > .wheel-cell { top: 0; bottom: 0; margin-block: auto; height: min(var(--cell-w), 100%); }
-.roue-vp-zone .wheel-cell { --wheel-fs: clamp(16px, 9cqmin, 36px); }
-.roue-vp-zone .wheel-cell .wheel-icon { font-size: clamp(14px, 6cqmin, 24px); }
-.roue-vp-zone .wheel-cell .wheel-lab.multi { --wheel-mfs: clamp(8px, 3.4cqmin, 11px); }
+/* Bandeau : MÊME système que la TV (.roue-wheel-strip : cadre 13 vh, ruban 84 % du cadre, cellules top:0 / bottom:0, cases de 10 vw, police 5,4 vh),
+   les unités de l'écran TV étant converties en unités de la tablette à partir de la largeur de case --vp-cw (TV 16:9 : 13 vh = 0,731 × 10 vw ;
+   5,4 vh = 0,304 × 10 vw ; icône 4,6 vh = 0,259 ; libellé 1,7 vh = 0,096). Mêmes proportions que la TV à la même largeur. */
+.roue-vp-zone { --vp-cw: 10cqw; }
+.roue-vp-strip .roue-vp-zone { height: calc(var(--vp-cw) * 0.731 + 6px); }
+.roue-vp-zone .wheel-strip { --cell-w: var(--vp-cw); }
+.roue-vp-zone .wheel-cell { --wheel-fs: calc(var(--vp-cw) * 0.304); }
+.roue-vp-zone .wheel-cell .wheel-icon { font-size: calc(var(--vp-cw) * 0.259); }
+.roue-vp-zone .wheel-cell .wheel-lab.multi { --wheel-mfs: max(8px, calc(var(--vp-cw) * 0.096)); }
 /* Arc : la partie haute du disque émerge de la zone */
 .roue-vp-zone .wheel-arc .wheel-svg { width: min(98cqw, 2.6 * 100cqh); height: min(98cqw, 2.6 * 100cqh); }
-/* Hauteur FIXE de la zone (paysage : 22 % de l'écran, voir .roue-vp-zone ; portrait : 120 px de bandeau + cadre, 140 px pour l'arc). */
+/* Hauteur FIXE de la zone : bandeau = proportions TV (ci-dessus) ; arc = 22 % de l'écran en paysage, 140 px en portrait. */
+.roue-vp-arc .roue-vp-zone { height: 22cqh; }
 @media (orientation: portrait) {
-  .roue-vp-zone { height: 126px; }
-  .roue-vp-zone .wheel-strip { --cell-w: clamp(40px, 13cqw, 72px); } /* mobile : écran étroit, cases un peu plus larges pour rester lisibles */
+  .roue-vp-zone { --vp-cw: 18cqw; } /* mobile : case de 18 % de la largeur (au lieu de 10 %) pour rester lisible ; mêmes proportions de case que la TV */
   .roue-vp-arc .roue-vp-zone { height: 140px; }
   .roue-vp-zone.tap .roue-vp-glyph { display: block; }
 }

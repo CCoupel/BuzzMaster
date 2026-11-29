@@ -12,9 +12,10 @@ Deux corrections visuelles sur la Roue de la Fortune, côté interface seulement
   case sous le pointeur pleine luminosité et légèrement agrandie (+6 %), cases voisines plus étroites, moins hautes et assombries (14° par case),
   masquées au-delà d'environ 6 cases. Le mouvement (lancement, croisière, freinage, bascule de 600 ms) est inchangé.
   Le bandeau de la RAFALE alphabétique, l'arc et le rendu réduit (aperçu de l'éditeur, essai des réglages) restent plats.
-- **Bandeau de la tablette : même mise en page que la TV (#330)** — la largeur des cases suit désormais la largeur de la zone de la roue
-  (comme les 10 vw de la TV) et non sa hauteur : le cylindre en perspective garde les mêmes proportions que sur la TV (environ 82 % de la largeur, plafond de 112 px par case au-delà de 1120 px de zone), en paysage comme en portrait.
-  Les cases du bandeau tablette restent carrées (hauteur = largeur, centrées dans la zone) au lieu de s'étirer sur la hauteur de la zone.
+- **Bandeau de la tablette : même système d'affichage que la TV (#330)** — cadre, ruban (84 % du cadre) et cases se dimensionnent comme sur la TV,
+  les unités de l'écran TV étant converties en unités de la zone tablette à partir de la largeur de case (10 % de la largeur de la zone en paysage,
+  18 % en portrait mobile). À largeur égale, une case a donc la même proportion qu'à la TV (environ 1,6 fois plus large que haute en 16:9)
+  et la hauteur de la zone suit la case au lieu d'un pourcentage de l'écran.
 - **Tablette joueur de la Roue recentrée (#329)** — l'indice (centré), le plateau et l'annonce sont au centre vertical de l'écran ;
   la zone de la roue, de hauteur fixe, est dessous ; la cagnotte de mon équipe seule est en bas. La ligne « équipe + cagnotte » du haut
   disparaît : les badges joueur / équipe ne recouvrent plus la Roue. La roue reste tapable à pleine vitesse pour l'équipe qui a la main.
