@@ -2,6 +2,25 @@
 
 Historique des versions du projet BuzzControl.
 
+## [13.1.1] - 2026-11-29 — Roue en perspective et tablette Roue recentrée (#329, #330)
+
+Deux corrections visuelles sur la Roue de la Fortune, côté interface seulement (aucun changement serveur ni protocole).
+
+### Changed
+
+- **Bandeau de la Roue en perspective (#330)** — sur la TV et sur la tablette joueur, le bandeau est vu comme une roue de la tranche :
+  case sous le pointeur pleine taille et pleine luminosité, cases voisines plus étroites, moins hautes et assombries (14° par case),
+  masquées au-delà d'environ 6 cases. Le mouvement (lancement, croisière, freinage, bascule de 600 ms) est inchangé.
+  Le bandeau de la RAFALE alphabétique, l'arc et le rendu réduit (admin, animateur, essai des réglages) restent plats.
+- **Tablette joueur de la Roue recentrée (#329)** — l'indice (centré), le plateau et l'annonce sont au centre vertical de l'écran ;
+  la zone de la roue, de hauteur fixe, est dessous ; la cagnotte de mon équipe seule est en bas. La ligne « équipe + cagnotte » du haut
+  disparaît : les badges joueur / équipe ne recouvrent plus la Roue. La roue reste tapable à pleine vitesse pour l'équipe qui a la main.
+
+### Added
+
+- Prop `perspective` du composant `Wheel` (facultative, `false` par défaut) et fonctions pures `stripPerspective` / `signedDistance`
+  (`contracts/wheel-component.md` §10).
+
 ## [13.1.0] - 2026-11-26 — Rafale Picto, Pool Picto, présélection des gagnants au crédit, sécurité des dépendances Go (#318, #321, #322, #324, #326)
 
 Cette version ajoute le type Rafale Picto (#318) et le Pool Picto avec génération IA (#324), corrige le décompte Picto sur la tablette du dessinateur (#326), et ajoute la présélection des gagnants au crédit (#321) ; la mise à jour x/net est en #322.

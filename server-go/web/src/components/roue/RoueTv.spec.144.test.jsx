@@ -229,11 +229,11 @@ describe('RoueTv — tablette (M5)', () => {
     }
   })
 
-  it('l\'indice n\'est plus dans la ligne du haut (équipe + cagnotte seulement)', () => {
+  it('v13.1.1 (#329) : plus de ligne équipe + cagnotte en haut ; l\'indice est dans le bloc central', () => {
     const { container } = render(<RoueTv gameState={gs({ question: { TYPE: 'ROUE', ROUE_PRESENTATION: 'Chanson de Line Renaud' } })} teams={teams} catMeta={{ icon: '🐾', label: 'Animaux' }} isVPlayer teamName="Rouges" />)
-    const top = container.querySelector('.roue-vp-top')
-    expect(top.textContent).not.toMatch(/Animaux|Chanson/)
-    expect(container.textContent).toMatch(/Chanson de Line Renaud/)
+    expect(container.querySelector('.roue-vp-top')).toBeNull()
+    expect(container.querySelector('.roue-vp-hint').textContent).toMatch(/Animaux.*Chanson/)
+    expect(container.querySelector('.roue-vp-mybank').textContent).not.toMatch(/Animaux|Chanson/)
   })
 
   it('tablette : pas de points de suspension sur l\'indice (CSS)', () => {
