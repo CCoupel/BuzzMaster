@@ -3,36 +3,29 @@
 > Règles techniques et workflows : `.claude/commands/context/COMMON.template.md` (chargé automatiquement par les commandes)
 > Architecture projet : `CLAUDE.md` (chargé automatiquement)
 
-## État courant (2026-11-26) — v13.1.0 (Picto Rafale) : milestone livré, PROD à publier
+## État courant (2026-11-29) — v13.1.1 « corrections » : milestone livré, PROD à publier
 
-- **Milestone v13.1.0 — PICTO RAFALE** (#48) : GATE 4 validé le 2026-11-26, code freeze. Documentation finalisée
-  (CHANGELOG daté 2026-11-26, README à jour). **PROD : à publier par deployer** (SHA et tag à compléter après publication).
-- **Contenu livré** :
-  - **Présélection des gagnants au crédit (#321)** : à la révélation, la page Jeu coche d'office les unités gagnantes
-    (Picto, Mémoire, Rafale Speedy, QCM, Speedy, Ardoise, Memotion). Crédit toujours manuel. Chip « +N pts » sur l'équipe cochée.
-  - **x/net v0.62.0, x/sys v0.49.0 (#322)** : GO-2026-6866, GO-2026-6860.
-  - **Pool Picto (#324)** : réservoir de mots sur le moteur de pool généralisé (deux instances, Pool Speedy et Pool Picto),
-    génération IA 10/20/50, collage d'une liste, sauvegarde « Pools » à trois états, verrou 409 pendant une manche Picto.
-    Renommage d'affichage : « Rafale Speedy » / « Pool Speedy » (identifiants inchangés).
-  - **Rafale Picto (#318)** : type à part entière (🖍️), famille Picto. Le plus de mots possible en un temps donné, même
-    dessinateur ; passes annoncées à l'oral et déclenchées par admin ou anim (coût 0 à 100, 1 passe ou illimitées) ; fin de
-    pool en reboucle ou fin de manche ; crédit suggéré `max(0, trouvés × points − passes × coût)` ; TV avec mot trouvé 1 s.
-  - **Décompte Picto sur la tablette du dessinateur (#326).**
-- **Documentation** : `contracts/picto.md` §17, `picto-pool.md` rév. 3, `award-preselect.md` rév. 3 ; docs techniques
-  (DATA_MODELS, WEBSOCKET_PROTOCOL, GAME_STATE_MACHINE, REACT_INTERFACE, ADMIN_GUIDE) à jour.
-- **Décisions de ce milestone** : Rafale Picto est un type (pas un mode de PICTO) ; le pool Picto est une instance du moteur
-  Speedy généralisé ; présélection du crédit à la révélation, sans nouvel envoi serveur.
+- **Milestone v13.1.1** (#49, corrections) : QUALIF 13.1.1.5 validée par l'utilisateur le 2026-11-29, CI verte, non-régression
+  complète VALIDATED. Documentation finalisée (CHANGELOG 13.1.1, ADMIN_GUIDE, REACT_INTERFACE, `contracts/roue.md` §12).
+  **PROD : à publier par deployer** (SHA et tag à compléter après publication).
+- **Contenu livré** (frontend seul) :
+  - **#329** : tablette Roue en zones SPEEDY (zones générales 1–4), texte de présentation en unités d'écran (clamp), cagnotte
+    d'équipe en bas.
+  - **#330** : bandeau de la Roue en perspective, TV et tablette ; RAFALE reste plate.
+- **Décisions** : P1 TV et tablette ; P2 Roue seule (pas RAFALE) ; M1 variante B puis M2 variante A ; P3 plateau portrait
+  ≈ 22 px accepté. Rapports : `_work/reports/plan-20261129-v13.1.1-r3-m2.md`, `qa-20261129-180000.md`.
 - **Travail en cours** : aucun.
 
 ## Backlog et points pour la prochaine session
 
 - **#259** : endpoints sans authentification (`/api/picto/*`, `/questions`, `/files`, `/ws/*`) ; la liste des mots Picto est
   lisible hors manche par qui peut joindre le serveur (refus 409 seulement pendant `STARTED` / `PAUSED`).
-- **#325** : flake `TestCategories285_HistoryBackups_RotateToFive_…` (RemoveAll sur un TempDir, sauvegarde asynchrone).
+- **#325** : flakes Go « TempDir RemoveAll : directory not empty » (écriture asynchrone après la fin du test) : `TestCategories285_HistoryBackups_RotateToFive_…`, `TestRafaleAlpha282_Pool_LettersIgnoreUsedQuestions`, `TestHTTPServer_RafaleResetAllUsed_ReflectedInRealGETReread`, `TestHTTPServer_RafaleResetAllUsed_ClearsEveryEntry_ReservoirUntouched` (liste complète dans le commentaire de l'issue).
 - **#327** : à reprendre selon le suivi GitHub.
 - `PoolPage` ne se recharge pas à la fin de la manche Picto (il faut rouvrir l'onglet).
 - Récapitulatif TV et tablette tronqué au-delà d'une dizaine de mots trouvés (voulu : TV statique).
 - Taille `22vh` du décompte du dessinateur (tablette) : non vérifiée sur appareil.
+- Roue : plateau portrait ≈ 22 px accepté (décision P3 v13.1.1) ; ne pas rouvrir sans retour d'usage.
 - Scénarios IA 4 et 5 (génération Pool Picto et Pool Speedy, job croisé) jamais testés avec une clé API réelle ; à rejouer
   à la QUALIF finale.
 - Tests Go lents sous `-race` (`cmd/server`, `internal/server`, `internal/game`) : découpage à prévoir.
@@ -57,11 +50,11 @@
 4. Jamais d'amend ni de réécriture dans le dépôt principal. (porté par `CLAUDE.md` « Branche courante et worktrees »)
 5. Environnement des agents : conteneur Claude-Launcher (Linux, pas de `/mnt/c`) ; Go 1.26.11 et Node Linux v22.23.3 portés par `project-config.json` → `commands.env` (à évaluer avant toute commande `commands.*`) ; worktrees jetables sous `.claude/worktrees/<nom>` (`agents/context/COMMON.md` « Confinement ») ; `actionlint` absent. Mémoire auto `project_go_path_agents`.
 
-## Migration RETEX v13.1.0
+## Migration RETEX v13.1.1
 
-Éléments de MEMORY examinés pour migration (`commands/context-audit.md` §2.4) : aucun nouvel élément de règle permanente.
-Les règles du milestone (contrats Picto, libellés, secrets `RAFALE_PICTO_WORDS`, présélection, pool) sont déjà dans les docs
-projet (`docs/*.md`, `contracts/`, CHANGELOG). Les points restants sont du backlog, gardés ici pour la prochaine session.
+Éléments de MEMORY examinés (`commands/context-audit.md` §2.4) : aucune règle permanente nouvelle ; les décisions du milestone
+(zones SPEEDY, perspective, clamp) sont dans le CHANGELOG, `docs/` et `contracts/roue.md`. L'état v13.1.0 (livré) est archivé
+dans `.claude/memory/ARCHIVE.md`. Le backlog est gardé ici pour la prochaine session.
 
 ## Leçons en fichiers (`.claude/memory/feedback_*.md`)
 
