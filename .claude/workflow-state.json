@@ -1,90 +1,52 @@
 {
   "type": "FEATURE",
-  "version": "13.1.0",
-  "branch": "milestone/v13.1.0",
-  "status": "completed",
-  "milestone_num": 48,
+  "description": "v13.1.1 corrections — roue : bandeau TV en perspective (#330), page VPlayer (#329)",
+  "status": "in_progress",
+  "branch": "milestone/v13.1.1",
+  "version": "13.1.1",
+  "started_at": "2026-11-29T16:10:00Z",
+  "updated_at": "2026-11-29T16:20:00Z",
+  "cycles": 0,
   "issue_nums": [
-    322,
-    321,
-    326,
-    324,
-    318
+    329,
+    330
   ],
-  "plan": ".claude/workflow/plan-13.1.0.md",
-  "cadrage": {
-    "intensite": "complet",
-    "test_writer": true,
-    "review": true,
-    "qualif": true,
-    "doc": "agent",
-    "team": [
-      "dev-backend",
-      "dev-frontend",
-      "test-writer",
-      "code-reviewer",
-      "qa",
-      "doc-updater"
-    ]
-  },
-  "intensite_depart": "complet",
-  "lots": {
-    "current": null,
-    "items": {
-      "LOT-1": {
-        "issues": [
-          322,
-          321,
-          326
-        ],
-        "status": "validated",
-        "qualif": "13.1.0.5",
-        "qa": "_work/reports/qa-20261125-cycle4.md",
-        "review": "_work/reports/code-review-lot1-cycle4-20261125-132549.md"
-      },
-      "LOT-2": {
-        "issues": [
-          324
-        ],
-        "status": "validated",
-        "qualif": "13.1.0.6",
-        "qa": "_work/reports/qa-20261125-lot2.md",
-        "review": "_work/reports/code-review-lot2-r1-20261125-142249.md",
-        "note": "scenarios 4 et 5 (IA) non testables, valides par l utilisateur ; a rejouer a la QUALIF finale"
-      },
-      "LOT-3": {
-        "issues": [
-          318
-        ],
-        "status": "validated",
-        "qualif": "13.1.0.9",
-        "qa": "_work/reports/qa-20261126-lot3-c6b.md",
-        "review": "_work/reports/code-review-lot3-cycle6-20261126-082253.md",
-        "note": "scenarios IA 4 et 5 non testables, valides par utilisateur ; rejeu non fait"
-      }
-    }
-  },
-  "cycles": 6,
-  "frozen": false,
-  "description": "PICTO RAFALE — pool Picto (moteur généralisé), type Rafale Picto, présélection des gains (#321), x/net (#322)",
-  "started_at": "2026-11-24T16:52:12Z",
-  "updated_at": "2026-11-26T09:05:02Z",
+  "milestone_num": 49,
+  "plan": ".claude/workflow/plan-13.1.1.md",
   "phases": {
-    "init": {
-      "status": "completed"
-    },
     "clarification": {
-      "status": "completed"
+      "status": "completed",
+      "skipped": false
     },
     "plan": {
       "status": "completed",
-      "gate2": {
-        "status": "validé 2026-11-24"
+      "report": "_work/reports/plan-20261129-v13.1.1-r2.md"
+    }
+  },
+  "cadrage": {
+    "intensite": "leger",
+    "test_writer": false,
+    "review": true,
+    "qualif": true,
+    "doc": "dev",
+    "team": [
+      "dev-frontend",
+      "test-writer",
+      "code-reviewer",
+      "qa"
+    ],
+    "valide": "GATE 2"
+  },
+  "lots": {
+    "current": "LOT-1",
+    "items": {
+      "LOT-1": {
+        "status": "pending",
+        "issues": [
+          330,
+          329
+        ]
       }
-    },
-    "dev": {
-      "status": "completed",
-      "lot": "LOT-3"
     }
   }
 }
