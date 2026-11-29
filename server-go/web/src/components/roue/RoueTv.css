@@ -60,6 +60,8 @@
 /* #330 (retour GATE LOT) : la largeur des cases suit la LARGEUR de la zone (comme la TV : 10 vw), et non sa hauteur, pour que le cylindre
    en perspective garde les mêmes proportions que sur la TV (10 cases = la largeur de la zone ; ≈ 6 cases visibles de chaque côté ; plafond 112 px). */
 .roue-vp-zone .wheel-strip { --cell-w: clamp(48px, 10cqw, 112px); }
+/* Cases CARRÉES (hauteur = largeur), centrées verticalement ; jamais étirées sur la hauteur de la zone (bornées par elle si elle est plus basse). */
+.roue-vp-zone .wheel-track-persp > .wheel-cell { top: 0; bottom: 0; margin-block: auto; height: min(var(--cell-w), 100%); }
 .roue-vp-zone .wheel-cell { --wheel-fs: clamp(16px, 9cqmin, 36px); }
 .roue-vp-zone .wheel-cell .wheel-icon { font-size: clamp(14px, 6cqmin, 24px); }
 .roue-vp-zone .wheel-cell .wheel-lab.multi { --wheel-mfs: clamp(8px, 3.4cqmin, 11px); }

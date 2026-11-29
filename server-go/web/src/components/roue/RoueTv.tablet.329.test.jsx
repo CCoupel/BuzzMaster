@@ -60,6 +60,12 @@ describe('RoueTv tablette — disposition B (#329)', () => {
     expect(css).toMatch(/\.roue-vp-hint \{[^}]*justify-content: center/)
     expect(css).not.toMatch(/overflow(-x|-y)?\s*:\s*(auto|scroll)/)
   })
+  it('CSS : cases du bandeau tablette carrées (hauteur = --cell-w), centrées, non étirées', () => {
+    const css = readFileSync(join(here, 'RoueTv.css'), 'utf8')
+    const r = (css.match(/\.roue-vp-zone \.wheel-track-persp > \.wheel-cell \{[^}]*\}/) || [''])[0]
+    expect(r).toMatch(/height: min\(var\(--cell-w\), 100%\)/)
+    expect(r).toMatch(/margin-block: auto/)
+  })
   it('CSS : largeur des cases du bandeau proportionnelle à la largeur de la zone (cqw), comme la TV (vw)', () => {
     const css = readFileSync(join(here, 'RoueTv.css'), 'utf8')
     const rules = css.match(/\.roue-vp-zone \.wheel-strip \{[^}]*--cell-w[^}]*\}/g) || []
