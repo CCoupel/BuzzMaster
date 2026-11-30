@@ -1,11 +1,11 @@
 {
   "type": "FEATURE",
   "description": "v13.1.1 corrections — roue : bandeau TV en perspective (#330), page VPlayer (#329)",
-  "status": "in_progress",
+  "status": "completed",
   "branch": "milestone/v13.1.1",
   "version": "13.1.1",
   "started_at": "2026-11-29T16:10:00Z",
-  "updated_at": "2026-11-29T21:00:00Z",
+  "updated_at": "2026-11-30T08:15:00Z",
   "cycles": 0,
   "issue_nums": [
     329,
