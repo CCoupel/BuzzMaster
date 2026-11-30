@@ -209,7 +209,7 @@ func dev285WriteQuestion(t *testing.T, dataDir, id string, q map[string]interfac
 
 func TestCategories285_Delete_InUse409_Reassign_Delete_HistoryMerge(t *testing.T) {
 	s, dataDir := dev285Server(t)
-	hp := filepath.Join(t.TempDir(), "config", "history.json")
+	hp := filepath.Join(bgTempDir(t), "config", "history.json")
 	s.engine.SetHistoryPath(hp)
 	dev285Create(t, s, "Cinema", "#0ea5e9")
 	dev285WriteQuestion(t, dataDir, "1", map[string]interface{}{"CATEGORY": "CINEMA", "QUESTION": "q1"})
@@ -317,7 +317,7 @@ func TestCategories285_Delete_InUse409_Reassign_Delete_HistoryMerge(t *testing.T
 
 func TestCategories285_HistoryBackups_RotateToFive_AndFailureLeavesEverythingUntouched(t *testing.T) {
 	e := game.NewEngine()
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	hp := filepath.Join(dir, "history.json")
 	e.SetHistoryPath(hp)
 	for i := 0; i < 7; i++ {
@@ -348,7 +348,7 @@ func TestCategories285_HistoryBackups_RotateToFive_AndFailureLeavesEverythingUnt
 
 	// échec d'écriture ⇒ historique en mémoire inchangé
 	e2 := game.NewEngine()
-	blocker := filepath.Join(t.TempDir(), "file")
+	blocker := filepath.Join(bgTempDir(t), "file")
 	_ = os.WriteFile(blocker, []byte("x"), 0644)
 	e2.SetHistoryPath(filepath.Join(blocker, "sub", "history.json")) // le « dossier » est un fichier
 	e2.AddGameEvent(game.GameEvent{QuestionCategory: "K", EventType: "POINTS_AWARDED", Points: 5})
@@ -360,7 +360,7 @@ func TestCategories285_HistoryBackups_RotateToFive_AndFailureLeavesEverythingUnt
 	}
 	// aucun événement concerné ⇒ pas de .bak
 	e3 := game.NewEngine()
-	e3.SetHistoryPath(filepath.Join(t.TempDir(), "history.json"))
+	e3.SetHistoryPath(filepath.Join(bgTempDir(t), "history.json"))
 	if ev, _, b, err := e3.MergeHistoryCategoryWithBackup("K"); ev != 0 || b != "" || err != nil {
 		t.Errorf("sans événement : %d %q %v", ev, b, err)
 	}

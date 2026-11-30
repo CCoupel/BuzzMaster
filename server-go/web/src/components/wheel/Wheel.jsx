@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { REP, angleFor, forwardDistance, brakePlan, brakePosition, landPosition, landTotal, offsetToIndex, spinPosition, spinRampPosition } from './geometry'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { REP, angleFor, easeOutCubic, forwardDistance, signedDistance, stripPerspective, brakePlan, brakePosition, landPosition, landTotal, offsetToIndex, spinPosition, spinRampPosition } from './geometry'
 import './Wheel.css'
 
 /**
@@ -19,6 +19,7 @@ import './Wheel.css'
  * @param {Object|null} [props.motion] - null = bascule courte vers `current` ; `{mode:'spin', periodMs}` défilement continu ;
  *   `{mode:'spin', periodMs[, accelTurns, cruise]}` (avec `accelTurns` : départ à l'arrêt, montée à accélération constante, pleine vitesse atteinte après `accelTurns` tours ; `cruise` : croisière immédiate) ; `{mode:'land', to, durationMs, minTurns[, periodMs]}` freinage jusqu'à l'index `to` (avec `periodMs` : vitesse continue depuis la croisière du `spin`, sans `minTurns`) (v12.0.0, §5). Sans horloge serveur.
  * @param {number} [props.stepMs=600] - durée de la bascule courte
+ * @param {boolean} [props.perspective=false] - bandeau en perspective cylindrique (v13.1.1, #330, §10) ; sans effet en `arc` et en `compact`
  */
 const PALETTE = ['#e5e7eb', '#dbeafe', '#fef3c7', '#dcfce7', '#fce7f3', '#ede9fe']
 
@@ -59,6 +60,7 @@ export default function Wheel({
   accent = '#3b82f6',
   motion = null,
   stepMs = 600,
+  perspective = false,
 }) {
   const n = segments.length
   const safeCurrent = current != null && current >= 0 && current < n ? current : null
@@ -70,8 +72,10 @@ export default function Wheel({
   const pendingRef = useRef(null) // dernière cible reçue pendant une bascule (la plus récente gagne)
   const timerRef = useRef(null)
   const mountedRef = useRef(true)
-  const latest = useRef({ n, stepMs })
-  latest.current = { n, stepMs }
+  const persp = perspective === true && layout !== 'arc' && size !== 'compact'
+  const latest = useRef({ n, stepMs, persp })
+  latest.current = { n, stepMs, persp }
+  const bascRef = useRef(null) // image d'animation de la bascule courte en perspective
   const rootRef = useRef(null)
   const moverRef = useRef(null) // élément qui porte le transform (ruban ou rotor)
   const posRef = useRef(safeCurrent ?? 0) // position continue affichée, normalisée [0, n) — mise à jour à chaque image
@@ -88,13 +92,31 @@ export default function Wheel({
   const hasMotion = motionMode !== null
   const layoutKey = layout === 'arc' ? 'arc' : 'strip'
 
+  // Perspective (§10) : chaque cellule est placée à partir de la position continue (transform + filter seulement).
+  const placeCells = (pos) => {
+    const cells = moverRef.current?.children
+    const count = latest.current.n
+    if (!cells) return
+    for (let i = 0; i < cells.length; i++) {
+      const c = cells[i]
+      const g = stripPerspective(signedDistance(i, pos, count), 1)
+      if (!g.visible) { c.style.visibility = 'hidden'; continue }
+      c.style.visibility = 'visible'
+      c.style.transform = `translateX(calc(var(--cell-w) * ${g.x.toFixed(4)})) scale(${g.scaleX.toFixed(4)}, ${g.scaleY.toFixed(4)})`
+      c.style.filter = g.brightness < 0.999 ? `brightness(${g.brightness.toFixed(3)})` : 'none'
+      c.style.zIndex = String(g.z)
+    }
+  }
+
   // Applique une position continue directement sur le DOM (une seule propriété `transform`, aucune ré-allocation).
   const apply = useRef(null)
   apply.current = (pos) => {
     posRef.current = pos
     const el = moverRef.current
     const count = latest.current.n
-    if (el) {
+    if (latest.current.persp) {
+      placeCells(pos)
+    } else if (el) {
       if (layoutKey === 'arc') el.style.transform = `rotate(${-(pos / Math.max(count, 1)) * 360}deg)`
       else el.style.transform = `translateX(-${count > 0 ? ((2 * count + pos + 0.5) / (count * REP)) * 100 : 0}%)`
       el.style.transition = 'none'
@@ -118,6 +140,29 @@ export default function Wheel({
       return
     }
     animatingRef.current = true
+    if (latest.current.persp) {
+      // Perspective : pas de transition CSS (le placement dépend de la position) — même courbe, pilotée image par image.
+      const t0 = frameNow()
+      const tickBasc = () => {
+        if (!mountedRef.current || !animatingRef.current) return
+        const p = (frameNow() - t0) / ms
+        if (p >= 1) {
+          settledRef.current = offsetToIndex(target, count)
+          animatingRef.current = false
+          bascRef.current = null
+          apply.current(settledRef.current)
+          setView({ pos: settledRef.current, animate: false })
+          const next = pendingRef.current
+          pendingRef.current = null
+          if (next != null && next !== settledRef.current) start.current(next)
+          return
+        }
+        apply.current(from + delta * easeOutCubic(p))
+        bascRef.current = requestFrame(tickBasc)
+      }
+      bascRef.current = requestFrame(tickBasc)
+      return
+    }
     setView({ pos: from, animate: false })
     const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (f) => setTimeout(f, 0)
     raf(() => { if (mountedRef.current && animatingRef.current) setView({ pos: from + delta, animate: true }) })
@@ -144,6 +189,7 @@ export default function Wheel({
     if (!hasMotion || n === 0) return undefined
     // La bascule courte éventuelle est abandonnée : on repart de la position réellement affichée.
     if (timerRef.current) clearTimeout(timerRef.current)
+    if (bascRef.current != null) { cancelFrame(bascRef.current); bascRef.current = null }
     animatingRef.current = false
     pendingRef.current = null
     const first = firstRenderRef.current
@@ -206,13 +252,18 @@ export default function Wheel({
 
   useEffect(() => {
     mountedRef.current = true
-    return () => { mountedRef.current = false; if (timerRef.current) clearTimeout(timerRef.current) }
+    return () => { mountedRef.current = false; if (timerRef.current) clearTimeout(timerRef.current); if (bascRef.current != null) cancelFrame(bascRef.current) }
   }, [])
+
+  // Perspective : (re)place les cellules après chaque rendu (React ne gère pas leur transform), à la position affichée.
+  useLayoutEffect(() => {
+    if (persp) placeCells(offsetToIndex(posRef.current, n))
+  })
 
   // Segment mis en évidence : `spin` aucun, `land` le segment d'arrêt une fois arrivé, sinon `current`.
   const hl = motionMode === 'spin' ? null : motionMode === 'land' ? landed : safeCurrent
   const transition = view.animate ? `transform ${stepMs}ms cubic-bezier(.215,.61,.355,1)` : 'none'
-  const cls = `wheel wheel-${layout === 'arc' ? 'arc' : 'strip'} wheel-size-${size}`
+  const cls = `wheel wheel-${layout === 'arc' ? 'arc' : 'strip'} wheel-size-${size}${persp ? ' wheel-persp' : ''}`
   const markedId = (seg, i) => {
     const id = seg.id ?? i
     if (seg.mark === 'bonus') everMarked.current.add(id)
@@ -274,6 +325,39 @@ export default function Wheel({
           </g>
           <polygon className="wheel-pointer" points="470,4 530,4 500,64" fill={accent} />
         </svg>
+      </div>
+    )
+  }
+
+  if (persp) {
+    // Bandeau en perspective : n cellules (pas de répétitions), placées une à une par `placeCells`.
+    return (
+      <div className={cls} {...common}>
+        <div ref={moverRef} className="wheel-track wheel-track-persp">
+          {segments.map((seg, i) => (
+            <div
+              key={seg.id ?? i}
+              className={`wheel-cell ${stateCls(seg, i)}`}
+              data-state={seg.state || undefined}
+              data-kind={seg.kind || undefined}
+              data-current={i === hl ? 'true' : undefined}
+              style={{ background: colorOf(seg, i), '--n': labelLen(seg) }}
+            >
+              {markedId(seg, i) && (
+                <span className={`wheel-mark${seg.mark === 'bonus' ? ' on' : ''}`} data-testid="wheel-mark" aria-hidden="true">
+                  <span className="wheel-ribbon wheel-ribbon-v" />
+                  <span className="wheel-ribbon wheel-ribbon-h" />
+                  <span className="wheel-gift">🎁</span>
+                </span>
+              )}
+              {seg.icon && <span className="wheel-icon">{seg.icon}</span>}
+              <span className={`wheel-lab${labelLines(seg).length > 1 || seg.icon ? ' multi' : ''}`}>
+                {labelLines(seg).map((l, k) => (k === 0 ? l : <span key={k}><br />{l}</span>))}
+              </span>
+            </div>
+          ))}
+        </div>
+        <div className="wheel-pointer" aria-hidden="true" />
       </div>
     )
   }

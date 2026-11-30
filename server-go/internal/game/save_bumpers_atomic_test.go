@@ -41,7 +41,7 @@ func setBumpersNoAutoSave(t *testing.T, e *Engine, bumpers map[string]*Bumper) {
 // os.CreateTemp + os.Rename, not a direct os.WriteFile truncation.
 func TestSaveBumpers_WritesViaTempFileThenRename(t *testing.T) {
 	e := NewEngine()
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	path := filepath.Join(dir, "bumpers.json")
 	e.SetBumpersPath(path)
 	setBumpersNoAutoSave(t, e, map[string]*Bumper{
@@ -79,7 +79,7 @@ func TestSaveBumpers_WritesViaTempFileThenRename(t *testing.T) {
 // also confirm no data race on the shared map/file.
 func TestSaveBumpers_ConcurrentSaves_AlwaysReadable(t *testing.T) {
 	e := NewEngine()
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	path := filepath.Join(dir, "bumpers.json")
 	e.SetBumpersPath(path)
 
@@ -122,7 +122,7 @@ func TestSaveBumpers_ConcurrentSaves_AlwaysReadable(t *testing.T) {
 // error is returned, and the destination itself is left untouched.
 func TestSaveBumpers_WriteFailure_CleansUpTempAndPreservesDestination(t *testing.T) {
 	e := NewEngine()
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	destPath := filepath.Join(dir, "bumpers.json")
 	if err := os.Mkdir(destPath, 0755); err != nil {
 		t.Fatalf("setup: failed to create directory standing in for the destination: %v", err)

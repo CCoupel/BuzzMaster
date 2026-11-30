@@ -1,0 +1,218 @@
+<!--
+mockup:
+  composant: tv_wheel_strip
+  feature: perspective
+  version: 13.1.1
+  type: ui
+  issue: "#330 (composant Wheel layout=strip, #282/#144)"
+  validee_le: 2026-11-29
+  proposition_retenue: "Perspective cylindrique — 14° par case (k ≈ 0,28, assombrissement ≈ 0,51), bandeau TV seulement"
+  complete: []
+  remplace: []
+-->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV — bandeau de la roue (Wheel strip) : effet de perspective cylindrique, avant / après, deux intensités (#330)</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; background:#111827; color:#e5e7eb; }
+  .mock-bar { position:sticky; top:0; z-index:300; background:#000; color:#e5e7eb; padding:.55rem 1rem; display:flex; flex-wrap:wrap; gap:.35rem .9rem; font-size:.8rem; align-items:center; }
+  .mock-bar strong { color:#fff; } .mock-bar label { display:flex; gap:.3rem; align-items:center; cursor:pointer; }
+  .mock-bar button { font:inherit; font-size:.78rem; padding:.25rem .6rem; border-radius:.4rem; border:1px solid #4b5563; background:#1f2937; color:#fff; cursor:pointer; }
+  .mock-bar .fps { color:#9ca3af; font-variant-numeric:tabular-nums; }
+  .mock-note { max-width:1200px; margin:.6rem auto; padding:0 1rem; font-size:.8rem; color:#9ca3af; }
+  .mock-note b { color:#e5e7eb; } .mock-note li { margin:.15rem 0; }
+  h2.mock-h { max-width:1200px; margin:1rem auto .3rem; padding:0 1rem; font-size:.95rem; color:#cbd5e1; }
+
+  /* ---- Écran TV 16:9, STATIQUE ---- */
+  .tv { width:1120px; height:630px; margin:0 auto 1rem; position:relative; overflow:hidden; background:radial-gradient(circle at 50% 20%, #1f2a5a, #0b1020 70%); border:3px solid #374151; display:flex; flex-direction:column; --vh:6.3px; --vw:11.2px; }
+  .zone-timer { height:calc(10 * var(--vh)); display:flex; align-items:center; justify-content:center; gap:calc(4 * var(--vw)); font-weight:800; }
+  .timer { display:flex; flex-direction:column; align-items:center; }
+  .timer .v { font-size:calc(5 * var(--vh)); line-height:1; } .timer.q .v { color:#fbbf24; }
+  .timer .l { font-size:calc(1.6 * var(--vh)); color:#9ca3af; text-transform:uppercase; letter-spacing:.1em; }
+  .zone-main { flex:1; min-height:0; display:flex; flex-direction:column; gap:calc(1.2 * var(--vh)); padding:0 calc(6 * var(--vw)); }
+  .qcard { flex:1; border:4px solid var(--team,#3b82f6); border-radius:calc(2 * var(--vh)); background:rgba(255,255,255,.06); padding:calc(1.2 * var(--vh)) calc(3 * var(--vw)); display:flex; flex-direction:column; gap:calc(.8 * var(--vh)); min-height:0; overflow:hidden; }
+  .qcard-team { font-size:calc(2.6 * var(--vh)); font-weight:800; color:var(--team); text-transform:uppercase; letter-spacing:.08em; }
+  .meta { display:flex; gap:calc(1 * var(--vw)); font-size:calc(1.8 * var(--vh)); }
+  .chip { background:rgba(255,255,255,.12); border-radius:999px; padding:.15em .8em; }
+  .qtext { font-size:calc(3.6 * var(--vh)); font-weight:700; line-height:1.25; overflow:hidden; margin:0; }
+  .board { display:grid; grid-template-columns:repeat(14, 1fr); gap:.4vh; }
+  .bcell { aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:calc(3.2 * var(--vh)); background:#e5e7eb; color:#111827; border-radius:.3rem; }
+  .bcell.space { background:transparent; } .bcell.hidden { color:transparent; background:#1f2937; } .bcell.new { background:#fbbf24; }
+  .scores { display:flex; gap:calc(1 * var(--vw)); }
+  .score { flex:1; border-radius:.8rem; padding:.3rem .8rem; background:rgba(255,255,255,.08); border-left:6px solid var(--c); font-size:calc(2 * var(--vh)); font-weight:800; }
+  .score.active { background:rgba(255,255,255,.18); outline:2px solid var(--c); }
+  .score small { display:block; font-weight:600; color:#9ca3af; font-size:calc(1.4 * var(--vh)); }
+
+  /* ---- Composant Wheel — bandeau (cellules positionnées une à une, JS) ---- */
+  .wheel-zone.strip { height:calc(16 * var(--vh)); display:flex; align-items:center; padding:0 calc(3 * var(--vw)) calc(1.5 * var(--vh)); position:relative; overflow:hidden; }
+  .strip-box { width:100%; height:calc(12 * var(--vh)); overflow:hidden; position:relative; border-radius:calc(1.5 * var(--vh)); background:rgba(0,0,0,.35); border:2px solid rgba(255,255,255,.15); --cw:calc(10 * var(--vw)); }
+  .cell { position:absolute; top:0; bottom:0; left:50%; width:var(--cw); margin-left:calc(var(--cw) / -2); display:flex; align-items:center; justify-content:center; font-weight:900; color:#111827; box-shadow:inset 0 0 0 1px #0b1020; font-size:calc(5.5 * var(--vh)); will-change:transform, filter; backface-visibility:hidden; }
+  .cell.special { font-size:calc(1.9 * var(--vh)); color:#fff; }
+  /* fondu de bord (avant) : remplacé par l'assombrissement par cellule en perspective */
+  .strip-box::before, .strip-box::after { content:''; position:absolute; top:0; bottom:0; width:18%; z-index:2; pointer-events:none; }
+  .strip-box::before { left:0; background:linear-gradient(90deg, #0b1020, transparent); } .strip-box::after { right:0; background:linear-gradient(270deg, #0b1020, transparent); }
+  .strip-box.persp::before, .strip-box.persp::after { width:6%; }
+  /* reflet cylindre : bande de lumière au centre, ombre en haut/bas (perspective seulement) */
+  .strip-box.persp .gloss { position:absolute; inset:0; z-index:2; pointer-events:none; background:linear-gradient(180deg, rgba(0,0,0,.28), transparent 22%, transparent 78%, rgba(0,0,0,.28)); }
+  .pointer-box { position:absolute; left:50%; top:-2px; bottom:-2px; width:var(--cw); transform:translateX(-50%); border:4px solid var(--team,#fff); border-radius:.6rem; z-index:3; box-shadow:0 0 0 3px #111827, 0 0 24px rgba(255,255,255,.5); pointer-events:none; }
+  .pointer-box::before { content:''; position:absolute; left:50%; top:-14px; transform:translateX(-50%); border:10px solid transparent; border-top:12px solid var(--team,#fff); }
+
+  /* ---- comparatif (extraits du bas de TV, même échelle) ---- */
+  .cmp { width:1120px; margin:0 auto 1rem; }
+  .cmp .lbl { font-size:.8rem; margin:.5rem 0 .2rem; color:#cbd5e1; } .cmp .lbl b { color:#fff; }
+  .cmp .frame { --vh:6.3px; --vw:11.2px; background:radial-gradient(circle at 50% 20%, #1f2a5a, #0b1020 70%); border:3px solid #374151; --team:#3b82f6; }
+  .cmp .frame .wheel-zone.strip { padding-bottom:0; height:calc(15 * var(--vh)); }
+</style>
+</head>
+<body>
+<div class="mock-bar">
+  <strong>Intensité :</strong>
+  <label><input type="radio" name="int" value="12"> Douce (12°)</label>
+  <label><input type="radio" name="int" value="17" checked> Moyenne (17°)</label>
+  <label><input type="radio" name="int" value="22"> Marquée (22°)</label>
+  <label>Angle <input type="range" id="ang" min="12" max="22" step="1" value="17"> <b id="angV">17°</b></label>
+  <strong style="margin-left:.6rem">Contenu :</strong>
+  <label><input type="radio" name="st" value="rafale" checked> RAFALE (lettres)</label>
+  <label><input type="radio" name="st" value="rdf"> Roue de la Fortune (valeurs)</label>
+  <strong style="margin-left:.6rem">TV ci-dessous :</strong>
+  <label><input type="radio" name="tvmode" value="persp" checked> Après</label>
+  <label><input type="radio" name="tvmode" value="flat"> Avant</label>
+  <button id="step">▶ Bascule (+1, 0,6 s)</button>
+  <button id="spin">🎡 Tourner (2 tours+, 4 s)</button>
+  <span class="fps" id="fps">images : —</span>
+</div>
+<div class="mock-note">
+  <b>Issue #330 — le bandeau est plat ; il doit donner l'impression d'une roue vue de la tranche</b> (cylindre horizontal tournant autour d'un axe horizontal, pointeur fixe au centre).
+  <ul>
+    <li><b>Modèle</b> : chaque cellule <code>i</code> est à l'angle <code>θ = d × α</code> du centre (<code>d</code> = distance signée à la position continue, modulo <code>n</code>). Position horizontale <code>x = (cw/α)·sin θ</code> (les cellules se tassent vers les bords), largeur apparente <code>cos θ</code>, hauteur <code>1 − k·(1 − cos θ)</code>, luminosité <code>1 − b·|sin θ|</code>. Cellule masquée au-delà de ±90°.</li>
+    <li><b>Suit le mouvement</b> : tout est recalculé à chaque image à partir de la <b>position continue</b> déjà utilisée par le composant (même moteur, même courbe) ; aucune cellule n'a d'état propre. Le calcul est modulo <code>n</code> : plus de répétitions de ruban, donc plus de risque de bandeau vide (contrat §4 respecté d'office).</li>
+    <li><b>Variantes</b> : <b>Douce</b> α = 12°, k = 0,22, b = 0,45 (≈ 4 cases lisibles de chaque côté, lettres encore lues) ; <b>Marquée</b> α = 22°, k = 0,50, b = 0,75 (cylindre net, ≈ 3 cases utiles de chaque côté, bords très tassés/sombres).</li>
+    <li><b>Segment courant</b> : cadre + pointeur de la couleur de l'équipe (inchangés), cellule centrale légèrement agrandie (+6 %). États <code>disabled</code> (.25) conservés.</li>
+    <li><b>Hors périmètre / à confirmer</b> : rendu compact (admin/anim, cellules 40 px) — proposé <b>sans perspective</b> (illisible à cette taille) ; layout <code>arc</code> inchangé. TV statique : <code>overflow:hidden</code>, transformations CSS seulement, aucune hauteur variable.</li>
+    <li><b>Fluidité</b> : « images » = durée moyenne d'une image pendant un mouvement (cible &lt; 16,7 ms). Une opération par cellule (<code>transform</code> + <code>filter: brightness</code>) ; ~26 cellules.</li>
+  </ul>
+</div>
+
+<h2 class="mock-h">Comparatif — même position, même mouvement (les deux bandeaux bougent ensemble)</h2>
+<div class="cmp">
+  <div class="lbl"><b>AVANT</b> — bandeau plat (v11.4.0 → v13.1.0)</div>
+  <div class="frame"><div class="wheel-zone strip" id="wzFlat"></div></div>
+  <div class="lbl"><b>APRÈS</b> — perspective cylindrique (<span id="intLbl">17°</span>)</div>
+  <div class="frame"><div class="wheel-zone strip" id="wzPersp"></div></div>
+</div>
+
+<h2 class="mock-h">En situation — écran TV complet (bascule Avant / Après dans la barre)</h2>
+<div class="tv" id="tv" style="--team:#3b82f6">
+  <div class="zone-timer">
+    <div class="timer"><span class="v" id="round">1:42</span><span class="l">manche</span></div>
+    <div class="timer q"><span class="v" id="qt">3</span><span class="l">question</span></div>
+  </div>
+  <div class="zone-main" id="main"></div>
+  <div class="wheel-zone strip" id="wz"></div>
+</div>
+
+<script>
+  const LET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  const REMAIN = 'ABCDEFGHIJKLMNOPRSTVZ';
+  const RDF = [500,'BANQUEROUTE',300,200,1000,250,'TOUR PERDU',400,150,600,300,'BONUS',800,250,'TOUR PERDU',500,350,200,1500,300,'BANQUEROUTE',400,250,700];
+  const COLORS = ['#f97316','#3b82f6','#22c55e','#eab308','#a855f7','#ec4899','#14b8a6','#f43f5e'];
+  const model = {
+    rafale: { segments: LET.map(l => ({ label:l, color: REMAIN.includes(l) ? '#e5e7eb' : '#4b5563', state: REMAIN.includes(l) ? '' : 'disabled' })), pos: 2 },
+    rdf: { segments: RDF.map((v, i) => ({ label:v, color: v === 'BANQUEROUTE' ? '#111827' : v === 'TOUR PERDU' ? '#9ca3af' : v === 'BONUS' ? '#facc15' : COLORS[i % COLORS.length], special: typeof v !== 'number', state:'' })), pos: 4 },
+  };
+  let angle = 17; // k et b interpolés linéairement entre douce (12°: .22/.45) et marquée (22°: .50/.75)
+  const params = () => { const t = (angle - 12) / 10; return { alpha: angle, k: .22 + .28 * t, b: .45 + .30 * t }; };
+  let key = 'rafale', tvMode = 'persp';
+  const CW = 112; // largeur de la cellule centrale en px (10 vw de la maquette)
+
+  // ---------- moteur de mouvement : identique à v11.4.0 ----------
+  const ease = (p) => 1 - Math.pow(1 - p, 3);
+  let anim = null, frames = [];
+  function animateTo(m, to, ms) {
+    const n0 = m.segments.length; m.pos = ((m.pos % n0) + n0) % n0; to = ((to - m.pos) % (4 * n0)) + m.pos;
+    const from = m.pos, t0 = performance.now(); let last = t0; frames = [];
+    if (anim) cancelAnimationFrame(anim);
+    const frame = (t) => {
+      frames.push(t - last); last = t;
+      const p = Math.min(1, (t - t0) / ms); m.pos = from + (to - from) * ease(p); paint();
+      if (p < 1) anim = requestAnimationFrame(frame);
+      else { const n = m.segments.length; m.pos = ((to % n) + n) % n; paint(); const avg = frames.slice(1).reduce((a, b) => a + b, 0) / Math.max(1, frames.length - 1); document.getElementById('fps').textContent = `images : ${avg.toFixed(1)} ms en moyenne (${frames.length} images)`; }
+    };
+    anim = requestAnimationFrame(frame);
+  }
+
+  // ---------- rendu bandeau : une cellule par segment, position/échelle/luminosité calculées ----------
+  const instances = []; // { box, cells, mode: () => 'flat'|'persp' }
+  function mount(host, modeFn) {
+    const m = model[key];
+    host.innerHTML = `<div class="strip-box"><div class="gloss"></div><div class="pointer-box"></div></div>`;
+    const box = host.firstElementChild, cells = [];
+    m.segments.forEach(s => {
+      const c = document.createElement('div'); c.className = `cell ${s.state} ${s.special ? 'special' : ''}`; c.style.background = s.color; c.textContent = s.label;
+      box.insertBefore(c, box.querySelector('.gloss')); cells.push(c);
+    });
+    const inst = { box, cells, mode: modeFn }; instances.push(inst); return inst;
+  }
+  function place(inst) {
+    const m = model[key], n = m.segments.length, mode = inst.mode(), persp = mode === 'persp';
+    inst.box.classList.toggle('persp', persp);
+    const P = params(), a = P.alpha * Math.PI / 180, half = inst.box.clientWidth / 2 + CW;
+    inst.cells.forEach((c, i) => {
+      let d = ((i - m.pos) % n + n) % n; if (d > n / 2) d -= n;
+      let x, sx = 1, sy = 1, br = 1, z = 0, vis = true;
+      if (persp) {
+        const th = d * a;
+        if (Math.abs(th) >= Math.PI / 2 * 0.98) vis = false;
+        else {
+          const cs = Math.cos(th), sn = Math.sin(th);
+          x = (CW / a) * sn; sx = cs;
+          sy = 1 - P.k * (1 - cs) + 0.06 * Math.max(0, 1 - Math.abs(d));
+          br = 1 - P.b * Math.abs(sn); z = Math.round(cs * 100);
+        }
+      } else { x = d * CW; if (Math.abs(x) > half) vis = false; }
+      c.style.visibility = vis ? 'visible' : 'hidden';
+      if (!vis) return;
+      c.style.transform = `translateX(${x.toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+      c.style.filter = br < 0.999 ? `brightness(${br.toFixed(3)})` : 'none';
+      c.style.zIndex = z;
+    });
+  }
+  function paint() { instances.forEach(place); }
+  function build() {
+    instances.length = 0;
+    mount(document.getElementById('wzFlat'), () => 'flat');
+    mount(document.getElementById('wzPersp'), () => 'persp');
+    mount(document.getElementById('wz'), () => tvMode);
+    content(); paint();
+  }
+  function content() {
+    const main = document.getElementById('main');
+    if (key === 'rafale') {
+      document.getElementById('round').textContent = '1:42'; document.getElementById('qt').textContent = '3';
+      main.innerHTML = `<div class="qcard"><span class="qcard-team">Bleus</span><div class="meta"><span class="chip">🌍 Géographie</span><span class="chip">★★</span><span class="chip">10 pts</span></div><p class="qtext">Capitale de l'Australie ?</p></div>`;
+    } else {
+      document.getElementById('round').textContent = 'TOUR 3'; document.getElementById('qt').textContent = '—';
+      const phrase = 'LA ROUE TOURNE', shown = 'LAROUE';
+      main.innerHTML = `<div class="board">${phrase.split('').map(c => `<div class="bcell ${c === ' ' ? 'space' : shown.includes(c) ? (c === 'R' ? 'new' : '') : 'hidden'}">${c}</div>`).join('')}</div>
+        <div class="scores"><div class="score active" style="--c:#3b82f6">Bleus<small>1 250 pts</small></div><div class="score" style="--c:#ef4444">Rouges<small>700 pts</small></div><div class="score" style="--c:#22c55e">Verts<small>0 pt</small></div></div>`;
+    }
+  }
+  document.querySelectorAll('input[name=int]').forEach(r => r.addEventListener('change', e => setAngle(+e.target.value)));
+  function setAngle(a) { angle = a; document.getElementById('ang').value = a; const p = params(); document.getElementById('angV').textContent = a + '°'; document.getElementById('intLbl').textContent = `${a}°, k ${p.k.toFixed(2)}, assombrissement ${p.b.toFixed(2)}`; document.querySelectorAll('input[name=int]').forEach(r => r.checked = (+r.value === a)); paint(); }
+  document.getElementById('ang').addEventListener('input', e => setAngle(+e.target.value));
+  document.querySelectorAll('input[name=st]').forEach(r => r.addEventListener('change', e => { key = e.target.value; build(); }));
+  document.querySelectorAll('input[name=tvmode]').forEach(r => r.addEventListener('change', e => { tvMode = e.target.value; paint(); }));
+  document.getElementById('step').addEventListener('click', () => {
+    const m = model[key], n = m.segments.length; let i = Math.round(m.pos), k = 0;
+    do { i++; k++; } while (m.segments[i % n].state === 'disabled' && k < n);
+    animateTo(m, i, 600);
+  });
+  document.getElementById('spin').addEventListener('click', () => { const m = model[key], n = m.segments.length; animateTo(m, Math.round(m.pos) + 2 * n + Math.floor(Math.random() * n), 4000); });
+  build(); setAngle(17);
+</script>
+</body>
+</html>

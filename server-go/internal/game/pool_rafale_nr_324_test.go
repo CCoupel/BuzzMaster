@@ -34,7 +34,7 @@ const rafaleReservoirGolden = `{
 
 func nrEngine(t *testing.T) (*Engine, string, string) {
 	t.Helper()
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	res := filepath.Join(dir, "files", "rafale", "reservoir.json")
 	used := filepath.Join(dir, "config", "rafale_used.json")
 	e := NewEngine()

@@ -10,7 +10,7 @@ import (
 )
 
 func TestRafaleTeamCategoryCounters_ExcludedFromPersistedGameState(t *testing.T) {
-	statePath := filepath.Join(t.TempDir(), "game_state.json")
+	statePath := filepath.Join(bgTempDir(t), "game_state.json")
 
 	e := NewEngine()
 	e.SetStatePath(statePath)

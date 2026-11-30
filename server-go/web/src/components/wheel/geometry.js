@@ -150,3 +150,50 @@ export function brakePosition(plan, from, to, t, n) {
   const u = (tt - tc) / tb
   return offsetToIndex(from + vp * tc + vp * tb * (u - (u * u) / 2), n)
 }
+
+// ---------------------------------------------------------------------------
+// Bandeau en perspective (v13.1.1, #330, contracts/wheel-component.md §10) : roue vue de la tranche.
+// Fonctions pures, sans DOM. Constantes regroupées ici (aucun réglage utilisateur).
+// ---------------------------------------------------------------------------
+
+/** Angle (degrés) entre deux cases voisines. */
+export const PERSPECTIVE_ALPHA_DEG = 14
+/** Écrasement vertical des cases latérales : scaleY = 1 − k·(1 − cos θ). */
+export const PERSPECTIVE_K = 0.28
+/** Assombrissement des cases latérales : luminosité = 1 − b·|sin θ|. */
+export const PERSPECTIVE_B = 0.51
+/** Agrandissement (fraction) de la case centrale, décroissant jusqu'à |d| = 1. */
+export const PERSPECTIVE_CENTER_BOOST = 0.06
+/** Seuil (fraction de 90°) au-delà duquel une case est masquée. */
+export const PERSPECTIVE_HIDE_RATIO = 0.98
+
+/** Distance signée (en cases) de la case `index` à la position continue `pos`, dans ]-n/2, n/2]. */
+export function signedDistance(index, pos, n) {
+  if (!(n > 0)) return 0
+  let d = offsetToIndex(index - pos, n)
+  if (d > n / 2) d -= n
+  return d
+}
+
+/**
+ * Placement d'une cellule à la distance signée `d` (en cases) du pointeur. `cellW` = largeur de la cellule centrale
+ * (1 ⇒ `x` en multiples de cette largeur). `visible: false` au-delà de ±0,98 × 90°.
+ * @returns {{visible:boolean, x:number, scaleX:number, scaleY:number, brightness:number, z:number}}
+ */
+export function stripPerspective(d, cellW = 1) {
+  const alpha = (PERSPECTIVE_ALPHA_DEG * Math.PI) / 180
+  const theta = d * alpha
+  if (!Number.isFinite(theta) || Math.abs(theta) >= (Math.PI / 2) * PERSPECTIVE_HIDE_RATIO) {
+    return { visible: false, x: 0, scaleX: 0, scaleY: 0, brightness: 0, z: 0 }
+  }
+  const cs = Math.cos(theta)
+  const sn = Math.sin(theta)
+  return {
+    visible: true,
+    x: (cellW / alpha) * sn,
+    scaleX: cs,
+    scaleY: 1 - PERSPECTIVE_K * (1 - cs) + PERSPECTIVE_CENTER_BOOST * Math.max(0, 1 - Math.abs(d)),
+    brightness: 1 - PERSPECTIVE_B * Math.abs(sn),
+    z: Math.round(cs * 100),
+  }
+}

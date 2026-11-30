@@ -190,3 +190,29 @@ retiré, il n'existe plus de case BONUS).
 - `aria-label` (accessibilité, décision utilisateur du GATE 2) : « Segment : 800, BONUS » pour une case marquée — **le
   montant est annoncé** ; seul l'affichage visuel est limité à 🎁. « Segment : 800 » après le retrait.
 - `RafaleLetterWheel` n'utilise pas `mark` : comportement inchangé (§14 de `roue.md`).
+
+## 10. Bandeau en perspective — roue vue de la tranche (v13.1.1, #330)
+
+Révision du 2026-11-29, **additive** (aucun BREAKING). Maquette validée :
+`docs/mockup/v13.1.1/ui/tv_wheel_strip__perspective.html` (14° par case).
+
+- Prop ajoutée, facultative : **`perspective`** — `false` (défaut : bandeau plat, rendu inchangé) ou `true`. Sans effet
+  en `layout="arc"` et en `size="compact"` (rendus inchangés). Activée **par la Roue de la Fortune seulement** :
+  `RoueTv` la passe à `FortuneWheel` sur la TV **et** sur la tablette joueur (décisions utilisateur P1 / P2 du
+  2026-11-29). `RafaleLetterWheel` (RAFALE alphabétique) ne l'active pas : bandeau plat inchangé.
+- Géométrie (fonction pure exportée par `geometry.js`, testée sans DOM) — pour une cellule à la distance signée `d`
+  (en cases, dans `]-n/2, n/2]`) du pointeur, angle `θ = d × α`, `α = 14°` :
+  - cellule cachée si `|θ| ≥ 0,98 × 90°` ;
+  - `x = (W / α_rad) × sin θ` (W = largeur de la cellule centrale) ; `scaleX = cos θ` ;
+  - `scaleY = 1 − k × (1 − cos θ) + 0,06 × max(0, 1 − |d|)`, `k = 0,28` ;
+  - luminosité `= 1 − b × |sin θ|`, `b = 0,51` ; `z-index` croissant avec `cos θ`.
+  Constantes `α`, `k`, `b` regroupées en un seul endroit (pas de réglage utilisateur).
+- **Mouvement inchangé** : mêmes `current`, `motion` (`spin`, `land`), `stepMs`, même normalisation modulo `n` (§4) —
+  seul le placement des cellules change ; la position continue utilisée est celle du mouvement en cours, à chaque image.
+  Critère §4 conservé : après 100 mouvements, la cellule courante est sous le pointeur et toutes les cellules visibles
+  sont rendues.
+- Le segment sous le pointeur reste pleine taille, pleine luminosité, avec le cadre `accent` ; marque BONUS (§9) et
+  états `disabled` / `played` (§2) inchangés, appliqués avant l'assombrissement.
+- `prefers-reduced-motion` : la perspective reste (effet statique), la bascule reste instantanée (§6).
+- Performance (§6) : seuls `transform` et `filter` changent par cellule ; pas de mise en page recalculée ; cible : pas
+  d'image au-delà de ~16 ms sur le PC de la TV pendant un `spin` (mesure en QA / QUALIF).

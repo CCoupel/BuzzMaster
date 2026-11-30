@@ -21,7 +21,7 @@ import (
 func sandbox245(t *testing.T) (s *HTTPServer, root, dataDir string) {
 	t.Helper()
 	s, _ = setupTestHTTPServer(t)
-	root = t.TempDir()
+	root = bgTempDir(t)
 	dataDir = filepath.Join(root, "a", "b")
 	if err := os.MkdirAll(filepath.Join(dataDir, "files", "questions"), 0o755); err != nil {
 		t.Fatal(err)

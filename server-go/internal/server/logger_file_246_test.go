@@ -26,7 +26,7 @@ func loadConfig246(t *testing.T, loggingJSON string) *config.Config {
 	if loggingJSON != "" {
 		body = fmt.Sprintf(`{"server":{"http_port":0},"logging":%s}`, loggingJSON)
 	}
-	path := filepath.Join(t.TempDir(), "config.json")
+	path := filepath.Join(bgTempDir(t), "config.json")
 	if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -96,7 +96,7 @@ func TestLoggingConfig246_PartialSectionFillsTheMissingKeys(t *testing.T) {
 
 func newFileLogger246(t *testing.T, loggingJSON string) (*BroadcastLogger, string) {
 	t.Helper()
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	path := filepath.Join(dir, "logs", "sub", "buzzcontrol.log") // le répertoire n'existe pas : créé au démarrage
 	cfgJSON := strings.Replace(loggingJSON, "@PATH@", filepath.ToSlash(path), 1)
 	cfg := loadConfig246(t, cfgJSON)
@@ -166,7 +166,7 @@ func TestFileLogging246_LineFormatIsRFC3339MillisLevelComponentMessage(t *testin
 }
 
 func TestFileLogging246_DisabledWritesNothing(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	path := filepath.Join(dir, "off.log")
 	cfg := loadConfig246(t, fmt.Sprintf(`{"file_enabled":false,"file_path":%q}`, filepath.ToSlash(path)))
 	bl := NewBroadcastLogger(100)
@@ -228,7 +228,7 @@ func TestFileLogging246_RotationIsBoundedBySizeAndFileCount(t *testing.T) {
 
 func TestFileLogging246_DiskErrorNeverStopsTheLogger(t *testing.T) {
 	// file_path sous un FICHIER ordinaire : le répertoire ne peut pas être créé.
-	blocker := filepath.Join(t.TempDir(), "iamafile")
+	blocker := filepath.Join(bgTempDir(t), "iamafile")
 	if err := os.WriteFile(blocker, []byte("x"), 0o644); err != nil {
 		t.Fatal(err)
 	}

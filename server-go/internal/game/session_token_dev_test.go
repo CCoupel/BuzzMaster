@@ -15,7 +15,7 @@ import (
 func newSessionEngine(t *testing.T) (*Engine, string) {
 	t.Helper()
 	e := NewEngine()
-	path := filepath.Join(t.TempDir(), "vplayer_sessions.json")
+	path := filepath.Join(bgTempDir(t), "vplayer_sessions.json")
 	t.Cleanup(func() { time.Sleep(150 * time.Millisecond) }) // let the asynchronous saves finish before the TempDir is removed
 	e.SetVPlayerSessionsPath(path)
 	e.SetPhase(PhaseEnroll)
@@ -212,7 +212,7 @@ func TestSessionToken_PersistsAcrossRestartAndRestore(t *testing.T) {
 
 // Audit n3 : un fichier absent ou illisible est signalé (l'appelant journalise un WARN) sans jamais exposer son contenu.
 func TestSessionToken_LoadReportsMissingOrUnreadableFile(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	e := NewEngine()
 	if err := e.SetVPlayerSessionsPath(filepath.Join(dir, "absent.json")); err == nil || !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("fichier absent : os.ErrNotExist attendu (distingué d'un fichier corrompu), got %v", err)

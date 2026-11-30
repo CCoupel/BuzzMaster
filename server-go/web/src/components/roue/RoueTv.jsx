@@ -3,7 +3,8 @@
  *
  * TV : équipes en haut avec leur cagnotte, catégorie + présentation, plateau plein écran, annonce, lettres
  * proposées (selon `ROUE_SHOW_LETTERS`), roue toujours affichée (bandeau ou arc selon la question).
- * Tablette (`isVPlayer`) : plateau pleine largeur, indice sur sa ligne, et la roue (mêmes props que la TV) à la place de l'ancien
+ * Tablette (`isVPlayer`, v13.1.1 #329) : bloc central indice (centré) + plateau + annonce au centre vertical, puis la zone de la roue
+ * (hauteur fixe), puis la cagnotte de mon équipe seule en bas. La roue (mêmes props que la TV) à la place de l'ancien
  * bouton STOP : toute la zone est le bouton d'arrêt pour l'équipe qui a la main en SPINNING, à pleine vitesse seulement
  * (`ROUE_WHEEL.FULL_SPEED` ; pendant la montée : « La roue prend de la vitesse… », roue non tapable) ; BUTTON est envoyé par `onStop`
  * (le serveur ignore tout appui hors SPINNING ou d'une autre équipe).
@@ -113,36 +114,41 @@ export default function RoueTv({ gameState, teams = {}, catMeta = null, isVPlaye
     const aw = solved && gs.ROUE_WINNER ? gs.ROUE_AWARDS?.[teamName] : 0
     // Zone de la roue (M5 révisée) : à la place de l'ancien bouton STOP, affichée dans toutes les sous-phases (SOLVED
     // comprise) ; un bouton (calque sur toute la zone) n'existe que quand l'équipe a la main en SPINNING à pleine vitesse (le serveur reste seul juge).
-    const wheelEl = <FortuneWheel wheel={wheel} subphase={sub} teamColor={gs.ROUE_CURRENT_TEAM_COLOR} />
+    const wheelEl = <FortuneWheel wheel={wheel} subphase={sub} teamColor={gs.ROUE_CURRENT_TEAM_COLOR} perspective />
     return (
       <div className={`roue-vp roue-vp-${layout}`} data-testid="roue-vp" style={{ '--roue-accent': accent }}>
-        <div className="roue-vp-top">
-          {teamName && <span className="roue-vp-me" style={{ background: colorOf(teamName) }}>{teamName}</span>}
-          {myBank !== undefined && <span className="roue-vp-bank">{fmtPts(myBank)} <small>cagnotte</small></span>}
+        {/* v13.1.1 (#329, M2 A) : zones SPEEDY. Zone 1 : badges de VPlayerPage (surimpression) + catégorie ; zone 2 : carte de la présentation ; zone 3 : plateau + annonce + lettres ; zone 4 : roue + cagnotte de mon équipe seule. */}
+        <div className={`roue-vp-z1${q.ROUE_PRESENTATION ? ' has-pres' : ''}`}>
+          {catMeta && <span className="roue-vp-cat">{catMeta.icon} {catMeta.label}</span>}
         </div>
-        {(catMeta || q.ROUE_PRESENTATION) && (
-          <div className="roue-vp-hint">
-            {catMeta && <span className="roue-vp-cat">{catMeta.icon} {catMeta.label}</span>}
-            {q.ROUE_PRESENTATION && <span className="roue-vp-pres">{q.ROUE_PRESENTATION}</span>}
-          </div>
-        )}
-        <div className="roue-bonus-wrap">
-          <RoueGameBoard board={gs.ROUE_BOARD} flipIntervalMs={flipMs} size="tablet" />
-          {bonusBanner}
-        </div>
-        <div className="roue-vp-info">
-          {solved ? (
-            <div className="roue-vp-win">
-              {gs.ROUE_WINNER === teamName ? `🎉 Votre équipe a trouvé la phrase${aw ? ` : +${fmtPts(aw)} points` : ''}`
-                : gs.ROUE_WINNER ? `Les ${gs.ROUE_WINNER} ont trouvé la phrase` : 'Phrase dévoilée'}
-            </div>
-          ) : (
-            <div className="roue-vp-msg">
-              {canStop ? <span>👆 Touchez la roue pour l'arrêter</span> : <Announcement parts={roueAnnouncement(gs, { mine })} />}
+        <div className="roue-vp-z2">
+          {q.ROUE_PRESENTATION && (
+            <div className="roue-vp-pres-card">
+              {catMeta && <span className="roue-vp-cat roue-vp-cat-card">{catMeta.icon} {catMeta.label}</span>}
+              <span className="roue-vp-pres">{q.ROUE_PRESENTATION}</span>
             </div>
           )}
-          {!solved && showLetters && (vowelInfo(gs).enabled ? <Alphabet letters={gs.ROUE_LETTERS} price={vowelInfo(gs).price} /> : <Letters letters={gs.ROUE_LETTERS} />)}
         </div>
+        <div className="roue-vp-z3">
+          <div className="roue-bonus-wrap">
+            <RoueGameBoard board={gs.ROUE_BOARD} flipIntervalMs={flipMs} size="tablet" />
+            {bonusBanner}
+          </div>
+          <div className="roue-vp-info">
+            {solved ? (
+              <div className="roue-vp-win">
+                {gs.ROUE_WINNER === teamName ? `🎉 Votre équipe a trouvé la phrase${aw ? ` : +${fmtPts(aw)} points` : ''}`
+                  : gs.ROUE_WINNER ? `Les ${gs.ROUE_WINNER} ont trouvé la phrase` : 'Phrase dévoilée'}
+              </div>
+            ) : (
+              <div className="roue-vp-msg">
+                {canStop ? <span>👆 Touchez la roue pour l'arrêter</span> : <Announcement parts={roueAnnouncement(gs, { mine })} />}
+              </div>
+            )}
+            {!solved && showLetters && (vowelInfo(gs).enabled ? <Alphabet letters={gs.ROUE_LETTERS} price={vowelInfo(gs).price} /> : <Letters letters={gs.ROUE_LETTERS} />)}
+          </div>
+        </div>
+        <div className="roue-vp-z4">
         {/* Structure STABLE : la roue ne change jamais de parent (sinon React la démonte au passage tapable → non tapable, et
             `Wheel` remonté directement en `land` se placerait d'un coup sur la case : plus de freinage). Le bouton d'arrêt est un
             calque transparent posé sur toute la zone, seulement quand `canStop`. */}
@@ -150,6 +156,13 @@ export default function RoueTv({ gameState, teams = {}, catMeta = null, isVPlaye
           {wheelEl}
           {canStop && <span className="roue-vp-glyph" aria-hidden="true">👆 Touchez la roue</span>}
           {canStop && <button type="button" className="roue-vp-tap" aria-label="Arrêter la roue" onClick={onStop} />}
+        </div>
+        {myBank !== undefined && (
+          <div className="roue-vp-mybank" data-testid="roue-vp-mybank">
+            {teamName && <span className="roue-vp-me" style={{ background: colorOf(teamName) }}>{teamName}</span>}
+            <span className="roue-vp-bank">{fmtPts(myBank)} <small>cagnotte</small></span>
+          </div>
+        )}
         </div>
       </div>
     )
@@ -181,7 +194,7 @@ export default function RoueTv({ gameState, teams = {}, catMeta = null, isVPlaye
       <div className="roue-event"><div><Announcement parts={roueAnnouncement(gs)} /></div></div>
       {showLetters ? (vowelInfo(gs).enabled ? <Alphabet letters={gs.ROUE_LETTERS} price={vowelInfo(gs).price} /> : <Letters letters={gs.ROUE_LETTERS} />) : <div className="roue-letters" />}
       <div className={`roue-wheel-box roue-wheel-${layout}`}>
-        <FortuneWheel wheel={wheel} subphase={sub} teamColor={gs.ROUE_CURRENT_TEAM_COLOR} />
+        <FortuneWheel wheel={wheel} subphase={sub} teamColor={gs.ROUE_CURRENT_TEAM_COLOR} perspective />
       </div>
     </div>
   )

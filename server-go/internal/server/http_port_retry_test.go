@@ -53,9 +53,9 @@ import (
 func newUnstartedPortRetryServer(t *testing.T, port int) *HTTPServer {
 	t.Helper()
 
-	t.Chdir(t.TempDir())
+	t.Chdir(bgTempDir(t))
 	_ = config.Get() // ensure once.Do has fired
-	dataDir := t.TempDir()
+	dataDir := bgTempDir(t)
 	cfg := &config.Config{
 		Server: config.ServerConfig{
 			HTTPPort: port,

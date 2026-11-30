@@ -69,7 +69,7 @@ func TestHTTPServer_FontsRoute_ServesEmbeddedFonts(t *testing.T) {
 func TestHTTPServer_FontsRoute_FilesystemFallback(t *testing.T) {
 	server, _ := setupTestHTTPServer(t)
 
-	reactDir := t.TempDir()
+	reactDir := bgTempDir(t)
 	fontsDir := filepath.Join(reactDir, "fonts")
 	if err := os.MkdirAll(fontsDir, 0755); err != nil {
 		t.Fatalf("failed to create fonts dir: %v", err)

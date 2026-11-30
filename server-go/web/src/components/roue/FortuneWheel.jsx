@@ -7,6 +7,7 @@
  * @param {Object} props.wheel - ROUE_WHEEL { LAYOUT, SPIN_PERIOD_MS, SPIN_MAX_MS, SEGMENTS, CURRENT, STOP }
  * @param {string} props.subphase - ROUE_SUBPHASE
  * @param {number[]|string} [props.teamColor] - ROUE_CURRENT_TEAM_COLOR ([r,g,b]) ou couleur CSS
+ * @param {boolean} [props.perspective=false] - bandeau en perspective (v13.1.1, #330) : activé par RoueTv (TV et tablette)
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Wheel from '../wheel/Wheel'
@@ -46,7 +47,7 @@ export function fortuneMotion(wheel, subphase) {
   return null
 }
 
-export default function FortuneWheel({ wheel, subphase = '', teamColor, size = 'tv' }) {
+export default function FortuneWheel({ wheel, subphase = '', teamColor, size = 'tv', perspective = false }) {
   const rawSegments = wheel?.SEGMENTS
   const segments = useMemo(() => buildFortuneSegments(rawSegments || []), [rawSegments])
   const accent = Array.isArray(teamColor) && teamColor.length === 3
@@ -82,7 +83,7 @@ export default function FortuneWheel({ wheel, subphase = '', teamColor, size = '
           <div className="fortune-wheel-timer-fill" style={{ width: `${remaining * 100}%` }} />
         </div>
       )}
-      <Wheel segments={segments} current={current} layout={layout} size={size} accent={accent} motion={motion} />
+      <Wheel segments={segments} current={current} layout={layout} size={size} accent={accent} motion={motion} perspective={perspective} />
     </div>
   )
 }

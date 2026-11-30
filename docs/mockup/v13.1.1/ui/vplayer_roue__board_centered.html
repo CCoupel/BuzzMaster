@@ -1,0 +1,242 @@
+<!--
+mockup:
+  composant: vplayer_roue
+  feature: board_centered
+  version: 13.1.1
+  type: ui
+  issue: "#329"
+  validee_le: 2026-11-29
+  proposition_retenue: "B — Bloc central indice + plateau, cagnotte seule en bas"
+  complete: ["v12.0.0/ui/vplayer_roue__buzz_turn.html", "v12.2.0/ui/tv_roue_started__bonus_on_value.html"]
+  remplace: []
+-->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vplayer_roue · plateau centré, roue dessous (#329)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%A8%3C/text%3E%3C/svg%3E">
+<style>
+* { box-sizing:border-box; }
+body { margin:0; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; background:#111827; color:#e5e7eb; border-top:6px solid #2f6fed; }
+.mock-head { max-width:1150px; margin:.6rem auto 0; padding:0 1rem; } .mock-head h1 { font-size:1.05rem; margin:.2rem 0; color:#fff; }
+.mock-head p { font-size:.82rem; color:#9ca3af; line-height:1.45; margin:.3rem 0; } .mock-head b { color:#e5e7eb; }
+.tabs { display:flex; gap:.35rem; flex-wrap:wrap; max-width:1150px; margin:.6rem auto 0; padding:0 1rem; }
+.tabs button { font:inherit; font-size:.85rem; padding:.45rem .8rem; border-radius:.5rem .5rem 0 0; border:1px solid #374151; border-bottom:0; background:#1f2937; color:#cbd5e1; cursor:pointer; }
+.tabs button.on { background:#2f6fed; color:#fff; border-color:#2f6fed; font-weight:700; }
+.pitch { max-width:1150px; margin:0 auto; padding:.55rem 1rem; font-size:.84rem; background:#0b1222; border-top:2px solid #2f6fed; color:#cbd5e1; } .pitch b { color:#fff; }
+.mock-bar { position:sticky; top:0; z-index:300; background:#000; padding:.5rem 1rem; display:flex; flex-wrap:wrap; gap:.4rem 1rem; font-size:.78rem; align-items:center; }
+.mock-bar strong { color:#fff; } .grp { display:flex; gap:.3rem; flex-wrap:wrap; }
+.mock-bar button { font:inherit; font-size:.76rem; padding:.26rem .6rem; border-radius:.4rem; border:1px solid #4b5563; background:#1f2937; color:#fff; cursor:pointer; }
+.mock-bar button.on { background:#4f46e5; border-color:#818cf8; }
+section[data-proposition] { display:none; } section[data-proposition].on { display:block; }
+.duo { display:flex; gap:2rem; justify-content:center; padding:.8rem 1rem 1.2rem; flex-wrap:wrap; }
+.who { text-align:center; font-size:.8rem; color:#cbd5e1; margin-bottom:.4rem; font-weight:700; }
+.notes { max-width:1150px; margin:0 auto 2rem; padding:0 1rem; font-size:.8rem; color:#9ca3af; } .notes li { margin:.2rem 0; } .notes b { color:#e5e7eb; }
+
+/* ---------- Tablette (VPlayer) ---------- */
+.dev { border:8px solid #374151; border-radius:1.4rem; overflow:hidden; background:radial-gradient(circle at 50% 10%, #1f2a5a, #0b1020 70%); position:relative; }
+.dev.land { width:676px; height:416px; } .dev.port { width:356px; height:636px; }
+.scr { position:absolute; inset:0; padding:10px; display:flex; flex-direction:column; gap:7px; overflow:hidden; }
+/* badges permanents de toutes les pages VPlayer (vplayer-permanent-info) : joueur à gauche, équipe à droite */
+.perm { display:flex; justify-content:space-between; align-items:center; gap:.5rem; flex:0 0 auto; }
+.perm span { border-radius:999px; padding:.18rem .75rem; font-weight:800; color:#fff; font-size:.76rem; white-space:nowrap; }
+.perm .bk { background:rgba(255,255,255,.1); color:#e5e7eb; } .perm .bk small { color:#9ca3af; font-weight:500; }
+.hint { display:flex; justify-content:center; align-items:center; gap:.5rem; flex-wrap:wrap; text-align:center; flex:0 0 auto; }
+.cat { background:rgba(255,255,255,.14); border-radius:999px; padding:.14rem .7rem; font-size:.7rem; font-weight:800; text-transform:uppercase; white-space:nowrap; }
+.pres { font-size:1rem; font-weight:800; color:#fde68a; line-height:1.15; }
+.port .hint { flex-direction:column; gap:.25rem; } .port .pres { font-size:.95rem; }
+.grow { flex:1 1 0; min-height:0; }
+.board { display:grid; gap:3px; justify-content:center; flex:0 0 auto; }
+.bc { border-radius:3px; background:rgba(255,255,255,.04); display:flex; align-items:center; justify-content:center; font-weight:900; color:#111827; }
+.bc.t { background:#1d4ed8; box-shadow:inset 0 0 0 2px rgba(255,255,255,.25); } .bc.s { background:#f8fafc; }
+.bc.lit { background:#fde047; box-shadow:0 0 12px #fde047, inset 0 0 0 2px #fff; }
+.info { display:flex; flex-direction:column; align-items:center; gap:4px; flex:0 0 auto; }
+.msg { text-align:center; font-size:.92rem; font-weight:800; min-height:1.3rem; } .msg em { font-style:normal; color:#fbbf24; }
+.msg.win { color:#4ade80; font-size:1.05rem; font-weight:900; }
+.letters { text-align:center; font-size:.74rem; color:#9ca3af; white-space:nowrap; } .letters b { display:inline-block; min-width:1.4em; margin:0 .08em; border-radius:.3em; background:rgba(255,255,255,.14); color:#fff; line-height:1.5; } .letters b.miss { text-decoration:line-through; color:#fca5a5; background:rgba(239,68,68,.18); }
+.land .info.row { flex-direction:row; justify-content:center; gap:1.2rem; }
+/* zone de la roue */
+.zone { position:relative; overflow:hidden; border-radius:1rem; border:3px solid rgba(255,255,255,.15); background:rgba(0,0,0,.35); flex:0 0 auto; --acc:#ef4444; }
+.zone.tap { border-color:var(--acc); animation:ring 1s ease-in-out infinite alternate; }
+@keyframes ring { from { box-shadow: inset 0 0 0 0 var(--acc); } to { box-shadow: inset 0 0 0 5px var(--acc), inset 0 0 22px var(--acc); } }
+.glyph { position:absolute; left:0; right:0; bottom:6%; text-align:center; font-size:.9rem; font-weight:800; z-index:8; pointer-events:none; text-shadow:0 1px 3px #000; }
+.strip { position:absolute; inset:0; }
+.strip .cell { position:absolute; top:50%; left:50%; border-radius:8px; border:3px solid rgba(255,255,255,.85); display:flex; align-items:center; justify-content:center; font-weight:900; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.6); white-space:nowrap; transform-origin:50% 50%; }
+.strip .cell.special { font-size:.55em !important; letter-spacing:.04em; text-align:center; line-height:1.05; white-space:normal; }
+.strip .fade { position:absolute; inset:0; pointer-events:none; z-index:120; background:linear-gradient(90deg, rgba(0,0,0,.55), transparent 18%, transparent 82%, rgba(0,0,0,.55)); }
+.strip.persp .fade { background:linear-gradient(90deg, rgba(0,0,0,.35), transparent 22%, transparent 78%, rgba(0,0,0,.35)), linear-gradient(180deg, rgba(255,255,255,.07), transparent 30%, transparent 70%, rgba(0,0,0,.25)); }
+.pointer { position:absolute; top:0; bottom:0; left:50%; transform:translateX(-50%); border:4px solid var(--acc); border-radius:10px; z-index:130; pointer-events:none; box-shadow:0 0 14px var(--acc); }
+.pointer::before { content:""; position:absolute; top:-2px; left:50%; transform:translateX(-50%); border:9px solid transparent; border-top-color:var(--acc); }
+.arcsvg { position:absolute; left:50%; transform:translateX(-50%); }
+.timer { position:absolute; left:0; bottom:0; height:6px; width:62%; background:#fde047; z-index:140; }
+/* bandeau des équipes en bas (comme la zone 4 des autres jeux) */
+.banks { display:grid; gap:.3rem; font-size:.72rem; flex:0 0 auto; }
+.banks div { background:rgba(255,255,255,.08); border-left:4px solid var(--c); border-radius:.3rem; padding:.22rem .5rem; display:flex; justify-content:space-between; gap:.3rem; white-space:nowrap; overflow:hidden; }
+.banks div.a { outline:2px solid var(--c); } .banks div.me { background:rgba(255,255,255,.22); font-weight:800; }
+.mybank { display:flex; justify-content:center; align-items:center; gap:.6rem; font-size:.85rem; font-weight:800; flex:0 0 auto; }
+.mybank .chip { border-radius:999px; padding:.14rem .7rem; color:#fff; } .mybank small { color:#9ca3af; font-weight:500; }
+.guide { position:absolute; left:0; right:0; top:50%; border-top:1px dashed rgba(253,224,71,.55); z-index:200; pointer-events:none; display:none; }
+.guide::after { content:"centre vertical"; position:absolute; right:4px; top:-14px; font-size:9px; color:#fde047; }
+body.showguide .guide { display:block; }
+</style>
+</head>
+<body>
+<div class="mock-bar">
+  <strong>Orientation :</strong><span class="grp" id="ori"><button data-o="land" class="on">Paysage</button><button data-o="port">Portrait (mobile)</button></span>
+  <strong>Moment :</strong><span class="grp" id="states"><button data-s="turn">Début de tour</button><button data-s="spin" class="on">Roue lancée</button><button data-s="letter">Case affichée</button><button data-s="solved">Phrase trouvée</button></span>
+  <strong>Forme (réglage de la question) :</strong><span class="grp" id="lay"><button data-l="strip" class="on">Bandeau</button><button data-l="arc">Arc</button></span>
+  <span class="grp"><button id="spinBtn">▶ Faire tourner</button><button id="guideBtn">Repère centre</button></span>
+</div>
+
+<div class="mock-head">
+  <h1>Tablette joueur ROUE — plateau au centre, roue dessous, indice centré (#329) — version retenue B</h1>
+  <p>Écran VPlayer d'une manche ROUE. Aujourd'hui (v12.2.0) : équipe + cagnotte, indice aligné à gauche, plateau collé en haut, puis la zone de la roue occupe <b>tout le reste</b> jusqu'au bas de l'écran. De plus, les badges permanents joueur/équipe de toutes les pages VPlayer se posent en haut <b>par-dessus</b> la ligne équipe + cagnotte de la Roue. Ici : le <b>plateau au centre vertical</b>, la <b>zone de la roue en dessous</b>, l'<b>indice centré</b>. Rien d'autre ne change : même plateau, même roue tapable (calque sur toute la zone, à pleine vitesse seulement), mêmes annonces, même ligne des lettres.</p>
+  <p>À gauche, un joueur des <b>Rouges, qui ont la main</b>. À droite, un joueur des <b>Bleus, qui attendent</b>. La tablette ne montre jamais la phrase, seulement les lettres trouvées. Exemple : « LA ROUE DE LA FORTUNE », lettres trouvées L R T N, absentes S P. Le bouton « Repère centre » trace le milieu de l'écran.</p>
+</div>
+
+<div class="pitch" id="pitch"></div>
+
+<section data-proposition="B" class="on"><div class="duo" id="dB"></div></section>
+
+<ul class="notes">
+  <li><b>Disposition</b> : écran statique (aucun défilement) en paysage comme en portrait, mobile compris. Le plateau garde ses 4 lignes, avec une case d'au plus 40 % de la hauteur de l'écran pour les 4 lignes. La zone de la roue a désormais une <b>hauteur fixe</b> (paysage ≈ 22 % de l'écran, portrait ≈ 120 px pour le bandeau) au lieu de prendre tout le reste. L'espace libre se partage au-dessus et au-dessous du plateau.</li>
+  <li><b>Badges joueur / équipe en haut</b> : ce sont ceux de toutes les pages VPlayer. La ligne « équipe + cagnotte » propre à la Roue disparaît du haut ; la <b>cagnotte de mon équipe seule</b> est en bas, sous la roue (les autres cagnottes restent sur la TV).</li>
+  <li><b>Bandeau en perspective</b> : même effet que sur la TV (#330, 14° par case), aussi sur la tablette (décision P1, 2026-11-29). À vérifier en QUALIF : lisibilité des cases étroites sur mobile. L'arc est inchangé.</li>
+  <li>BONUS (v12.2.0) : la bannière « 🎁 BONUS ! case 800 » se pose toujours en travers du plateau, sans changement.</li>
+</ul>
+
+<script>
+const PITCH = {
+  B: "<b>Bloc central indice + plateau + annonce, puis la roue, puis la cagnotte de mon équipe seule</b> (version retenue).",
+};
+const TEAMS = [{ n:'Rouges', c:'#ef4444', v:1250 }, { n:'Bleus', c:'#3b82f6', v:700 }, { n:'Verts', c:'#22c55e', v:0 }, { n:'Jaunes', c:'#eab308', v:300 }];
+const ROWS = ['LA ROUE DE', 'LA FORTUNE'], FOUND = 'LRTN', COLS = 14;
+const SEG = [500,'BANQUE ROUTE',300,200,1000,250,'TOUR PERDU',400,150,600,300,800,250,'TOUR PERDU',500,350,200,1500,300,'BANQUE ROUTE',400,250,700,450];
+const PAL = ['#f97316','#3b82f6','#22c55e','#eab308','#a855f7','#ec4899','#14b8a6','#f43f5e'];
+const segColor = (v, i) => v === 'BANQUE ROUTE' ? '#111827' : v === 'TOUR PERDU' ? '#9ca3af' : PAL[i % PAL.length];
+const st = { t:'B', o:'land', s:'spin', l:'strip', p:1, pos:4 };
+const fmt = (v) => v.toLocaleString('fr-FR').replace(/ | /g, ' ');
+
+function boardHTML(W, H) {
+  const top = 1; const lines = ['', ...ROWS, '']; // phrase de 2 lignes centrée dans les 4 lignes (#310)
+  const cs = Math.floor(Math.min((W - 28) / COLS - 3, (H * 0.40 - 9) / 4));
+  let h = '';
+  lines.forEach((r, ri) => {
+    const pad = Math.floor((COLS - r.length) / 2);
+    for (let c = 0; c < COLS; c++) {
+      const ch = c < pad ? undefined : r[c - pad];
+      if (!ch || ch === ' ') { h += `<div class="bc"></div>`; continue; }
+      const lit = st.s === 'letter' && ch === 'E';
+      const shown = st.s === 'solved' || FOUND.includes(ch);
+      h += shown ? `<div class="bc s">${ch}</div>` : `<div class="bc ${lit ? 'lit' : 't'}"></div>`;
+    }
+  });
+  return `<div class="board" style="grid-template-columns:repeat(${COLS},${cs}px);grid-auto-rows:${cs}px;font-size:${Math.round(cs * .62)}px">${h}</div>`;
+}
+function msg(mine) {
+  if (st.s === 'turn') return mine ? 'À votre équipe de jouer' : 'Aux <em>ROUGES</em> de jouer';
+  if (st.s === 'spin') return mine ? 'La roue tourne — arrêtez-la !' : 'Les <em>Rouges</em> vont arrêter la roue';
+  if (st.s === 'letter') return 'Case <em>500</em> — proposez une consonne';
+  return '';
+}
+function winMsg(mine) { return mine ? '🎉 Votre équipe a trouvé la phrase : +1 250 points' : 'Les Rouges ont trouvé la phrase'; }
+const lettersHTML = () => st.s === 'solved' ? '' : `<div class="letters">Lettres proposées : <b>L</b><b>R</b><b class="miss">S</b><b>T</b><b class="miss">P</b><b>N</b></div>`;
+
+function zoneHTML(id, W, H, mine) {
+  const tap = mine && st.s === 'spin';
+  return `<div class="zone${tap ? ' tap' : ''}" style="height:${H}px;--acc:#ef4444" id="${id}" data-w="${W}" data-h="${H}">
+    ${st.l === 'strip' ? `<div class="strip${st.p ? ' persp' : ''}"></div><div class="pointer" data-ptr></div>` : `<svg class="arcsvg"></svg>`}
+    ${st.s === 'spin' ? '<div class="timer"></div>' : ''}
+    ${tap ? '<span class="glyph">👆 Touchez la roue</span>' : ''}</div>`;
+}
+const zones = [];
+function paintZone(z) {
+  const W = +z.dataset.w, H = +z.dataset.h, n = SEG.length;
+  if (st.l === 'strip') {
+    const box = z.querySelector('.strip');
+    const bandH = H; const CW = Math.max(52, Math.min(96, Math.round(Math.min(W, H * 1.6) * .16)));
+    z.querySelector('[data-ptr]').style.width = (CW + 8) + 'px';
+    if (!box.children.length) {
+      SEG.forEach((v, i) => { const c = document.createElement('div'); c.className = 'cell' + (typeof v !== 'number' ? ' special' : ''); c.style.background = segColor(v, i); c.textContent = typeof v === 'number' ? v : v; box.appendChild(c); });
+      const f = document.createElement('div'); f.className = 'fade'; box.appendChild(f);
+    }
+    const a = 14 * Math.PI / 180, k = .28, b = .51, half = W / 2 + CW;
+    [...box.querySelectorAll('.cell')].forEach((c, i) => {
+      let d = ((i - st.pos) % n + n) % n; if (d > n / 2) d -= n;
+      let x, sx = 1, sy = 1, br = 1, zi = 0, vis = true;
+      if (st.p) { const th = d * a; if (Math.abs(th) >= Math.PI / 2 * .98) vis = false; else { const cs = Math.cos(th), sn = Math.sin(th); x = (CW / a) * sn; sx = cs; sy = 1 - k * (1 - cs) + .06 * Math.max(0, 1 - Math.abs(d)); br = 1 - b * Math.abs(sn); zi = Math.round(cs * 100); } }
+      else { x = d * CW; if (Math.abs(x) > half) vis = false; }
+      c.style.visibility = vis ? 'visible' : 'hidden'; if (!vis) return;
+      const ch = Math.min(bandH - 14, CW * 1.05);
+      c.style.width = (CW - 6) + 'px'; c.style.height = ch + 'px'; c.style.marginLeft = (-(CW - 6) / 2) + 'px'; c.style.marginTop = (-ch / 2) + 'px';
+      c.style.fontSize = Math.round(Math.min(ch * .42, CW * .42)) + 'px';
+      c.style.transform = `translateX(${x.toFixed(1)}px) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
+      c.style.filter = br < .999 ? `brightness(${br.toFixed(3)})` : 'none'; c.style.zIndex = zi;
+    });
+  } else {
+    const svg = z.querySelector('svg'); const R = Math.min(W * .98, H * 2.6) / 2; const size = 2 * R;
+    svg.setAttribute('width', size); svg.setAttribute('height', size); svg.setAttribute('viewBox', '0 0 1000 1000'); svg.style.top = '6px';
+    let g = `<g transform="rotate(${-(st.pos / n) * 360} 500 500)">`;
+    SEG.forEach((v, i) => {
+      const a0 = (-90 + (i - .5) * 360 / n) * Math.PI / 180, a1 = (-90 + (i + .5) * 360 / n) * Math.PI / 180;
+      const p = (r, a) => `${500 + r * Math.cos(a)} ${500 + r * Math.sin(a)}`;
+      g += `<path d="M ${p(330, a0)} L ${p(480, a0)} A 480 480 0 0 1 ${p(480, a1)} L ${p(330, a1)} A 330 330 0 0 0 ${p(330, a0)} Z" fill="${segColor(v, i)}" stroke="#fff" stroke-width="3"/>`;
+      const am = (-90 + i * 360 / n), tx = 500 + 405 * Math.cos(am * Math.PI / 180), ty = 500 + 405 * Math.sin(am * Math.PI / 180);
+      g += `<text x="${tx}" y="${ty}" transform="rotate(${am + 90} ${tx} ${ty})" text-anchor="middle" dominant-baseline="central" font-size="${typeof v === 'number' ? 40 : 22}" font-weight="900" fill="#fff">${typeof v === 'number' ? v : v.split(' ')[0]}</text>`;
+    });
+    g += `</g><path d="M 480 0 L 520 0 L 500 40 Z" fill="#ef4444"/>`;
+    svg.innerHTML = g;
+  }
+}
+
+function banksHTML(me, cols) { return `<div class="banks" style="grid-template-columns:repeat(${cols},1fr)">${TEAMS.map(t => `<div class="${t.n === 'Rouges' && st.s !== 'solved' ? 'a' : ''}${t.n === me ? ' me' : ''}" style="--c:${t.c}"><span>${t.n}</span><b>${st.s === 'solved' && t.n === 'Rouges' ? '+1 250' : fmt(t.v)}</b></div>`).join('')}</div>`; }
+
+function screen(p, me, mine) {
+  const land = st.o === 'land', W = land ? 660 : 340, H = land ? 400 : 620;
+  const team = TEAMS.find(t => t.n === me);
+  const player = me === 'Rouges' ? 'Camille' : 'Hugo';
+  const hint = `<div class="hint"><span class="cat">🎬 Expression</span><span class="pres">Une émission culte de la télé</span></div>`;
+  const info = `<div class="info${land ? ' row' : ''}"><div class="msg${st.s === 'solved' ? ' win' : ''}">${st.s === 'solved' ? winMsg(mine) : msg(mine)}</div>${lettersHTML()}</div>`;
+  const zH = st.l === 'arc' ? (land ? (p === 'C' ? 110 : 92) : (p === 'C' ? 170 : 140)) : (land ? (p === 'C' ? 104 : 86) : (p === 'C' ? 150 : 120));
+  const zid = `z${p}${me}`;
+  const zone = zoneHTML(zid, W, zH, mine);
+  let body;
+  if (p === 'A') {
+    body = `<div class="perm"><span style="background:#8b5cf6">${player}</span><span style="background:${team.c}">${me}</span></div>
+      ${hint}<div class="grow"></div>${boardHTML(W, H)}${info}<div class="grow"></div>${zone}${banksHTML(me, land ? 4 : 2)}`;
+  } else if (p === 'B') {
+    body = `<div class="perm"><span style="background:#8b5cf6">${player}</span><span style="background:${team.c}">${me}</span></div>
+      <div class="grow"></div>${hint}${boardHTML(W, H)}${info}<div class="grow"></div>${zone}
+      <div class="mybank"><span class="chip" style="background:${team.c}">${me}</span><span>${st.s === 'solved' && mine ? '+1 250' : fmt(team.v)} <small>cagnotte</small></span></div>`;
+  } else {
+    body = `<div class="perm"><span style="background:#8b5cf6">${player}</span><span class="bk">${fmt(team.v)} <small>cagnotte</small></span><span style="background:${team.c}">${me}</span></div>
+      ${hint}<div class="grow"></div>${boardHTML(W, H)}${info}<div class="grow"></div>${zone}`;
+  }
+  return `<div><div class="who">${me === 'Rouges' ? 'Joueur des Rouges — a la main' : 'Joueur des Bleus — attend'}</div>
+    <div class="dev ${st.o}"><div class="scr">${body}</div><div class="guide"></div></div></div>`;
+}
+function render() {
+  document.querySelectorAll('section[data-proposition]').forEach(s => s.classList.toggle('on', s.dataset.proposition === st.t));
+  document.getElementById('pitch').innerHTML = PITCH[st.t];
+  const host = document.getElementById('d' + st.t);
+  host.innerHTML = screen(st.t, 'Rouges', true) + screen(st.t, 'Bleus', false);
+  zones.length = 0; host.querySelectorAll('.zone').forEach(z => { z.dataset.w = z.clientWidth; zones.push(z); paintZone(z); });
+}
+const bind = (id, key, attr, num) => document.querySelectorAll(`#${id} button`).forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle('on', x === b)); st[key] = num ? +b.dataset[attr] : b.dataset[attr]; render();
+}));
+bind('ori', 'o', 'o'); bind('states', 's', 's'); bind('lay', 'l', 'l');
+document.getElementById('guideBtn').addEventListener('click', () => document.body.classList.toggle('showguide'));
+let anim = null;
+document.getElementById('spinBtn').addEventListener('click', () => {
+  const n = SEG.length, from = st.pos, to = Math.round(from) + 2 * n + Math.floor(Math.random() * n), t0 = performance.now(), ms = 4000;
+  if (anim) cancelAnimationFrame(anim);
+  const f = (t) => { const p = Math.min(1, (t - t0) / ms); st.pos = from + (to - from) * (1 - Math.pow(1 - p, 3)); zones.forEach(paintZone); if (p < 1) anim = requestAnimationFrame(f); else { st.pos = ((to % n) + n) % n; zones.forEach(paintZone); } };
+  anim = requestAnimationFrame(f);
+});
+render();
+</script>
+</body>
+</html>

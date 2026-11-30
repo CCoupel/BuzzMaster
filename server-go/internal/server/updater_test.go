@@ -12,10 +12,10 @@ import (
 )
 
 // newTestUpdater creates an Updater with a temporary dataDir suitable for tests.
-// NewUpdater now requires (version, dataDir) — this helper avoids repeating t.TempDir().
+// NewUpdater now requires (version, dataDir) — this helper avoids repeating bgTempDir(t).
 func newTestUpdater(t *testing.T, version string) *Updater {
 	t.Helper()
-	return NewUpdater(version, t.TempDir())
+	return NewUpdater(version, bgTempDir(t))
 }
 
 

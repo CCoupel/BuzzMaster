@@ -43,7 +43,7 @@ func seedRafaleReservoir(t *testing.T, e *Engine, questions []RafaleQuestion) {
 // DrawRafaleQuestion uses (drawRafaleQuestionUnsafe, engine.go), but WITHOUT
 // its "safeGo(SaveRafaleUsed, ...)" background-save side effect — mirrors
 // setBumpersNoAutoSave (save_bumpers_atomic_test.go, #120 B2) for the exact
-// same reason: an unawaited background save racing t.TempDir()'s cleanup at
+// same reason: an unawaited background save racing bgTempDir(t)'s cleanup at
 // test end is flaky by construction (the goroutine's own CreateTemp/Rename
 // can still be mid-flight when RemoveAll walks the directory — "TempDir
 // RemoveAll cleanup: directory not empty" — regardless of how atomic the
@@ -259,7 +259,7 @@ func TestRafaleUsedFlag_SaveRoundTrip_OnDiskShape(t *testing.T) {
 		{ID: "r-1", Question: "Q1", Answer: "A1", Category: CategoryHistory, Difficulty: 1},
 	})
 
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	usedPath := filepath.Join(dir, "rafale_used.json")
 	e.SetRafaleUsedPath(usedPath)
 
@@ -268,7 +268,7 @@ func TestRafaleUsedFlag_SaveRoundTrip_OnDiskShape(t *testing.T) {
 	// unawaited goroutine — the explicit SaveRafaleUsed() call right below
 	// does NOT wait for it, it only performs its OWN separate write. Its
 	// CreateTemp/Rename can still be mid-flight when this test function
-	// returns and t.TempDir() removes the directory ("TempDir RemoveAll
+	// returns and bgTempDir(t) removes the directory ("TempDir RemoveAll
 	// cleanup: directory not empty") — see the helper's own doc comment.
 	drawn := drawRafaleQuestionNoAutoSave(t, e, string(CategoryHistory), 1)
 
@@ -294,7 +294,7 @@ func TestRafaleUsedFlag_SaveRoundTrip_OnDiskShape(t *testing.T) {
 }
 
 func TestRafaleUsedFlag_SurvivesRestart(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	reservoirPath := filepath.Join(dir, "reservoir.json")
 	usedPath := filepath.Join(dir, "rafale_used.json")
 
@@ -343,7 +343,7 @@ func TestRafaleUsedFlag_SurvivesRestart(t *testing.T) {
 	// regression contract §7.1 forbids ("jamais de reproposition silencieuse
 	// d'une question déjà vue"). No-auto-save variant again — this is the
 	// test's last draw, with nothing after it to deterministically flush a
-	// background safeGo save before t.TempDir() cleans up.
+	// background safeGo save before bgTempDir(t) cleans up.
 	second := drawRafaleQuestionNoAutoSave(t, e2, string(CategoryHistory), 2)
 	if second.ID == drawn.ID {
 		t.Fatalf("restart re-proposed the already-used question %q — the used flag did not survive", drawn.ID)

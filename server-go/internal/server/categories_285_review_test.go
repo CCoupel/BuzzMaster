@@ -14,7 +14,7 @@ import (
 
 func TestCategories285Review_Delete409WhenOnlyHistoryReferencesCategory(t *testing.T) {
 	s, _ := dev285Server(t)
-	hp := filepath.Join(t.TempDir(), "history.json")
+	hp := filepath.Join(bgTempDir(t), "history.json")
 	s.engine.SetHistoryPath(hp)
 	dev285Create(t, s, "Cinema", "")
 	s.engine.AddGameEvent(game.GameEvent{QuestionCategory: "CINEMA", EventType: "POINTS_AWARDED", Points: 10})
@@ -53,7 +53,7 @@ func TestCategories285Review_ReservedWindowsNamesRejected(t *testing.T) {
 
 func TestCategories285Review_HistoryBackupNeverOverwritten(t *testing.T) {
 	e := game.NewEngine()
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	e.SetHistoryPath(filepath.Join(dir, "history.json"))
 	seen := map[string]bool{}
 	for i := 0; i < 3; i++ {
@@ -127,7 +127,7 @@ func TestCategories285Review_SidecarFailure_500AndImagePurged(t *testing.T) {
 func TestCategories285Review_500DoesNotLeakDiskPaths(t *testing.T) {
 	s, _ := dev285Server(t)
 	dev285Create(t, s, "Cinema", "")
-	blockerDir := t.TempDir()
+	blockerDir := bgTempDir(t)
 	blocker := filepath.Join(blockerDir, "blocker")
 	_ = os.WriteFile(blocker, []byte("x"), 0644)
 	s.engine.SetHistoryPath(filepath.Join(blocker, "sub", "history.json"))

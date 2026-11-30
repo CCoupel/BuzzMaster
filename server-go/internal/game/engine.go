@@ -23,6 +23,49 @@ import (
 // timer, countdown, RAFALE question timer): 1 s.
 const DefaultTickInterval = time.Second
 
+// bgSaveTracker counts the in-flight safeGo goroutines so that callers who
+// own the files those saves write to (tests removing a TempDir, #325) can wait
+// for them to finish. Production never waits: the counter is a mutex-guarded
+// integer, negligible next to the disk write it tracks.
+type bgSaveTracker struct {
+	mu   sync.Mutex
+	cond *sync.Cond
+	n    int
+}
+
+var bgSaves = func() *bgSaveTracker {
+	t := &bgSaveTracker{}
+	t.cond = sync.NewCond(&t.mu)
+	return t
+}()
+
+func (t *bgSaveTracker) add() {
+	t.mu.Lock()
+	t.n++
+	t.mu.Unlock()
+}
+
+func (t *bgSaveTracker) done() {
+	t.mu.Lock()
+	t.n--
+	if t.n == 0 {
+		t.cond.Broadcast()
+	}
+	t.mu.Unlock()
+}
+
+// WaitBackgroundSaves blocks until every background save started through
+// safeGo has finished (including saves chained from another one, since a
+// child is counted before its parent completes). Meant for tests: call it
+// before the directory the saves write into is removed.
+func WaitBackgroundSaves() {
+	bgSaves.mu.Lock()
+	for bgSaves.n > 0 {
+		bgSaves.cond.Wait()
+	}
+	bgSaves.mu.Unlock()
+}
+
 // safeGo runs fn in a new goroutine, recovering any panic so a single
 // failed background save can never take down the whole process (bugfix
 // #131, plan task 10 — applied uniformly to the ~30 `go e.SaveXxx()`
@@ -37,7 +80,9 @@ const DefaultTickInterval = time.Second
 // sites did not do before (errors were silently discarded by `go
 // e.SaveXxx()` — a bare `go` statement drops return values).
 func safeGo(name string, fn func() error) {
+	bgSaves.add()
 	go func() {
+		defer bgSaves.done()
 		defer recoverBackgroundPanic(name)
 		if err := fn(); err != nil {
 			log.Printf("[Engine] background %s failed: %v", name, err)
@@ -183,7 +228,7 @@ type Engine struct {
 
 	// PICTO (v13.0.0, #192, contracts/picto.md §3.2/§10): the SECRET word of the round (never in GameState
 	// before REVEALED) — drawn at START, kept until the next Ready / NEW_GAME.
-	pictoWord string
+	pictoWord  string
 	pictoRound *pictoRoundState // v13.1.0 (#318): draw state, shown words and passed queue of the round in progress; nil outside
 
 	// sessions holds the fingerprints of the VJoueur session tokens (v13.0.0, vplayer_sessions.go).
@@ -1291,7 +1336,7 @@ func (e *Engine) DeleteBumper(id string) *Bumper {
 	deletedTeam := deleted.Team
 	delete(e.data.Bumpers, id)
 	e.sessionRemoveUnsafe(id) // vplayer-session.md §7
-	delete(e.flipMemo, id) // #248: the bumper's FLIP_ID memory goes with it
+	delete(e.flipMemo, id)    // #248: the bumper's FLIP_ID memory goes with it
 	e.state.VirtualPlayerCount = e.countVirtualPlayersUnsafe()
 
 	newPhase := GamePhase("")
@@ -2418,7 +2463,7 @@ func (e *Engine) actualStart() {
 	// same global timer for its round countdown (contract §2.2), it does
 	// not skip it the way MEMOTION does.
 	rafaleStart := e.startRafaleRoundUnsafe()
-	e.startRoueRoundUnsafe() // ROUE (#144): board, wheel, pots, first team — no-op for any other type
+	e.startRoueRoundUnsafe()                // ROUE (#144): board, wheel, pots, first team — no-op for any other type
 	pictoStart := e.startPictoRoundUnsafe() // PICTO (#192): epoch + free draw of the word — nil for any other type
 
 	// ENTRACTE (#214, v9.0.0): raise the pause flag from this question's own
@@ -2505,7 +2550,7 @@ func (e *Engine) StartImmediate(delay int) {
 	// RAFALE (v8.0.0, #107) — mirrors actualStart(); StartImmediate bypasses
 	// actualStart entirely (used by tests), so it needs the same init call.
 	rafaleStart := e.startRafaleRoundUnsafe()
-	e.startRoueRoundUnsafe() // ROUE (#144) — mirrors actualStart()
+	e.startRoueRoundUnsafe()                // ROUE (#144) — mirrors actualStart()
 	pictoStart := e.startPictoRoundUnsafe() // PICTO (#192) — mirrors actualStart()
 
 	// ENTRACTE (#214, v9.0.0) — mirrors actualStart(), same reasoning.
@@ -3720,7 +3765,7 @@ func (e *Engine) Continue() {
 
 	e.state.Phase = PhaseStarted
 	e.roueResumeTimersUnsafe() // ROUE (#144): suspended timers resume
-	e.forceGamePageUnsafe() // #240 — CONTINUE after PAUSE (user Q4)
+	e.forceGamePageUnsafe()    // #240 — CONTINUE after PAUSE (user Q4)
 	// #246: every team must send a fresh final text after the next STOP/PAUSE.
 	for team, a := range e.state.ArdoiseAnswers {
 		a.Received, a.ReceivedHash = false, ""

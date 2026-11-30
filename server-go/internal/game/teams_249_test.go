@@ -58,7 +58,7 @@ func TestTeams249_SetTeamsAlwaysWritesNameEqualToKey(t *testing.T) {
 // --- Scénario 2 : normalisation au chargement + réécriture du fichier -------------------
 
 func TestTeams249_LoadTeamsNormalizesNameAndRewritesTheFile(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	path := filepath.Join(dir, "teams.json")
 	if err := os.WriteFile(path, []byte(`{"Les Bleus":{"NAME":"Equipe 1","SCORE":3,"COLOR":[0,0,255]},"Les Rouges":{"NAME":"Les Rouges","SCORE":0}}`), 0o644); err != nil {
 		t.Fatal(err)
@@ -94,7 +94,7 @@ func TestTeams249_LoadTeamsNormalizesNameAndRewritesTheFile(t *testing.T) {
 }
 
 func TestTeams249_LoadTeamsWithConsistentFileLeavesItUntouched(t *testing.T) {
-	dir := t.TempDir()
+	dir := bgTempDir(t)
 	path := filepath.Join(dir, "teams.json")
 	content := `{"Les Bleus":{"NAME":"Les Bleus","SCORE":0}}`
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {

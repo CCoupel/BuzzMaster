@@ -1529,8 +1529,8 @@ réponse validée, tour suivant, équipe suivante). Il ne peut pas choisir les �
 phrase : ces actions restent à l'admin. Si l'admin et l'animateur agissent en même temps, la première action valable
 s'applique et la seconde est refusée sans effet.
 
-**Côté joueurs** : sur la TV, la roue reste affichée pendant toute la manche. Sur une tablette, la roue remplace le bouton STOP et
-l'indice s'affiche sur sa propre ligne. Un appui de l'équipe qui a la main arrête la roue, une fois la pleine vitesse
+**Côté joueurs** : sur la TV, la roue reste affichée pendant toute la manche. Sur une tablette, la roue remplace le bouton STOP ; la mise en page est celle des autres jeux (comme la question SPEEDY) :
+la catégorie en haut (en portrait, dans la carte de l'indice quand la question a une présentation), l'indice dans une carte quand il y en a un, puis le plateau, la roue et la cagnotte de l'équipe en bas. Un appui de l'équipe qui a la main arrête la roue, une fois la pleine vitesse
 atteinte (pendant la montée, la roue n'est pas tapable). Les autres appuis sont ignorés.
 
 ### Points d'attention

@@ -1992,8 +1992,10 @@ Règles d'interface :
   la tablette animateur (`AnimRoue`), « Forcer l'arrêt » est grisé tant que `FULL_SPEED` est `false` ; le libellé
   `NOT_FULL_SPEED` (« La roue prend de la vitesse : attendez la pleine vitesse pour l'arrêter ») couvre la course entre
   l'appui et la réception.
-- L'indice (catégorie et `ROUE_PRESENTATION`, jamais la phrase) est sur sa propre ligne, au-dessus du plateau, sur la
-  tablette joueur (2 lignes au plus).
+- Sur la tablette joueur, mise en page en quatre zones (`RoueTv.jsx` branche `isVPlayer`, `RoueTv.css`) : zone 1 (10vh) badges de
+  `VPlayerPage` et catégorie ; zone 2 (10vh minimum, 17vh en portrait) carte de `ROUE_PRESENTATION` (jamais la phrase ; 2 lignes
+  au plus, corps `clamp(1.2rem, 3.5vh, 3rem)`, la catégorie est dans la carte en portrait, seulement s'il y a une présentation ; sans présentation, pas de carte et la catégorie reste en zone 1) ; zone 3 plateau, annonce et lettres ;
+  zone 4 (25vh) zone de la roue et cagnotte de mon équipe seule.
 
 ### Branchements
 

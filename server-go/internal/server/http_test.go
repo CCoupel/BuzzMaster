@@ -24,10 +24,10 @@ func setupTestHTTPServer(t *testing.T) (*HTTPServer, string) {
 	// internal/server/config.json (bugfix #143): both resolve the relative
 	// path "config.json" against the process CWD, and this helper backs
 	// every TestHTTPServer_Config_POST* test, whose real handleConfig call
-	// ends in config.Save(). t.Chdir(t.TempDir()) (Go 1.24) redirects that
+	// ends in config.Save(). t.Chdir(bgTempDir(t)) (Go 1.24) redirects that
 	// write into a throwaway directory and is auto-restored by t.Cleanup —
 	// same pattern as internal/config/config_merge_test.go.
-	t.Chdir(t.TempDir())
+	t.Chdir(bgTempDir(t))
 
 	// #188 — globalAIJobRegistry est un singleton de processus : un job IA
 	// encore RUNNING à la fin d'un test ferait répondre 409 au test suivant.
@@ -38,7 +38,7 @@ func setupTestHTTPServer(t *testing.T) (*HTTPServer, string) {
 	t.Cleanup(func() { drainAIJobRegistry(t) })
 
 	// Initialize config - use same temp dir for both DataDir and QuestionsDir
-	dataDir := t.TempDir()
+	dataDir := bgTempDir(t)
 
 	// Trigger once.Do first by calling Get(), then override with SetInstance
 	_ = config.Get()

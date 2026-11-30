@@ -373,3 +373,15 @@
 - Points de vigilance à l'époque : #259 (endpoints sans authentification), tests Go lents sous `-race`, `gofmt -l`,
   `StartImmediate` sans garde `participantsConform`, libellé « Reveal » dans `PictoPanel.jsx`.
 
+
+
+## Archivé le 2026-11-29 (depuis MEMORY.md)
+
+### État précédent (2026-11-26) — v13.1.0 « Picto Rafale » livré (archivé)
+
+- **v13.1.0** (#48) livré en PROD le 2026-11-26 (tag `v13.1.0`, PR #328). Contenu : présélection des gagnants au crédit (#321),
+  x/net v0.62.0 et x/sys v0.49.0 (#322), pool Picto sur le moteur de pool généralisé (#324), Rafale Picto (#318), décompte
+  Picto sur la tablette du dessinateur (#326).
+- Décisions : Rafale Picto est un type (pas un mode de PICTO) ; le pool Picto est une instance du moteur Speedy généralisé ;
+  présélection du crédit à la révélation, sans nouvel envoi serveur.
+- Documentation : `contracts/picto.md` §17, `picto-pool.md` rév. 3, `award-preselect.md` rév. 3.

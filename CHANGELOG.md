@@ -2,6 +2,38 @@
 
 Historique des versions du projet BuzzControl.
 
+## [13.1.1] - 2026-11-29 — Roue en perspective et tablette Roue en mise en page SPEEDY (#329, #330)
+
+Deux corrections visuelles sur la Roue de la Fortune, côté interface (aucun changement de comportement du serveur ni de protocole ; seuls le code de test et un compteur interne de sauvegardes d'arrière-plan sont ajoutés, voir « Tests / CI »).
+
+### Changed
+
+- **Bandeau de la Roue en perspective (#330)** — sur la TV et sur la tablette joueur, le bandeau est vu comme une roue de la tranche :
+  case sous le pointeur pleine luminosité et légèrement plus haute (+6 %, en hauteur seulement, effet qui s'estompe dès une case d'écart), cases voisines plus étroites, moins hautes et assombries (14° par case),
+  masquées au-delà d'environ 6 cases. Le mouvement (lancement, croisière, freinage) ne change pas, et la bascule dure 600 ms.
+  Le bandeau de la RAFALE alphabétique et le rendu réduit (aperçu de l'éditeur, essai des réglages) restent plats ; l'arc ne change pas.
+- **Bandeau de la tablette : même système d'affichage que la TV (#330)** — cadre, ruban (84 % du cadre) et cases se dimensionnent comme sur la TV,
+  les unités de l'écran TV étant converties en unités de la zone tablette à partir de la largeur de case (10 % de la largeur de la zone en paysage,
+  18 % en portrait, sur tout appareil). À largeur égale, une case a donc la même proportion qu'à la TV (environ 1,6 fois plus large que haute en 16:9)
+  et la hauteur de la zone suit celle de la case.
+- **Tablette joueur de la Roue en mise en page générale VPlayer (#329)** — mêmes quatre zones que la question SPEEDY, en unités d'écran :
+  zone 1 (10 % de la hauteur) badges joueur / équipe et catégorie ; zone 2 la présentation dans la carte de la question (fond translucide, bordure
+  arc-en-ciel), sur 2 lignes au plus : la zone grandit plutôt que de laisser la carte déborder. Le texte est au corps de la question SPEEDY sur grand écran
+  (`clamp(1,2 rem ; 3,5 vh ; 3 rem)`) ; à 1024 px de large et moins, SPEEDY réduit le sien (1,4 rem puis 1 rem), la Roue garde
+  ce `clamp` (plancher 1,2 rem, soit 19,2 px ; 3,5 vh de 548 à 1371 px de haut, plafond 3 rem = 48 px au-delà). Zone 3 le plateau, l'annonce et les lettres ;
+  zone 4 (25 %) la roue et la cagnotte de mon équipe seule. En portrait, la catégorie passe dans la carte (quand la question a une présentation). Tous les textes de la tablette suivent
+  la taille de l'écran et le plateau remplit sa zone. Le mouvement de la roue, son arrêt à pleine vitesse et son calque tapable ne changent pas ; l'arc occupe
+  17,5 % de la hauteur de l'écran de jeu (17 % en portrait), dans la zone 4 où la cagnotte de mon équipe tient dessous. En portrait téléphone, le plateau reste limité par ses 14 colonnes (≈ 22 px par case).
+
+### Added
+
+- Prop `perspective` du composant `Wheel` (facultative, `false` par défaut) et fonctions pures `stripPerspective` / `signedDistance`
+  (`contracts/wheel-component.md` §10).
+
+### Tests / CI
+
+- **Tests Go flaky « TempDir RemoveAll cleanup: directory not empty » (#325)** — les sauvegardes d'arrière-plan du moteur (`safeGo`) sont comptées (`game.WaitBackgroundSaves`) et les tests de `game` et `server` attendent leur fin avant le nettoyage du dossier temporaire (`bgTempDir`) ; aucun changement de comportement en production.
+
 ## [13.1.0] - 2026-11-26 — Rafale Picto, Pool Picto, présélection des gagnants au crédit, sécurité des dépendances Go (#318, #321, #322, #324, #326)
 
 Cette version ajoute le type Rafale Picto (#318) et le Pool Picto avec génération IA (#324), corrige le décompte Picto sur la tablette du dessinateur (#326), et ajoute la présélection des gagnants au crédit (#321) ; la mise à jour x/net est en #322.
