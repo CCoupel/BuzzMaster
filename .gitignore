@@ -210,3 +210,5 @@ PRIVATE/
 
 # Effets lumière locaux (v11.7.0, #225)
 server-go/data/files/effects/*
+.claude/statusline-command.sh
+.claude/gh-wrapper.sh

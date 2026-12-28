@@ -141,13 +141,23 @@ cd server-go && ./build.ps1  # Build portable Windows/Linux (script Windows, lan
   clearable : `/clear` puis la tâche dans le même tour. Spawn seulement : team du milestone au GATE 2, agents
   `ponctuel`, agent perdu.
 - **Lots** : aucun ordre pour LOT-N+1 tant que LOT-N n'est pas terminé ET validé (`cdp.template.md` « Verrou »).
-- **GATE LOT / GATE 4** : seul document présenté = le **plan de test HTML** `_work/test-plan/plan-de-test__*.html`,
+- **Lot sans issue `VALID-HUMAINE` (auto-validé)** : ni plan de test HTML, ni question, ni `LOT A VALIDER` — on enchaîne
+  après QA validée et CI verte, selon la **table de décision** de `cdp.template.md` (« Validation humaine ou automatique ») :
+  réserves hors périmètre → issue et on continue ; `ko` dans le périmètre → retour DEV ; scénario en échec hors périmètre →
+  `test-writer` le corrige ; critère intenable → son `Repli` validé au GATE 2. Relire cette table avant de conclure un lot.
+- **GATE LOT (lot à issue `VALID-HUMAINE`) / GATE 4** : seul document présenté = le **plan de test HTML** `_work/test-plan/plan-de-test__*.html`,
   commandé au `test-writer` (ordre `PLAN DE TEST`) après DEPLOY QUALIF + QA. Jamais le `.md` de procédure ; pas de
-  `DONE`/HTML → pas de question (`cdp.template.md` « GATE de validation par tests »).
+  `DONE`/HTML → pas de question (`cdp.template.md` « GATE de validation par tests »). Au `TEST-WRITER DONE` : ouvrir Chrome,
+  puis passer les états d'attente (`LOT A VALIDER`/`A PUBLIER` + milestone ⏸) **avant** la question, jamais après.
 - **Maquettes et plans de test : toujours ouverts dans Chrome** (`mcp__claude-in-chrome__*`, `tabs_create_mcp` +
   `navigate`) avant la question, **jamais** juste cités ; chemin exact aussi dans la question. URL = celle du serveur
   web du launcher (`browser_url`, `commands/context/MOCKUPS.md` 14.9), jamais `file://`. Chrome inaccessible : le dire,
   ne pas bloquer.
+- **Choix de maquette (GATE 2)** : relire `CDP_PHASES_PLAN_DEV.md` avant la question. Une question `M<n>` par maquette ;
+  option 1 = **« Décision et commentaires dans la maquette (Recommandé — option par défaut) »**, jamais les variantes
+  en options principales (la proposition du planner = option 2, les autres lettres via « Autre »). Lire le retour
+  **seulement après** la réponse, dans l'onglet ouvert : `javascript_tool` → `window.__mockupReport()`. Lecture
+  impossible : aucune décision, demander « Copier le rapport ».
 - **Résultat des tests** : lire le rapport **seulement après** la réponse de l'utilisateur (jamais pendant l'attente),
   dans l'onglet déjà ouvert, via `javascript_tool` → `window.__planTestReport()` (pas `get_page_text`, qui ignore
   l'état OK/KO).

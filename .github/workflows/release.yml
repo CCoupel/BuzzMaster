@@ -15,7 +15,7 @@ env:
 
 jobs:
   # ============================================
-  # STAGE 0: CI (scripts/ci.sh — frontend build + vitest, build, tests -race, vet, govulncheck)
+  # STAGE 0: CI (scripts/ci.sh — firmware, frontend build, embed, build, vet; no tests: qa plays them)
   # ============================================
   testing:
     name: 🧪 CI (scripts/ci.sh)

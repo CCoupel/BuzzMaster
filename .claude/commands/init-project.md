@@ -104,7 +104,7 @@ puis deploiera les commandes et agents dans `.claude/`.
 | **COMMANDES** | `.claude/commands/*.md` | Depuis `TEMPLATE_claude/commands/*.md`, déployé en `*.md` — gitignore, pas de compagnon |
 | **AGENTS TEMPLATE** | `.claude/agents/*.template.md` | Depuis `TEMPLATE_claude/agents/*.md` (agents communs) ou `TEMPLATE_claude/templates/dev-*.md` (agents de stack), déployé en `*.template.md` avec un en-tete de provenance — gitignore. Chaque copie est inscrite au **registre des agents** (`project-config.json` → `agents.registry[]`, voir section dediee) |
 | **CONTEXTES PARTAGES** | `.claude/{commands,agents}/context/*.template.md` + compagnon `.claude/{commands,agents}/context/*.md` optionnel | Depuis `TEMPLATE_claude/{commands,agents}/context/*.md` — meme convention template/compagnon que les agents |
-| **PROJET** | `.claude/CLAUDE.md`, `project-config.json` (dont le registre des agents), `memory/`, compagnons `agents/dev-*.md`, specifications `agents/generic.<nom>.md`, compagnons `agents/*.md` et `context/*.md` | Trackes dans git, jamais ecrases |
+| **PROJET** | `CLAUDE.md` (racine du projet), `.claude/project-config.json` (dont le registre des agents), `memory/`, compagnons `agents/dev-*.md`, specifications `agents/generic.<nom>.md`, compagnons `agents/*.md` et `context/*.md` | Trackes dans git, jamais ecrases |
 
 ---
 
@@ -224,13 +224,25 @@ if [ -f .claude/project-config.json ]; then ctx_sync
 else for s in $(ctx_sources); do ctx_deploy "$s"; done; fi
 
 # Mods Claude Code (panneau milestone…) : chargés automatiquement depuis .claude/skills/<mod>/.
-# Copie complète, générée — gitignorée comme le reste des fichiers template.
-for src in TEMPLATE_claude/mods/*/; do
-  dest=".claude/skills/$(basename $src)"
-  mkdir -p "$dest" && cp -r "$src". "$dest/"
-  echo "  ✓ $dest"
-done
+# Copie complète, générée — gitignorée comme le reste des fichiers template. Fonction partagée avec la
+# synchronisation (etape d5) : un mod deja deploye est REMPLACE en entier (rm puis cp : un fichier retire du
+# template ne survit pas), jamais fusionne. Seuls les mods presents dans TEMPLATE_claude/mods/ sont touches —
+# un skill propre au projet (absent du template) n'est jamais modifie.
+mods_deploy() {
+  for src in TEMPLATE_claude/mods/*/; do
+    name=$(basename "$src"); dest=".claude/skills/$name"
+    if [ ! -d "$dest" ]; then st="installe"
+    elif diff -rq "$src" "$dest" >/dev/null 2>&1; then st="inchange"; else st="mis a jour"; fi
+    [ "$st" = "inchange" ] && continue
+    rm -rf "$dest" && mkdir -p "$dest" && cp -r "$src". "$dest/"
+    echo "  ✓ $dest $st ($(jq -r '.version // "?"' "$dest/.claude-plugin/plugin.json" 2>/dev/null))"
+  done
+}
+mods_deploy
 ```
+
+> Un mod mis a jour n'est rechargé par Claude Code qu'au **redémarrage de la session** (`/clear` ne suffit pas) —
+> le dire dans le rapport de fin quand `mods_deploy` a installé ou mis à jour quelque chose.
 
 #### 5. Mettre a jour TEMPLATE_claude/.template-source.json et project-config.json
 
@@ -957,7 +969,7 @@ Migration → v3 terminee.
   Contextes partages deployes dans .claude/agents/context/ et .claude/commands/context/
 
   Fichiers PROJET preserves :
-    ✓ .claude/CLAUDE.md
+    ✓ CLAUDE.md (racine)
     ✓ .claude/project-config.json (hors migration ponctuelle du schema `infrastructure`, voir
       section "Migration du schema `infrastructure`" — appliquee avant cette etape si besoin)
     ✓ .claude/memory/
@@ -1813,7 +1825,7 @@ deux **sans liste de contournement**. Un depot dont les regles bloquent le flux 
 5. **Rejouer les sondes** : verdict ✓/⚠ attendu, `release.verified` enregistre (`via`). Toujours ✗ → afficher l'ecart
    restant, jamais de nouvelle ecriture sans nouvel accord.
 
-Cette correction ne concerne que le depot courant et ne s'execute qu'ici (init / synchronisation, etape d1h) ; PUBLISH PROD
+Cette correction ne concerne que le depot courant et ne s'execute qu'ici (init / synchronisation, etape d1f2) ; PUBLISH PROD
 ne modifie jamais de regle.
 
 Question (`AskUserQuestion`), apres affichage du tableau de verdict : **Mode de fusion** — `pr` (Recommande, defaut) /
@@ -1828,8 +1840,11 @@ Enregistrer (sans secret) :
 "release": { "merge_mode": "pr", "verified": { "status": "ok|failed|skipped|unknown", "via": "rules|bypass", "at": "<date ISO>", "blockers": ["<constat>"] } }
 ```
 
-Hotfix : meme regle (`commands/hotfix.md`). Cette etape est rejouee a la synchronisation (etape d1h).
+Hotfix : meme regle (`commands/hotfix.md`). Cette etape est rejouee a la synchronisation (etape d1f2).
 
+---
+
+## Etape 9 : Tests
 
 ```
 10. Quels frameworks de tests utilises-tu ? (propositions par defaut selon la stack choisie
@@ -1870,9 +1885,16 @@ Claude-Launcher NG2 (**≥ v5.5.0**) execute le projet dans un conteneur bootstr
 `.claude-launcher/` : **`env-template.yaml`**, propriete du template — regenere entierement a chaque passage, sans
 fusion, de facon deterministe — et **`env.yaml`**, propriete du projet — le template n'y ecrit **jamais** (hors
 migration) et ne le cree pas. Le launcher fusionne config du launcher → `env-template.yaml` → `env.yaml`. Reference
-complete (contrat de fusion, socle commun `gh`/`jq`/`PRIVATE/gitconfig`, correspondance stack → contenu, versions de
+complete (contrat de fusion, socle commun `gh`/`jq`/`python3`/`PRIVATE/gitconfig`, correspondance stack → contenu, versions de
 chaine, forme canonique, migration, cas d'essai) : **`TEMPLATE_claude/templates/launcher/env-yaml.md`** — la lire
 avant cette etape.
+
+**Format selon la version du launcher** : Claude-Launcher **≥ v8.2** utilise le **JSON** — le template genere alors
+`env-template.json` (conversion 1:1 du YAML, `env-yaml.md` §4bis) ; version < 8.2 : `env-template.yaml` ; version inconnue :
+format deja present, sinon YAML. Dans toute cette etape, `env-template.yaml` designe **le fichier au format retenu**
+(`env-template.json` pour un launcher ≥ v8.2), et `launcher_env.file` porte son nom exact. Un projet passant a un launcher
+≥ v8.2 : **regenerer** en JSON, **supprimer** `env-template.yaml`, mettre `launcher_env.file` a jour ; `env.yaml` n'est pas
+touche (le launcher le convertit lui-meme en `env.json`). Jamais les deux formats d'un meme fichier.
 
 1. **Detecter** (lecture seule) : `env-template.yaml` / `env.yaml` presents, launcher NG2 installe
    (`${XDG_CONFIG_HOME:-$HOME/.config}/claude-launcher-ng2/` ou `~/.local/state/claude-launcher-ng2/` ; version :
@@ -2078,6 +2100,7 @@ deplacement est fait a la Finalisation (sous-section « Elements prives »), apr
     "frontend": ["vitest"],
     "e2e": ["playwright"],
     "components": { "<composant>": ["<glob des sources du composant>"] },
+    "doc_only": ["*.md", "docs/**", ".claude/**", "tests/INDEX.md", "tests/METRICS.md", "tests/procedures/**"],
     "regression_at_qa": "gated",
     "full_regression_at": "qualif",
     "coverage_min": 70,
@@ -2099,7 +2122,7 @@ deplacement est fait a la Finalisation (sous-section « Elements prives »), apr
     "test": "<TEST_CMD>",
     "lint": "<LINT_CMD>",
     "audit": "<AUDIT_CMD>",
-    "ci": "<CI_CMD : script unique de la CI, ex. scripts/ci.sh>",
+    "ci": "<CI_CMD : script unique de la CI (compilation + livraison, aucun test), ex. scripts/ci.sh>",
     "typecheck": "<TYPECHECK_CMD>",
     "coverage": "<COVERAGE_CMD>",
     "test_fast": "<TEST_FAST_CMD>",
@@ -2157,7 +2180,7 @@ Valeurs a deriver si elles ne sont pas fournies explicitement :
 | `commands.test` | Stack : `go test ./...` / `npm test` / `pytest` |
 | `commands.lint` | Stack : `golangci-lint run` / `npm run lint` / `ruff check .` |
 | `commands.audit` | Stack : `govulncheck ./...` / `npm audit` / `pip-audit` |
-| `commands.ci` | `CI_CMD` : **script unique** de la CI (defaut `scripts/ci.sh`, genere par l'etape "3. Workflow CI/CD" s'il n'existe pas) enchainant build, lint/vet, tests (+ detecteur de course si la stack en a un), `commands.audit`, build frontend. Appele par les workflows (release et pre-validation), `qa` et `deploy` — voir `agents/infra.md` §3bis C11 |
+| `commands.ci` | `CI_CMD` : **script unique** de la CI (defaut `scripts/ci.sh`, genere par l'etape "3. Workflow CI/CD" s'il n'existe pas) enchainant **seulement** build (`commands.build`), controles du compilateur (`commands.typecheck` / vet) et build frontend — **ni tests, ni lint, ni audit** (role de la CI : compilation et livraison ; les tests sont joues par `qa`). Appele par les workflows (release et pre-validation) et par `deploy` pour reproduire un echec — voir `agents/infra.md` §3bis C11, C12 |
 | `commands.typecheck` | Frontend TS : `npm run typecheck` / `tsc --noEmit` — vide sinon |
 | `commands.coverage` | Stack : `go test -cover ./...` / `npm run test -- --coverage` / `pytest --cov` |
 | `marketing.site` | Defaut `"auto"` : un site marketing est attendu (branche `gh-pages`, uniquement — `MARKETING/` en est le worktree git, jamais un dossier de la branche de code) ; s'il n'existe pas, l'agent marketing declenche une initialisation (questions de cadrage + maquette). `false` = ordre direct de ne pas avoir de site (le CDP dispatche `PREPARE ... — SANS SITE`) |
@@ -2171,14 +2194,15 @@ Valeurs a deriver si elles ne sont pas fournies explicitement :
 | `commands.test_fast` | **Obsolete** (conserve s'il existe, plus utilise par les dev-*) : il relancait toute la suite hors tag `slow`. Remplace par `commands.test_related` / `commands.test_targeted` |
 | `commands.test_targeted` | Tests d'un sous-ensemble, `{TARGETS}` = fichiers ou dossiers (lots QA, paquets touches par un dev, tests du test-writer). Stack : `go test {TARGETS}` / `npx vitest run {TARGETS}` / `pytest {TARGETS}` |
 | `commands.smoke` | Optionnel : tests tagues `smoke` (verification post-deploy). Absent → `curl /health` |
-| `testing.components` | Composant → globs de sources (ex. `"http_server": ["server-go/internal/server/**"]`) — sert a selectionner les NR impactees (`context/TEST_PLAN.md` 15.3). Derive de l'arborescence detectee (Etape 0) ; a defaut, un composant par dossier de premier niveau de `src_dir` |
+| `testing.components` | Composant → globs de sources (ex. `"http_server": ["server-go/internal/server/**"]`) — sert a selectionner, a chaque cycle QA, les tests des lots precedents et les NR a rejouer (seulement si leur composant est touche, `context/TEST_PLAN.md` 15.3). Derive de l'arborescence detectee (Etape 0) ; a defaut, un composant par dossier de premier niveau de `src_dir`. Un fichier modifie hors de tout composant fait tout rejouer (defaut sur) : un mapping precis = moins de tests rejoues. Absent = aucune selection (tout est rejoue) |
+| `testing.doc_only` | Globs git des fichiers **sans effet sur le build ni les tests**. Un commit qui ne touche qu'eux ne fait rejouer aucun test (journal par « meme code », `context/TEST_PLAN.md` 15.6) ni la CI avant merge. Defaut : `*.md` (Markdown a la racine seulement), `docs/**`, `.claude/**`, `tests/INDEX.md`, `tests/METRICS.md`, `tests/procedures/**`. Retirer tout chemin embarque dans le binaire (`go:embed`, site genere depuis `docs/`) |
 | `testing.regression_at_qa` | Defaut `gated` (`gated` \| `parallel` \| `none`) — `context/TEST_PLAN.md` 15.3 |
 | `testing.full_regression_at` | Defaut `qualif` (`qualif` \| `build` \| `prod`) — `context/TEST_PLAN.md` 15.4 |
 | `testing.coverage_min` | Defaut `70` (seuil minimal de couverture, en %) |
 | `milestone.defaults` | Intensite de depart d'un milestone selon son type de version (`patch` / `minor` / `major` → `leger` / `complet`). Defaut `patch: leger`, `minor` et `major: complet`. Le cadrage complet (options, team) est propose par le planner et valide au GATE 2 : `agents/context/MILESTONE_CADRAGE.md`. Absent = `complet` partout |
 | `testing.lot_max_tests` | Defaut `50` (nombre max de cas de test par lot ; QA execute et rapporte lot par lot) |
 | `private` | Etape 10b. `reviewed` : date de l'etude ; `items[]` : contenu attendu de `PRIVATE/` (gitignore) — `path`, `kind` (nature, sans valeur), `origin` : `moved` (deplace depuis `from`) \| `existing` (deja hors git, range) \| `expected` (a fournir par le developpeur). `path` sous `PRIVATE/GLOBAL/` ou `PRIVATE/<ENV>/`. Copie trackee : un clone frais sait ce qui manque ; `PRIVATE/` est partage (lien symbolique dans les worktrees de `qa`, jamais copie) |
-| `launcher_env` | Etape 9c. `status` : `managed` (environnement conteneur gere par le template) \| `declined` (refuse : plus de question tant qu'aucun fichier n'apparait dans `.claude-launcher/`) ; `file` : `env-template.yaml` (fichier genere par le template, regenere a chaque passage ; absent avec `managed` = convention anterieure, `env.yaml` genere par fusion additive → migration, `templates/launcher/env-yaml.md` §5) ; `updated` : date de la derniere ecriture ; `migrated` : date de la migration de `env.yaml`. Absent = jamais propose (projet anterieur : Etape d1j) |
+| `launcher_env` | Etape 9c. `status` : `managed` (environnement conteneur gere par le template) \| `declined` (refuse : plus de question tant qu'aucun fichier n'apparait dans `.claude-launcher/`) ; `file` : `env-template.yaml`, ou `env-template.json` pour un launcher ≥ v8.2 (fichier genere par le template, regenere a chaque passage ; absent avec `managed` = convention anterieure, `env.yaml` genere par fusion additive → migration, `templates/launcher/env-yaml.md` §5) ; `updated` : date de la derniere ecriture ; `migrated` : date de la migration de `env.yaml`. Absent = jamais propose (projet anterieur : Etape d1j) |
 | `license` | Etape 1b. `spdx` : identifiant SPDX (`MIT`, `Apache-2.0`...), `LicenseRef-proprietary` (tous droits reserves), `LicenseRef-custom` (texte maison fourni) ou `null` (« Decider plus tard ») ; `holder` / `year` : titulaire et annee du copyright ; `source` : `detected` \| `provided` \| `guided` \| `proprietary` \| `deferred` |
 | `src_dir` | Detection Etape 0 (repertoire source principal) ou stack par defaut : `src`, `cmd`... |
 | `version_file` | Fichier source de verite de la version (ex: `package.json`, `config.json`, `VERSION`) |
@@ -2221,6 +2245,17 @@ Remplir ensuite chaque compagnon cree avec les reponses de l'Etape 5d (`## Stack
 Ajouter une ligne par agent de stack dans la table `## Agents Disponibles` de `CLAUDE.md` :
 `| <name> | <role> | .claude/agents/<name>.template.md | milestone |` (la ligne `dev-<categorie>` du template est
 retiree quand la categorie a des instances).
+
+**Au premier init, retirer aussi les lignes `dev-*` non activees** : `CLAUDE_TEMPLATE.md` livre une ligne par categorie
+(`dev-backend`, `dev-frontend`, `dev-plugin`, `dev-firmware`) ; toute ligne `dev-*` dont le nom n'est pas au registre
+est supprimee de `CLAUDE.md` (meme regle que l'etape d5d en resynchronisation) :
+
+```bash
+for n in $(grep -oE '^\| `dev-[a-z0-9-]+`' CLAUDE.md | tr -d '|` '); do
+  jq -e --arg n "$n" '.agents.registry[]? | select(.name==$n)' .claude/project-config.json >/dev/null \
+    || sed -i "/^| \`${n}\` |/d" CLAUDE.md
+done
+```
 
 En **reconfiguration** (stack modifiee), meme procedure : un agent de stack dont la `source` change (ex.
 Node.js → Go) est redeploye avec `deploy_and_register` ; un agent de stack retire de la stack est supprime
@@ -2321,18 +2356,20 @@ projet peuvent etre en alerte, pour ne pas reposer a chaque sync une question de
 ### 3. Workflow CI/CD
 
 Le pipeline de release n'est plus copie d'un modele : il est **audite s'il existe, genere sinon**, selon le
-contrat de `TEMPLATE_claude/agents/infra.md` section 3bis (exigences C1 a C11). Si l'utilisateur a repondu
+contrat de `TEMPLATE_claude/agents/infra.md` section 3bis (exigences C1 a C12 — role de la CI : **compilation et
+livraison, aucun test**, C12). Si l'utilisateur a repondu
 « Aucun » a l'Etape 7, ne rien faire.
 
 1. **Detecter** : `.github/workflows/*.y*ml`, `.gitlab-ci.yml`.
-2. **Pipeline existant → audit** : evaluer C1-C11 (verdict `CONFORME` / `ECART` / `NON APPLICABLE`, fichier et ligne
+2. **Pipeline existant → audit** : evaluer C1-C12 (verdict `CONFORME` / `ECART` / `NON APPLICABLE`, fichier et ligne
    cites), afficher le tableau, puis AskUserQuestion :
    - Corriger les ecarts (Recommande) — patch minimal, diff affiche et valide avant ecriture
    - Garder tel quel — ecarts consignes dans le rapport final (un ecart C1/C5 reste signale comme bloquant
      pour le mode `rebuild-ci`)
    - Regenerer — remplace le pipeline apres sauvegarde (`.bak`)
    Ne jamais ecraser ni modifier sans reponse.
-3. **Aucun pipeline → generation** : ecrire d'abord le script `CI_CMD` (`commands.ci`, C11) s'il n'existe pas, puis
+3. **Aucun pipeline → generation** : ecrire d'abord le script `CI_CMD` (`commands.ci`, C11 : build + controles du
+   compilateur + build frontend, sans tests ni lint ni audit) s'il n'existe pas, puis
    generer **deux workflows** qui n'y font que `run: $CI_CMD` : pre-validation `.github/workflows/ci-branch.yml`
    (C10 : push `milestone/*` + `workflow_dispatch`, lecture seule, sans publier) et release. Composer le pipeline a partir de `project-config.json` (stack, livrables,
    `version_file`, `commands.*`) en suivant le contrat, l'afficher, le faire valider (AskUserQuestion :
@@ -2430,6 +2467,7 @@ jq -c '.infrastructure.environments[]' .claude/project-config.json | while read 
   case "$PUB_MODE" in
     promote)     PUB_SRC="TEMPLATE_claude/templates/environments/publish-promote.md" ;;
     rebuild-ci)  PUB_SRC="TEMPLATE_claude/templates/environments/publish-rebuild-ci.md" ;;
+    *) echo "  ⚠ $NAME : publish.mode '$PUB_MODE' inconnu (attendu : promote | rebuild-ci) — environnement ignore" ; continue ;;
   esac
   case "$DEP_MECH" in
     docker-compose)        DEP_SRC="TEMPLATE_claude/templates/environments/deploy-docker-compose.md" ;;
@@ -2438,6 +2476,7 @@ jq -c '.infrastructure.environments[]' .claude/project-config.json | while read 
     vps)                   DEP_SRC="TEMPLATE_claude/templates/environments/deploy-vps.md" ;;
     paas)                  DEP_SRC="TEMPLATE_claude/templates/environments/deploy-paas.md" ;;
     cloud-run)             DEP_SRC="TEMPLATE_claude/templates/environments/deploy-cloud-run.md" ;;
+    *) echo "  ⚠ $NAME : deploy.mechanism '$DEP_MECH' inconnu (attendu : docker-compose | kubernetes | helm | serverless | vps | paas | cloud-run) — environnement ignore" ; continue ;;
   esac
 
   sed -e "s|{ENV_NAME_LOWER}|${ENV_LOWER}|g" -e "s|{ENV_NAME}|${NAME}|g" \
@@ -2454,6 +2493,7 @@ jq -c '.infrastructure.environments[]' .claude/project-config.json | while read 
   case "$PUB_MODE" in
     promote)     PUB_VARS="REGISTRY_USER REGISTRY_PASSWORD" ;;
     rebuild-ci)  PUB_VARS="" ;;  # secrets geres cote CI, pas dans .env local
+    *)           PUB_VARS="" ;;
   esac
   case "$DEP_MECH" in
     docker-compose) DEP_VARS="REGISTRY_USER REGISTRY_PASSWORD SSH_KEY_PATH" ;;
@@ -2462,6 +2502,7 @@ jq -c '.infrastructure.environments[]' .claude/project-config.json | while read 
     vps)            DEP_VARS="SSH_KEY_PATH" ;;
     paas)           DEP_VARS="HEROKU_API_KEY RAILWAY_TOKEN RENDER_API_KEY" ;;
     cloud-run)      DEP_VARS="GCP_PROJECT GOOGLE_APPLICATION_CREDENTIALS" ;;
+    *)              DEP_VARS="" ;;
   esac
 
   ENV_EXAMPLE=".claude/agents/environments/${ENV_LOWER}.env.example"
@@ -2578,6 +2619,7 @@ sed \
   -e "s|{DATABASE}|$DATABASE|g" \
   -e "s|{BUILD_CMD}|$BUILD_CMD|g" \
   -e "s|{TEST_CMD}|$TEST_CMD|g" \
+  -e "s|{PLUGIN_PLATFORM}|${PLUGIN_PLATFORM}|g" \
   TEMPLATE_claude/CLAUDE_TEMPLATE.md > CLAUDE.md
 echo "✓ CLAUDE.md généré"
 
@@ -2597,11 +2639,19 @@ fi
 Si l'Etape 9c a retenu « Generer » (ou si `launcher_env.file` est pose) : migration d'abord si elle a ete acceptee
 (`env.yaml` allege par Edit, `templates/launcher/env-yaml.md` §5), puis ecrire `.claude-launcher/env-template.yaml`
 **seulement si son contenu change** (reference §4 : forme canonique, `cmp`), verifier la syntaxe, creer
-`PRIVATE/gitconfig` s'il manque, ignorer les points de montage `local` (apres la fusion du `.gitignore` ci-dessus).
-`env.yaml` : jamais cree, jamais modifie hors migration.
+`PRIVATE/gitconfig` s'il manque, deployer l'enveloppe `gh` (ordre de recherche du jeton GitHub :
+`PRIVATE/$CLAUDE_ENV/github-token` > `PRIVATE/GLOBAL/github-token` > `$GH_TOKEN` > `$GITHUB_TOKEN`, reference §2.0 —
+`.claude/gh-wrapper.sh` ecrase a chaque passage, installe tout de suite en `~/.local/bin/gh` si la session tourne
+dans le conteneur, sinon par l'etape `setup` au prochain demarrage), ignorer les points de montage `local` (apres la
+fusion du `.gitignore` ci-dessus). `env.yaml` : jamais cree, jamais modifie hors migration.
 
 ```bash
 [ -f PRIVATE/gitconfig ] || { mkdir -p PRIVATE && cp TEMPLATE_claude/templates/launcher/gitconfig PRIVATE/gitconfig; }
+cp TEMPLATE_claude/templates/launcher/gh-wrapper.sh .claude/gh-wrapper.sh && chmod +x .claude/gh-wrapper.sh
+# Dans le conteneur (meme detection que l'Etape 9d) : installer sans attendre le prochain setup. Sur l'hote : rien.
+if [ -f /.dockerenv ] || [ -f /run/.containerenv ] || [ -n "$KUBERNETES_SERVICE_HOST" ] || case "$HOSTNAME" in claude-launcher-*) true;; *) false;; esac; then
+  install -D -m 755 .claude/gh-wrapper.sh ~/.local/bin/gh && echo "✓ ~/.local/bin/gh (enveloppe jeton GitHub)"
+fi
 git check-ignore -q PRIVATE/gitconfig || echo "⚠ PRIVATE/ non ignore par le .gitignore"
 for l in $LOCAL_PATHS; do git check-ignore -q "$l/" || echo "/$l/" >> .gitignore; done
 git check-ignore -q .claude-launcher/env-template.yaml && echo "⚠ .claude-launcher/ ignore par le .gitignore — env-template.yaml et env.yaml doivent etre versionnes"
@@ -2746,15 +2796,17 @@ TESTS_INDEX_EOF
 [ -f tests/METRICS.md ] || cat > tests/METRICS.md <<'TESTS_METRICS_EOF'
 # Metriques de tests
 
-> Une ligne par verdict QA (tenu par le CDP) — sert a mesurer le taux de retours dus a la regression.
+> Une ligne par verdict QA (tenu par le CDP) — sert a mesurer le taux de retours dus a la regression. `manques` : echecs
+> de la NR complete sur un test non selectionne a son lot (`context/TEST_PLAN.md` 15.3) — un chiffre qui monte = corriger `testing.components`.
 
-| Date | Milestone | Feature | Cycle | Verdict | feature | regression | quarantaine | environnement | flaky |
-|------|-----------|---------|-------|---------|---------|------------|-------------|---------------|-------|
+| Date | Milestone | Feature | Cycle | Verdict | feature | regression | quarantaine | environnement | flaky | manques |
+|------|-----------|---------|-------|---------|---------|------------|-------------|---------------|-------|---------|
 TESTS_METRICS_EOF
 ```
 
-Si `testing.regression_at_qa`, `testing.full_regression_at`, `testing.coverage_min` ou `testing.lot_max_tests` sont absents de
-`project-config.json` (projet existant), les ajouter avec leurs valeurs par defaut (migration additive).
+Si `testing.regression_at_qa`, `testing.full_regression_at`, `testing.coverage_min`, `testing.lot_max_tests` ou `testing.doc_only` sont absents de
+`project-config.json` (projet existant), les ajouter avec leurs valeurs par defaut (migration additive). `tests/METRICS.md`
+existant sans colonne `manques` : l'ajouter en fin d'en-tete et de ligne de separation (lignes existantes inchangees).
 
 #### Labels GitHub de suivi de phase
 
@@ -2789,7 +2841,7 @@ socle, pour que la premiere session commence directement par `/feature #<n>`.
   ne rien creer : le projet a deja une histoire, `/milestone new` reste la voie.
 - Remote GitHub configure (Etape 1, question 3) et `gh auth status` OK.
 - Aucun milestone (ouvert ou ferme) et aucun tag `v*` (local ou distant) : sinon `v0.1.0` n'est pas le premier
-  milestone, et ne serait pas posterieur a la derniere version livree (`/milestone new` Etape 2d).
+  milestone, et ne serait pas posterieur a la derniere version livree (`/milestone new` Mode NEW, Etape 2).
 - Etape d'**initialisation uniquement** : jamais executee par la reinitialisation / mise a jour d'un projet deja
   initialise (section "Reinitialisation (projet v3)").
 
@@ -2807,7 +2859,7 @@ TAGS=$(( $(git tag --list 'v*' | wc -l) + $(git ls-remote --tags origin 'v*' | w
 | # | Titre | Corps (resume) | Condition |
 |---|-------|----------------|-----------|
 | 1 | `Squelette du projet` | Arborescence `<SRC_DIR>`, `<BUILD_CMD>` et `<TEST_CMD>` qui passent (meme a vide), lint, `<VERSION_FILE>` a `0.1.0` | toujours |
-| 2 | `Pipeline CI/CD de release` | Premier run vert du pipeline genere/audite (contrat `agents/infra.md` §3bis, C1-C11), script `commands.ci` | CI/CD ≠ "Aucun" (Etape 7) |
+| 2 | `Pipeline CI/CD de release` | Premier run vert du pipeline genere/audite (contrat `agents/infra.md` §3bis, C1-C12), script `commands.ci` | CI/CD ≠ "Aucun" (Etape 7) |
 | 3 | `Publication et deploiement <ENV>` | `publish.mode` et `deploy.mechanism` du premier environnement (`infrastructure.environments[0]`, ex. QUALIF) operationnels de bout en bout | au moins un environnement (Etape 8) |
 | 4 | `Documentation initiale (README)` | Objectif, installation, lancement, tests, contribution | toujours |
 | 5+ | Un cas d'usage v1 par issue | Titre = cas d'usage (q6, fiche `docs/CADRAGE.md`) ; corps = probleme central (q2), solution (q5), hors perimetre (q7) ; labels `feature` + `roadmap` | `initialized_from` = `workshop` ou `brief` (questionnaire rapide : les ajouter ensuite via `/backlog`) |
@@ -2879,6 +2931,25 @@ fi
 mv .claude/settings.json.tmp .claude/settings.json
 echo "✓ .claude/settings.json — teamleader : $TL_MODEL / $TL_EFFORT"
 ```
+
+**Status line** : `TEMPLATE_claude/statusline/statusline-command.sh` est déployé (généré, gitignoré, **toujours
+écrasé** à l'init comme à la sync) en `.claude/statusline-command.sh` — affiche `user@host:<cwd> | <repo>:<branche> |
+<modèle>:<effort> | <barre> <% de contexte>` (dépendance : `python3`, socle des paquets du conteneur). La clé `statusLine` de `settings.json` n'est écrite
+**que si elle est absente** : une status line déjà choisie par le projet n'est jamais remplacée.
+
+```bash
+cp TEMPLATE_claude/statusline/statusline-command.sh .claude/statusline-command.sh && chmod +x .claude/statusline-command.sh
+if jq -e 'has("statusLine")' .claude/settings.json >/dev/null; then
+  echo "  statusLine deja definie dans .claude/settings.json — conservee"
+else
+  jq '.statusLine={"type":"command","command":"bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/statusline-command.sh\""}' \
+    .claude/settings.json > .claude/settings.json.tmp && mv .claude/settings.json.tmp .claude/settings.json
+  echo "✓ .claude/settings.json — statusLine → .claude/statusline-command.sh"
+fi
+```
+
+> La status line reste vide tant que la confiance du dossier (trust) n'est pas acceptée, et ne prend effet qu'au
+> prochain lancement de la session.
 
 > Les teammates n'ont rien ici : leur modèle/effort (frontmatter du template, surchargé par le compagnon) est résolu
 > et passé explicitement au spawn par `/start-session`.
@@ -3063,7 +3134,7 @@ Commandes disponibles :
 - /backlog, /marketing
 - /progression, /context-audit, /cleanup
 - /start-session, /end-session
-- /team-status
+- /team-status, /team-delete
 
 Prochaine etape : /start-session, puis /feature #<n> sur la premiere issue du milestone v0.1.0
 
@@ -3149,18 +3220,23 @@ d2, d3, d3b et d5 pour les agents.
 #### Etape d1c — Audit du pipeline CI/CD de release
 
 Appliquer l'etape "3. Workflow CI/CD" (sections Generation de la Configuration) en mode audit : detecter le
-pipeline, evaluer C1-C11 (`agents/infra.md` section 3bis), proposer corrections ou generation si absent. Ne rien
+pipeline, evaluer C1-C12 (`agents/infra.md` section 3bis), proposer corrections ou generation si absent. Ne rien
 modifier sans reponse de l'utilisateur ; ne pas re-poser l'Etape 7 si le systeme CI/CD est deja connu.
 
 **Migration CI_CMD / pre-validation (projet deja initialise)** — a faire si `commands.ci` est absent de
-`project-config.json` ou si C10/C11 sont en `ECART` :
+`project-config.json` ou si C10/C11/C12 sont en `ECART` :
 
 1. **Config** : ajouter `commands.ci` (cle absente des configs anterieures ; `project-config.json` est par
    ailleurs conserve tel quel). Valeur proposee : `scripts/ci.sh` s'il existe, sinon ce chemin a creer.
-2. **Script `CI_CMD`** : s'il n'existe pas, le deriver des etapes du workflow de release existant
-   (build, vet/lint, tests, audit, build web — plus `commands.build/test/lint/audit`), l'afficher, puis
+   Ajouter aussi `testing.doc_only` avec sa valeur par defaut s'il est absent (migration additive).
+2. **Script `CI_CMD`** : s'il n'existe pas, le deriver des etapes de **compilation** du workflow de release existant
+   (build, typecheck/vet, build web — plus `commands.build` / `commands.typecheck`), l'afficher, puis
    AskUserQuestion : Ecrire (Recommande) / Modifier / Passer. Ne rien ecrire sans reponse ; ne jamais
    inventer une etape absente du workflow ni de la config.
+   **Script existant qui joue des tests, du lint ou un audit** (convention anterieure : CI = suite complete) → ecart C12 :
+   proposer (diff affiche, sauvegarde `.bak`) de retirer ces etapes — elles sont jouees par `qa` (QA par lot, NR complete
+   avec lint et audit) — AskUserQuestion : Retirer (Recommande) / Garder tel quel. « Garder » est consigne dans le rapport
+   (ecart C12 : la CI rejoue des tests deja joues par `qa`, chaque push coute la duree d'une suite complete).
 3. **Workflow de pre-validation** : s'il n'existe pas, generer `.github/workflows/ci-branch.yml` (C10 : push
    `milestone/*` + `workflow_dispatch`, lecture seule, `run: $CI_CMD`), meme validation utilisateur.
 4. **Workflow de release existant** : proposer (jamais impose, diff affiche, sauvegarde `.bak`) de reduire
@@ -3236,14 +3312,15 @@ done
 ```bash
 if jq -e '.infrastructure.environments' .claude/project-config.json >/dev/null 2>&1; then
   MISSING_ENV_FILES=()
-  jq -c '.infrastructure.environments[]' .claude/project-config.json | while read -r ENV; do
+  # Process substitution (et non `| while`) : la boucle tourne dans le shell courant, MISSING_ENV_FILES n'est pas perdu
+  while read -r ENV; do
     NAME=$(echo "$ENV" | jq -r '.name')
     ENV_LOWER=$(echo "$NAME" | tr '[:upper:] _' '[:lower:]--')
     for TASK in publish deploy; do
       f=".claude/agents/environments/${TASK}.${ENV_LOWER}.template.md"
       [[ -f "$f" ]] || MISSING_ENV_FILES+=("$TASK.$ENV_LOWER")
     done
-  done
+  done < <(jq -c '.infrastructure.environments[]' .claude/project-config.json)
 fi
 ```
 
@@ -3333,7 +3410,7 @@ valide (<statut>)`), puis a l'etape d5 AskUserQuestion : Collecter et valider ma
 rejouer l'Etape 8b pour ces seuls environnements, avec le role `infra`) / Plus tard (l'ecart reste affiche
 a chaque sync et `/deploy <env>` refusera de partir tant que l'acces n'est pas valide).
 
-#### Etape d1h — Fusion vers `main` (`release.merge_mode`)
+#### Etape d1f2 — Fusion vers `main` (`release.merge_mode`)
 
 Un projet initialise avant l'Etape 8c n'a pas de cle `release` : `merge_mode` vaut implicitement `pr`, **non verifie**.
 Lecture seule ici : `jq -r '.release // "absent"' .claude/project-config.json`. Cle absente, ou `verified.status` autre
@@ -3423,6 +3500,8 @@ Lecture seule ici : jouer la detection et la composition de l'Etape 9c (`templat
 - `launcher_env.status` = `managed` sans `file` (`env.yaml` genere par fusion additive, convention anterieure) →
   `[⇄] env.yaml → env-template.yaml + env.yaml — migration : <N elements retires de env.yaml, image <x> gardee,
   ⚠ etapes divergentes gardees> (necessite Claude-Launcher ≥ v5.5.0)`.
+- `launcher_env.file` = `env-template.yaml` et launcher ≥ v8.2 (`claude-launcher-ng2 version`) →
+  `[⇄] env-template.yaml → env-template.json — format du launcher ≥ v8.2 (regenere, ancien fichier supprime, `launcher_env.file` mis a jour)`.
 - `launcher_env` absent : fichier present dans `.claude-launcher/` ou launcher NG2 detecte → `[+] env-template.yaml — a creer`
   (`env.yaml` existant non touche : il n'etait pas gere par le template).
 - A l'etape d5 : la migration (confirmation, reference §5 — « Plus tard » = rien n'est modifie) puis l'ecriture de la
@@ -3521,6 +3600,17 @@ AGENTS_STATUS=$(registry_status)
 # Contextes partagés (agents/context/ et commands/context/) : statut par empreinte de la source, comme les agents
 # (insensible aux placeholders et à l'en-tête) — NOUVEAU / MANQUANT / MODIFIE / INCHANGE / RELIQUAT
 CONTEXT_STATUS=$(ctx_status)
+
+# Mods (TEMPLATE_claude/mods/<mod>/ → .claude/skills/<mod>/) : copie complète, comparée au contenu
+# (aucun placeholder dans un mod) — NOUVEAU (absent) / MODIFIE (diff) / INCHANGE ; version = plugin.json
+MODS_STATUS=$(for src in TEMPLATE_claude/mods/*/; do
+  n=$(basename "$src"); d=".claude/skills/$n"
+  v_new=$(jq -r '.version // "?"' "$src.claude-plugin/plugin.json" 2>/dev/null)
+  v_old=$(jq -r '.version // "?"' "$d/.claude-plugin/plugin.json" 2>/dev/null)
+  if [ ! -d "$d" ]; then echo "NOUVEAU $n - $v_new"
+  elif diff -rq "$src" "$d" >/dev/null 2>&1; then echo "INCHANGE $n $v_old $v_new"
+  else echo "MODIFIE $n $v_old $v_new"; fi
+done)
 ```
 
 Pour chaque fichier compare, determiner le statut :
@@ -3564,7 +3654,9 @@ BACKEND_TECH="$BACKEND_LANG"
 FRONTEND_TECH="${FRONTEND_FW:-$FRONTEND_LANG}"
 
 # Toujours attendus, independants de la stack
-EXPECTED_TEAMMATES=(planner test-writer code-reviewer qa doc-updater deployer security infra)
+# `pr-reviewer` est volontairement absent : agent ponctuel, hors table « Agents Disponibles » (spawne a la demande du
+# teamleader) — il n'a donc pas de ligne attendue et n'est ni NOUVEAU ni RELIQUAT.
+EXPECTED_TEAMMATES=(planner test-writer code-reviewer qa doc-updater deployer security infra marketing)
 # Agents de stack : ceux inscrits au registre (dev-backend, dev-frontend, dev-firmware, dev-plugin...)
 while read -r n; do [[ -n "$n" ]] && EXPECTED_TEAMMATES+=("$n"); done < <(jq -r '.agents.registry[]? | select(.source | startswith("templates/")) | .name' .claude/project-config.json)
 # Instances d'agents generiques declarees dans project-config.json (ligne attendue :
@@ -3620,6 +3712,11 @@ Synchronisation depuis github.com/<repo>
   Contextes (agents/context/ et commands/context/) :
   [~] TEAMMATES_PROTOCOL — <explication courte>   ← modifie
   [=] COMMON, DEV_COMMON, GITHUB, VALIDATION_COMMON, CDP_WORKFLOWS, DEVELOPMENT, QUALITY (7 inchangés)
+
+  Mods (TEMPLATE_claude/mods/ → .claude/skills/) :
+  [~] milestone-panel  0.7.0 → 0.7.1   ← modifie (rechargé au redémarrage de la session)
+  [+] new-mod          — → 0.1.0       ← nouveau
+  [=] autres-mods                      ← inchange
 
   Teammates (table "Agents Disponibles" — documentation uniquement, agents non touchés) :
   [+] dev-plugin                          ← nouveau (stack plugin configurée, absente de la table)
@@ -3677,11 +3774,18 @@ registry_sync   # INCHANGE re-tamponnes a la version fetchee (changed_in conserv
 # Contextes partagés : NOUVEAU/MODIFIE/MANQUANT deployes avec en-tete de provenance, INCHANGE re-tamponnes —
 # registre contexts.registry[] (section "Registre des agents")
 ctx_sync
+
+# Mods : NOUVEAU/MODIFIE remplaces en entier (fonction mods_deploy de l'etape 4 du fetch), INCHANGE ignores.
+# Sans cet appel, un projet deja initialise garde indefiniment l'ancienne version du mod (ex. milestone-panel)
+mods_deploy
 ```
+
+Un mod installé ou mis à jour → l'indiquer au rapport de fin : « mods mis à jour — redémarrer la session Claude
+Code pour les recharger ».
 
 **Etape systematique — Appliquer les placeholders sur TOUS les fichiers deployes :**
 
-Scanner l'integralite de `.claude/commands/*.md`, `.claude/commands/context/*.template.md`, `.claude/agents/*.template.md` et `.claude/agents/context/*.template.md` et appliquer
+Scanner l'integralite de `.claude/commands/*.md`, `.claude/commands/context/*.template.md`, `.claude/agents/*.template.md`, `.claude/agents/context/*.template.md` et `.claude/agents/environments/*.template.md` (ex. `{VERSION_FILE}` ; leurs fichiers ne sont par ailleurs jamais resynchronises ici, cf. etape d1d — seuls les placeholders y sont appliques) et appliquer
 la procedure "Application des placeholders" (section 4 ci-dessus) sur tous les fichiers,
 en lisant les valeurs depuis `.claude/project-config.json` existant. Les compagnons `context/*.md`
 et `agents/*.md` ne sont pas scannés — ce sont des fichiers projet sans `{VAR}` a substituer.
@@ -4027,7 +4131,8 @@ surcharge projet n'est jamais signale. A faire avant d6b, qui reporte le modele/
 
 Appliquer la sous-section **"Settings Claude Code"** (section Finalisation) : création de `.claude/settings.json`
 s'il est absent, puis écriture des clés dérivées `model` / `effortLevel` du teamleader (compagnon
-`teamleader.md` > `teamleader.template.md`). Les autres clés sont conservées. Afficher l'ancienne et la nouvelle
+`teamleader.md` > `teamleader.template.md`). Les autres clés sont conservées. Redéploiement de
+`.claude/statusline-command.sh` (écrasé) et clé `statusLine` ajoutée seulement si absente. Afficher l'ancienne et la nouvelle
 valeur si elles diffèrent — un changement ici n'est effectif qu'au prochain lancement de la session (le rappeler
 dans le rapport).
 
