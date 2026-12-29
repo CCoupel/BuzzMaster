@@ -5,7 +5,7 @@
   "branch": "milestone/v14.0.0",
   "version": "14.0.0",
   "started_at": "2026-12-29T11:00:00Z",
-  "updated_at": "2026-12-29T19:55:00Z",
+  "updated_at": "2026-12-29T20:20:00Z",
   "cycles": 0,
   "issue_nums": [
     332,
@@ -32,20 +32,22 @@
     "valide": "GATE 2"
   },
   "lots": {
-    "current": "LOT-1",
+    "current": "LOT-2",
     "items": {
       "LOT-1": {
-        "status": "in_progress",
+        "status": "completed",
         "issues": [
           333
         ],
-        "phase": "dev"
+        "ci_sha": "dd930259",
+        "qa_sha": "8459db07"
       },
       "LOT-2": {
-        "status": "pending",
+        "status": "in_progress",
         "issues": [
           332
-        ]
+        ],
+        "phase": "dev-batch-1"
       },
       "LOT-3": {
         "status": "pending",
