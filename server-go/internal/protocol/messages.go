@@ -52,7 +52,12 @@ const (
 	ActionMotionReveal    = "MEMOTION_REVEAL"     // Admin → Server: flip card to REVEAL face
 	ActionMotionDone      = "MEMOTION_DONE"       // Admin → Server: mark card played + optional winner team
 	ActionMotionSetTeams  = "MEMOTION_SET_TEAMS"  // Admin → Server: set participating teams
-	ActionQCMHint         = "QCM_HINT"
+	// INTRUS actions (v14.0.0, #332 — contracts/intrus.md §7). All Client → Server: INTRUS_SET_TEAMS (admin),
+	// INTRUS_SELECT (tv, vplayer, anim — the VPlayer one is a bound player action), INTRUS_CONTINUE (admin, anim).
+	ActionIntrusSetTeams = "INTRUS_SET_TEAMS" // Admin → Server: {TEAMS} choice and order of the teams
+	ActionIntrusSelect   = "INTRUS_SELECT"    // TV/VPlayer/Anim → Server: {ID} the proposition designated
+	ActionIntrusContinue = "INTRUS_CONTINUE"  // Admin/Anim → Server: leave the verdict face
+	ActionQCMHint        = "QCM_HINT"
 	// Virtual player enrollment actions
 	ActionShowQRCode            = "SHOW_QR_CODE"
 	ActionHideQRCode            = "HIDE_QR_CODE"
@@ -606,6 +611,15 @@ type MotionDonePayload struct {
 
 // MotionSetTeamsPayload is an alias for MemorySetTeamsPayload — same {TEAMS: [...]} structure
 type MotionSetTeamsPayload = MemorySetTeamsPayload
+
+// IntrusSetTeamsPayload for INTRUS_SET_TEAMS (same shape as MEMOTION_SET_TEAMS).
+type IntrusSetTeamsPayload = MemorySetTeamsPayload
+
+// IntrusSelectPayload for INTRUS_SELECT: ID is the identifier of a PROPOSITION (never a bumper: the team of a
+// VPlayer is the bound player's, not a payload value).
+type IntrusSelectPayload struct {
+	ID string `json:"ID"`
+}
 
 // QCMHintPayload for QCM_HINT action
 type QCMHintPayload struct {
@@ -1313,8 +1327,8 @@ func (m *Message) SerializeForTV() ([]byte, error) {
 // — the fully revealed board is enough after the resolution). The admin and
 // the animateur keep them. PICTO (v13.0.0, contracts/picto.md §10): the words of
 // the question — the other words of a multi-word question are never shown, not
-// even in REVEALED.
-var SecretQuestionFields = []string{"ROUE_PHRASE", "PICTO_WORDS", "RAFALE_PICTO_WORDS"} // RAFALE_PICTO_WORDS: contracts/picto.md §17.9
+// even in REVEALED. INTRUS (v14.0.0, contracts/intrus.md §8): the list of the odd ones out.
+var SecretQuestionFields = []string{"ROUE_PHRASE", "PICTO_WORDS", "RAFALE_PICTO_WORDS", "INTRUS_WRONG"} // RAFALE_PICTO_WORDS: contracts/picto.md §17.9; INTRUS_WRONG (v14.0.0, contracts/intrus.md §8): the odd ones out, kept for admin and anim only
 
 // serializeFiltered is the shared implementation behind SerializeForWebClient
 // and SerializeForVPlayerCommon (#128): strips AdminOnlyBumperFields from

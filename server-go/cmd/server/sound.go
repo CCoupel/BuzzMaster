@@ -73,6 +73,8 @@ var soundSiteRegistry = map[soundSite]soundDecision{
 	{Func: "handleFlipMemoryCard"}: {"applied flip: pair found (CueMemoryPaire) or card turned (CueMemoryCarte), #231; " +
 		"a missed pair keeps CuePerdu after the flip-back delay. Several cues, ONE per event (D4) — " +
 		"same per-function collapsing limit as contract lighting.md §6.3/§7, cannot be narrowed further by this test"},
+	{Func: "handleIntrusSelect"}: {"INTRUS verdict (v14.0.0, #332, contracts/intrus.md §9): CueGagne on a good answer, " +
+		"CuePerdu on an odd one out — existing cues only; the end of the round goes through broadcastReveal"},
 	{Func: "broadcastQCMHint"}:   {"QCM hint strikes an answer (CueQCMIndice, #231)"},
 	{Func: "handleMotionSelect"}: {"MEMOTION card chosen from the grid (CueMemotionSelection, #231)"},
 	{Func: "broadcastReveal"}:    {"answer revealed (CueReveal)"},

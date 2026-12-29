@@ -237,6 +237,13 @@ var inboundActionAllowlist = map[string][]ClientType{
 	// ActionMotionSetTeams (above, admin-only) is deliberately NOT touched:
 	// the choice of participating teams stays with the régie, exactly as
 	// ActionMemorySetTeams does for MEMORY (#159).
+	// INTRUS (v14.0.0, #332, contracts/intrus.md §7.1): the choice of the teams stays with the régie, the verdict
+	// continues from the anim or the régie, the designation comes from the TV (admin preview iframe), the anim
+	// and the tablettes (a bound player action, like FLIP_MEMORY_CARD). Nothing else is widened.
+	protocol.ActionIntrusSetTeams: {ClientTypeAdmin},
+	protocol.ActionIntrusSelect:   {ClientTypeTV, ClientTypeVPlayer, ClientTypeAnim},
+	protocol.ActionIntrusContinue: {ClientTypeAdmin, ClientTypeAnim},
+
 	protocol.ActionMotionSelect:    {ClientTypeTV, ClientTypeAnim},
 	protocol.ActionMotionFlip:      {ClientTypeAdmin, ClientTypeAnim},
 	protocol.ActionMotionStopTimer: {ClientTypeAdmin, ClientTypeAnim},

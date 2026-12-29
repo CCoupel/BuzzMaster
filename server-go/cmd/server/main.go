@@ -605,6 +605,9 @@ func (a *App) setupCallbacks() {
 		}
 		a.broadcastGameState(string(phase))
 		a.broadcastQuestions() // Sync question status with phase
+		if phase == game.PhaseRevealed {
+			a.onIntrusTimeUp() // INTRUS (#332, §5.6): the chronometer's expiry reveals the round by itself
+		}
 	}
 
 	// Timer ticks
@@ -1720,6 +1723,15 @@ func (a *App) handleWebMessage(incoming *protocol.IncomingMessage) {
 
 	case protocol.ActionMotionSetTeams:
 		a.handleMotionSetTeams(msg)
+
+	case protocol.ActionIntrusSetTeams:
+		a.handleIntrusSetTeams(msg)
+
+	case protocol.ActionIntrusSelect:
+		a.handleIntrusSelect(incoming.ClientID, clientType, msg)
+
+	case protocol.ActionIntrusContinue:
+		a.handleIntrusContinue(incoming.ClientID, msg)
 
 	case protocol.ActionRafaleValidate:
 		a.handleRafaleValidate(msg)
@@ -4128,7 +4140,7 @@ func (a *App) handleSetVirtualPlayerLimit(msg *protocol.Message) {
 func isBoundPlayerAction(action string) bool {
 	switch action {
 	case protocol.ActionArdoiseInput, protocol.ActionArdoiseFinal, protocol.ActionVPlayerQCMAnswer,
-		protocol.ActionButton, protocol.ActionFlipMemoryCard:
+		protocol.ActionButton, protocol.ActionFlipMemoryCard, protocol.ActionIntrusSelect:
 		return true
 	}
 	return false
@@ -4147,18 +4159,27 @@ func (a *App) checkPlayerBinding(clientID, readTimeBoundID string, msg *protocol
 		// before a disconnect): trust the binding observed at read time.
 		boundID = readTimeBoundID
 	}
+	// INTRUS_SELECT (#332): the payload ID is the identifier of a PROPOSITION, never a claimed bumper; an unbound
+	// tablette is told NOT_YOUR_TURN (contracts/intrus.md §5.3) instead of being dropped in silence.
+	isIntrusSelect := msg.Action == protocol.ActionIntrusSelect
 	if boundID == "" {
 		var p struct {
 			ID string `json:"ID"`
 		}
 		_ = json.Unmarshal(msg.Msg, &p)
 		server.LogWarn(game.LogComponentWebSocket, "PLAYER_ACTION_UNBOUND action=%s client=%s payload_id=%q", msg.Action, clientID, p.ID)
+		if isIntrusSelect {
+			a.sendActionRefused(clientID, msg.Action, game.IntrusRefNotYourTurn)
+		}
 		return false
 	}
 	var p struct {
 		ID string `json:"ID"`
 	}
 	_ = json.Unmarshal(msg.Msg, &p)
+	if isIntrusSelect {
+		p.ID = ""
+	}
 	for _, claimed := range []string{p.ID, msg.ID} {
 		if claimed != "" && claimed != boundID {
 			server.LogWarn(game.LogComponentWebSocket, "PLAYER_FOREIGN_ID action=%s client=%s bound_id=%q payload_id=%q", msg.Action, clientID, boundID, claimed)
@@ -4603,6 +4624,7 @@ var suspendedDuringLaunch = map[string]bool{
 	protocol.ActionRoueNext: true, protocol.ActionRouePass: true, protocol.ActionRoueReveal: true,
 	protocol.ActionPictoSetTeam: true, protocol.ActionPictoSetDrawer: true, protocol.ActionPictoDrawDrawer: true,
 	protocol.ActionPictoFound: true, protocol.ActionPictoPass: true,
+	protocol.ActionIntrusSetTeams: true, protocol.ActionIntrusSelect: true, protocol.ActionIntrusContinue: true,
 	// points
 	protocol.ActionTeamPoints: true, protocol.ActionBumperPoints: true, protocol.ActionTeamPointsBatch: true,
 	protocol.ActionBumperPointsBatch: true, protocol.ActionSetCreditPoints: true,
@@ -4647,8 +4669,8 @@ func (a *App) launchGate(clientID string, clientType server.ClientType, msg *pro
 		}
 		return true
 	case suspendedDuringLaunch[msg.Action]:
-		// A tablette's own flip is a player action, not game conduct.
-		if msg.Action == protocol.ActionFlipMemoryCard && clientType == server.ClientTypeVPlayer {
+		// A tablette's own flip (or designation, INTRUS_SELECT) is a player action, not game conduct.
+		if (msg.Action == protocol.ActionFlipMemoryCard || msg.Action == protocol.ActionIntrusSelect) && clientType == server.ClientTypeVPlayer {
 			return false
 		}
 		server.LogWarn(game.LogComponentApp, "ACTION_REFUSED_LAUNCH client=%q type=%q action=%q", clientID, string(clientType), msg.Action)
