@@ -2,8 +2,9 @@
 
 **Issue** : #332 (LOT-2) ; génération IA : nouvelle issue (LOT-3). Plan : `_work/reports/plan-20261229-111041-v14.0.0-r5.md`.
 
-**Statut** : contrat de référence, écrit avant l'implémentation (contract-first). **Révision 5** (2026-12-29), après les
-corrections du GATE 2 : P2 (RAZ totale), P3 (modes d'affichage face visible / face cachée), P3b (verdict immédiat),
+**Statut** : contrat de référence, écrit avant l'implémentation (contract-first). **Révision 6** (2026-12-29) : amendement issu de la revue du LOT-2 (`_work/reports/code-review-20261229-210000.md`) —
+forme de l'`ID` d'une proposition et code `INTRUS_ITEM_ID_INVALID` (§3.1, §11.3), démarrage direct du chronomètre en
+face cachée sans son différé en lecture (§5.6). Révision 5, après les corrections du GATE 2 : P2 (RAZ totale), P3 (modes d'affichage face visible / face cachée), P3b (verdict immédiat),
 P5 (chronomètre global, qui continue pendant le verdict — P9), P6 (image facultative), P8 (génération IA, essai réel
 manuel — P10), P11 (avec RAZ : série, MAX, équipe gagnante), **P11bis (RAZ réservée à Tant que je gagne)**, **P12 (pas de
 pénalité avec la RAZ)** ; maquettes retenues M1 = B (révélation sur place), M2 = A (liste à bascule). **Aucun point
@@ -86,6 +87,7 @@ jamais foi.
 | 4 ≤ nombre de propositions ≤ 12 | `INTRUS_ITEM_COUNT` |
 | `TEXT` après `trim` : 1 à 40 caractères (le texte reste **obligatoire**, même avec une image) | `INTRUS_ITEM_LENGTH` |
 | Aucun doublon de `TEXT` (comparaison sans casse ni accents, après `trim`) | `INTRUS_ITEM_DUPLICATE` |
+| `ID` d'une proposition, s'il est fourni : `^[A-Za-z0-9_-]{1,32}$` et unique dans la question ; contrôlé **avant toute écriture** (refus = rien sur disque, aucune image écrite) **[rév. 6]** | `INTRUS_ITEM_ID_INVALID` |
 | `INTRUS_WRONG` non vide, chaque ID existant, au moins une bonne réponse | `INTRUS_WRONG_COUNT` |
 | `INTRUS_MODE` dans les 3 valeurs, ou absent | `INTRUS_MODE_INVALID` |
 | `INTRUS_DISPLAY` dans `VISIBLE` / `HIDDEN`, ou absent | `INTRUS_DISPLAY_INVALID` |
@@ -96,7 +98,13 @@ jamais foi.
 | `INTRUS_RESET = true` seulement avec `INTRUS_MODE = TANT_QUE_JE_GAGNE` **[GATE 2 P11bis]** | `INTRUS_RESET_MODE` |
 
 Les `ID` des propositions sont attribués par le serveur à l'enregistrement s'ils sont absents (`i1`, `i2`…), et
-conservés ensuite (stabilité des clés de maps et des noms de fichiers image).
+conservés ensuite (stabilité des clés de maps et des noms de fichiers image). Un `ID` fourni par le client n'est jamais
+utilisé tel quel avant d'avoir passé la règle `INTRUS_ITEM_ID_INVALID`.
+
+**Contrôle de chemin des images** **[rév. 6]** : le nom d'un fichier image écrit est construit uniquement à partir d'un
+`ID` validé (`intrus_<ID>_<aléa>.<ext>`), et le chemin final, une fois nettoyé (`filepath.Clean`), doit rester dans le
+dossier de la question (`questions/<id>/`) ; sinon refus `INTRUS_IMAGE_INVALID`, rien sur disque. Un `IMAGE` conservé
+suit la même règle (préfixe `/question/<id>/`, sans `..`).
 
 ### 3.2 HTTP — `POST /questions` (multipart, existant)
 
@@ -215,7 +223,10 @@ MEMOTION (à aligner par `dev-backend`, à documenter ici).
 - `TIME > 0` : le chronomètre global démarre à l'entrée en `GRID` — au `STARTED` en `VISIBLE`, **à la fin de la
   mémorisation** en `HIDDEN` **[planner]** (la mémorisation ne consomme pas le temps de jeu). Il passe par
   `maybeStartDeferredTimerUnsafe` (son de question à démarrage différé compris), s'affiche dans `zone-timer`
-  (composant `Timer` commun, `DECISIONS.md` « tv ») et déclenche le décompte sonore existant (#287). `TIME = 0` ou
+  (composant `Timer` commun, `DECISIONS.md` « tv ») et déclenche le décompte sonore existant (#287). En `HIDDEN`, si
+  le son de question différé **n'est pas en lecture** à l'entrée en `GRID` (déjà terminé pendant la mémorisation, ou
+  absent), le chronomètre démarre **directement** (`startTimer`), sans attendre un `ReleaseDeferredTimer` déjà passé
+  **[rév. 6]**. `TIME = 0` ou
   absent : aucun chronomètre, la manche ne finit que par §6.3 / §6.4 ou la régie **[planner]** (permis aussi avec la RAZ,
   §6.4).
 - **Minuterie de mémorisation** (`HIDDEN`) : même patron que `StartMotionMemorizeTimer` (démarrée hors verrou après le
@@ -439,7 +450,8 @@ Mode, mode d'affichage, options, pénalité et images ne sont **pas** générés
 
 Une question est écartée (motif ajouté à `reasons`, jamais d'erreur globale) si : moins de 4 ou plus de 12
 propositions ; une proposition vide ou de plus de 40 caractères après `trim` ; un doublon (sans casse ni accents) ; aucune
-bonne réponse (X = 0) ou aucun intrus (Y = 0). Même règle que §3.1, appliquée par une **fonction partagée** avec
+bonne réponse (X = 0) ou aucun intrus (Y = 0) ; un `ID` fourni hors forme (`INTRUS_ITEM_ID_INVALID`, en pratique
+inutile puisque le mapping §11.4 attribue `i1…iN`). Même règle que §3.1, appliquée par une **fonction partagée** avec
 l'upload (une seule implémentation).
 
 ### 11.4 Mapping vers `question.json`

@@ -3,7 +3,7 @@
 ---
 ## [20261229-a] — v14.0.0 — Nouveau type de jeu INTRUS (#332 + génération IA, contrat avant implémentation)
 
-`intrus.md` (nouveau, **révision 5** après les corrections du GATE 2) ; `question-types.md` §7 (ligne du registre).
+`intrus.md` (nouveau, **révision 6** : corrections du GATE 2, puis amendement de la revue du LOT-2) ; `question-types.md` §7 (ligne du registre).
 **Aucun BREAKING** : tous les ajouts sont des champs, valeurs ou variantes nouveaux, et les clients existants ignorent
 les champs inconnus.
 - **[NEW]** `QuestionType` `INTRUS` : champs de question `INTRUS_ITEMS` (`ID`, `TEXT`, `IMAGE` facultative),
@@ -12,7 +12,8 @@ les champs inconnus.
 - **[NEW]** `POST /questions` : champs multipart `intrus_items`, `intrus_wrong`, `intrus_mode`, `intrus_display`,
   `intrus_memorize_duration`,
   `intrus_sudden_death`, `intrus_reset`, `intrus_wrong_penalty` et fichiers `intrus_item_image_<index>` (type INTRUS
-  seulement), avec les refus `INTRUS_ITEM_COUNT`, `INTRUS_ITEM_LENGTH`, `INTRUS_ITEM_DUPLICATE`, `INTRUS_WRONG_COUNT`,
+  seulement), avec les refus `INTRUS_ITEM_COUNT`, `INTRUS_ITEM_ID_INVALID` (`ID` de proposition hors
+  `^[A-Za-z0-9_-]{1,32}$` ou en double, rév. 6 — aussi appliqué à la génération IA), `INTRUS_ITEM_LENGTH`, `INTRUS_ITEM_DUPLICATE`, `INTRUS_WRONG_COUNT`,
   `INTRUS_MODE_INVALID`, `INTRUS_DISPLAY_INVALID`, `INTRUS_MEMORIZE_INVALID`, `INTRUS_RESET_MODE` (RAZ hors Tant que je
   gagne) et `INTRUS_IMAGE_INVALID`.
 - **[NEW]** Champs `GameState` (jamais `omitempty`, non persistés) : `INTRUS_SUBPHASE` (dont `MEMORIZE`), `INTRUS_ORDER`, `INTRUS_SELECTED`,
