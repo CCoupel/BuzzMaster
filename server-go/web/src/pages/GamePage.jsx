@@ -20,6 +20,7 @@ import {
 } from '../utils/phaseRules'
 import { isTeamReady, prepareWaitReasons } from '../utils/prepareWaitReason'
 import WaitReasonLines from '../components/WaitReasonLines'
+import IntrusPanel from '../components/intrus/IntrusPanel'
 import ParticipatingTeamsSelector from '../components/ParticipatingTeamsSelector'
 import {
   calcQcmPenalty,
@@ -69,6 +70,9 @@ export default function GamePage() {
     questions,
     startGame,
     stopGame,
+    intrusSetTeams,
+    intrusSelect,
+    intrusContinue,
     pauseGame,
     continueGame,
     revealAnswer,
@@ -155,6 +159,8 @@ export default function GamePage() {
 
   // Memory team selection - always use backend state as source of truth
   const selectedTeams = gameState.MEMORY_PARTICIPATING_TEAMS || []
+  // INTRUS team selection (v14.0.0, #332)
+  const selectedIntrusTeams = gameState.INTRUS_PARTICIPATING_TEAMS || []
   // MEMOTION team selection
   const selectedMotionTeams = gameState.MEMOTION_PARTICIPATING_TEAMS || []
   // RAFALE team selection (v8.0.0, #16/#199, contrat rafale.md §5.1) — même
@@ -437,6 +443,18 @@ export default function GamePage() {
         : [...selectedTeams, teamName]
     }
     sendMessage('MEMORY_SET_TEAMS', { TEAMS: newSelection })
+  }
+
+  // INTRUS (v14.0.0, #332, intrus.md §5.1) — même patron que MEMOTION ; mode lu dans INTRUS_MODE.
+  const toggleIntrusTeam = (teamName) => {
+    const intrusMode = gameState.question?.INTRUS_MODE
+    const isSolo = !intrusMode || intrusMode === 'SOLO'
+    const newSelection = isSolo
+      ? (selectedIntrusTeams.includes(teamName) ? [] : [teamName])
+      : (selectedIntrusTeams.includes(teamName)
+        ? selectedIntrusTeams.filter(t => t !== teamName)
+        : [...selectedIntrusTeams, teamName])
+    intrusSetTeams(newSelection)
   }
 
   const toggleMotionTeam = (teamName) => {
@@ -1157,6 +1175,25 @@ export default function GamePage() {
           )
         })()}
 
+        {/* INTRUS Team Selection (v14.0.0, #332) — même sélecteur que MEMOTION (ParticipatingTeamsSelector) */}
+        {(gameState.phase === 'PREPARE' || gameState.phase === 'READY') &&
+         gameState.question?.TYPE === 'INTRUS' && (() => {
+          const intrusMode = gameState.question?.INTRUS_MODE
+          const isSolo = !intrusMode || intrusMode === 'SOLO'
+          const teamsWithBuzzers = sortedTeams.filter(t => t.buzzers && t.buzzers.length > 0)
+          const waitReasons = prepareWaitReasons(gameState.phase, gameState.question, teamsWithBuzzers, gameState)
+          return (
+            <ParticipatingTeamsSelector
+              label={`🕵️ INTRUS · ${isSolo ? 'Mode SOLO' : intrusMode === 'CHACUN_SON_TOUR' ? 'Chacun son tour' : 'Tant que je gagne'}`}
+              isSolo={isSolo}
+              teams={teamsWithBuzzers}
+              selectedNames={selectedIntrusTeams}
+              onToggle={toggleIntrusTeam}
+              waitReasons={waitReasons}
+            />
+          )
+        })()}
+
         {/* RAFALE Team Selection — même patron que Memory/Memotion ci-dessus
             (v8.0.0, #16/#199, contrat rafale.md §5.1, tâche 33). */}
         {(gameState.phase === 'PREPARE' || gameState.phase === 'READY') &&
@@ -1587,6 +1624,17 @@ export default function GamePage() {
             </div>
           )}
 
+          {/* INTRUS (v14.0.0, #332, maquette M1 B) — clé, états, séries / MAX, « Continuer » / « Terminer la manche » ;
+              la désignation se fait depuis l'aperçu TV. « Terminer la manche » = STOP puis RÉPONSE (fin `ADMIN`). */}
+          {gameState.question?.TYPE === 'INTRUS' && ['READY', 'COUNTDOWN', 'STARTED', 'PAUSED', 'STOPPED', 'REVEALED'].includes(gameState.phase) && (
+            <IntrusPanel
+              gameState={gameState}
+              onSelect={intrusSelect}
+              onContinue={intrusContinue}
+              onEnd={() => { if (gameState.phase === 'STARTED' || gameState.phase === 'PAUSED') stopGame(); revealAnswer() }}
+            />
+          )}
+
           {/* MEMOTION subphase controls — shown when MEMOTION question is STARTED */}
           {gameState.question?.TYPE === 'MEMOTION' && gameState.phase === 'STARTED' && (() => {
             const subphase = gameState.MEMOTION_SUBPHASE
@@ -1812,7 +1860,7 @@ export default function GamePage() {
                 lui-même inchangé — son `disabled` reste piloté par `canStart`
                 (phase serveur), jamais par ce texte. */}
             {!isPlaying && gameState.phase === 'PREPARE'
-              && !['MEMORY', 'MEMOTION', 'RAFALE', 'ROUE'].includes(gameState.question?.TYPE)
+              && !['MEMORY', 'MEMOTION', 'RAFALE', 'ROUE', 'INTRUS'].includes(gameState.question?.TYPE)
               && (() => {
                 const teamsWithBuzzers = sortedTeams.filter(t => t.buzzers && t.buzzers.length > 0)
                 // Évolution UX (retour QUALIF v11.1.0.5 puis v11.1.0.6,
