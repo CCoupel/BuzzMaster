@@ -364,3 +364,4 @@
 | server-go/web/src/components/intrus/IntrusEditor.thumbs.332.test.jsx | unit | admin-game | #332 M-4 aperçus d'image de l'éditeur : une URL par fichier, révocation au retrait et au démontage | feature | |
 | server-go/web/src/components/AnimMotionGrid.intrus.332.test.jsx | unit | anim | #332 M-3 AnimMotionGrid INTRUS : une seule marque ✗ / ✓ par card | feature | |
 | server-go/internal/game/intrus_fixture_332_test.go | unit | game-engine | #332 la fixture testdata/questions/intrus.json (round-trip) est un contenu valide pour ValidateIntrusContent | feature | |
+| server-go/internal/game/intrus_rename_332_test.go | unit | game-engine | #332 renommage / purge d'équipe : main, éliminée, séries / MAX, cards désignées, gagnantes, dernier verdict, couleur [] jamais nil | feature | |
