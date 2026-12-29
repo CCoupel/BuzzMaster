@@ -42,7 +42,9 @@ func TestAllQuestionTypes_183(t *testing.T) {
 	// v12.0.0 (#145): ROUE added as the 8th type — contracts/roue.md §13.
 	// v13.0.0 (#191): PICTO added as the 9th type — contracts/picto.md §4.
 	// v13.1.0 (#318): RAFALE_PICTO added as the 10th type — contracts/picto.md §17.2.
+	// v14.0.0 (#332): INTRUS added as the 11th type — contracts/intrus.md §3.
 	want := map[QuestionType]bool{
+		QuestionTypeIntrus:      true,
 		QuestionTypeRafalePicto: true,
 		QuestionTypeRoue:        true,
 		QuestionTypePicto:       true,
@@ -56,7 +58,7 @@ func TestAllQuestionTypes_183(t *testing.T) {
 	}
 
 	if len(got) != len(want) {
-		t.Fatalf("AllQuestionTypes() a %d entrées, attendu %d (10 types connus) — got=%v", len(got), len(want), got)
+		t.Fatalf("AllQuestionTypes() a %d entrées, attendu %d (11 types connus) — got=%v", len(got), len(want), got)
 	}
 
 	seen := map[QuestionType]bool{}
@@ -66,7 +68,7 @@ func TestAllQuestionTypes_183(t *testing.T) {
 		}
 		seen[qt] = true
 		if !want[qt] {
-			t.Errorf("AllQuestionTypes() contient %q, absent des 10 types connus (SPEEDY/QCM/MEMORY/MEMOTION/ARDOISE/RAFALE/ENTRACTE/ROUE/PICTO/RAFALE_PICTO)", qt)
+			t.Errorf("AllQuestionTypes() contient %q, absent des 11 types connus (SPEEDY/QCM/MEMORY/MEMOTION/ARDOISE/RAFALE/ENTRACTE/ROUE/PICTO/RAFALE_PICTO/INTRUS)", qt)
 		}
 	}
 	for qt := range want {

@@ -1,0 +1,23 @@
+{
+  "ANSWER": "",
+  "CATEGORY": "GEOGRAPHY",
+  "ID": "t-intrus",
+  "INTRUS_DISPLAY": "HIDDEN",
+  "INTRUS_ITEMS": [
+    {"ID": "i1", "IMAGE": "/question/t-intrus/intrus_i1_1234.png", "TEXT": "Paris"},
+    {"ID": "i2", "TEXT": "Berlin"},
+    {"ID": "i3", "TEXT": "Madrid"},
+    {"ID": "i4", "TEXT": "Rome"},
+    {"ID": "i5", "TEXT": "Sydney"}
+  ],
+  "INTRUS_MEMORIZE_DURATION": 15,
+  "INTRUS_MODE": "TANT_QUE_JE_GAGNE",
+  "INTRUS_RESET": true,
+  "INTRUS_SUDDEN_DEATH": true,
+  "INTRUS_WRONG": ["i5"],
+  "ORDER": 10,
+  "POINTS": "2",
+  "QUESTION": "Capitales européennes",
+  "TIME": "120",
+  "TYPE": "INTRUS"
+}
