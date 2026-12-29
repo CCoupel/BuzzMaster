@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -24,6 +25,7 @@ const (
 	IntrusErrItemCount       = "INTRUS_ITEM_COUNT"
 	IntrusErrItemLength      = "INTRUS_ITEM_LENGTH"
 	IntrusErrItemDuplicate   = "INTRUS_ITEM_DUPLICATE"
+	IntrusErrItemIDInvalid   = "INTRUS_ITEM_ID_INVALID"
 	IntrusErrWrongCount      = "INTRUS_WRONG_COUNT"
 	IntrusErrModeInvalid     = "INTRUS_MODE_INVALID"
 	IntrusErrDisplayInvalid  = "INTRUS_DISPLAY_INVALID"
@@ -31,6 +33,13 @@ const (
 	IntrusErrImageInvalid    = "INTRUS_IMAGE_INVALID"
 	IntrusErrResetMode       = "INTRUS_RESET_MODE"
 )
+
+// intrusItemIDPattern is the only accepted form of a proposition ID: it ends up in the name of an image file
+// (intrus_<ID>_<n>.<ext>), so no separator, dot, NUL or space can pass (M-1, path traversal).
+var intrusItemIDPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{1,32}$`)
+
+// ValidIntrusItemID reports whether id has the accepted form of a proposition ID.
+func ValidIntrusItemID(id string) bool { return intrusItemIDPattern.MatchString(id) }
 
 // IntrusInvalid is a refused INTRUS content: Code is the refusal code (HTTP 400 text "CODE: message").
 type IntrusInvalid struct {
@@ -70,6 +79,11 @@ func ValidateIntrusContent(c IntrusContent) *IntrusInvalid {
 		n := utf8.RuneCountInString(strings.TrimSpace(it.Text))
 		if n < 1 || n > IntrusTextMaxRunes {
 			return intrusInvalid(IntrusErrItemLength, "la proposition %d doit avoir de 1 à %d caractères", i+1, IntrusTextMaxRunes)
+		}
+	}
+	for _, it := range c.Items {
+		if it.ID != "" && !ValidIntrusItemID(it.ID) {
+			return intrusInvalid(IntrusErrItemIDInvalid, "identifiant de proposition invalide (1 à 32 caractères parmi A-Z a-z 0-9 _ -)")
 		}
 	}
 	seen := make(map[string]int, len(c.Items))
@@ -124,7 +138,10 @@ func AssignIntrusItemIDs(items []IntrusItem) *IntrusInvalid {
 	used := make(map[string]bool, len(items))
 	for _, it := range items {
 		if it.ID == "" {
-			continue
+			continue // a new proposition: an ID is assigned below
+		}
+		if !ValidIntrusItemID(it.ID) {
+			return intrusInvalid(IntrusErrItemIDInvalid, "identifiant de proposition invalide (1 à 32 caractères parmi A-Z a-z 0-9 _ -)")
 		}
 		if used[it.ID] {
 			return intrusInvalid(IntrusErrItemDuplicate, "identifiant de proposition %q en double", it.ID)

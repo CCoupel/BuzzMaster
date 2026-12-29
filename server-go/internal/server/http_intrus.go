@@ -19,7 +19,8 @@ import (
 // intrusUpload is the outcome of applyIntrusFields: the post-commit cleanup of the proposition images no longer
 // referenced (run only once question.json is written).
 type intrusUpload struct {
-	commit func()
+	commit   func()
+	rollback func() // removes the images written by THIS request (called when question.json is not written)
 }
 
 // intrusItemInput is one entry of the `intrus_items` form field.
@@ -40,7 +41,12 @@ func validIntrusKeptImage(image, questionID string) bool {
 		return false
 	}
 	rest := image[len(prefix):]
-	return rest != "" && !strings.Contains(rest, "..") && !strings.ContainsAny(rest, `/\`)
+	return rest != "" && !strings.Contains(rest, "..") && !strings.ContainsAny(rest, `/\`) && !strings.ContainsRune(rest, 0)
+}
+
+// insideDir reports whether path, once cleaned, is a direct child of dir (defence in depth, M-1).
+func insideDir(dir, path string) bool {
+	return filepath.Dir(filepath.Clean(path)) == filepath.Clean(dir)
 }
 
 // intrusImageExt returns the lower-cased extension of an uploaded image when it is a supported one.
@@ -157,22 +163,43 @@ func (h *HTTPServer) applyIntrusFields(r *http.Request, questionID, questionsDir
 			closeAll()
 			return fail(&game.IntrusInvalid{Code: game.IntrusErrImageInvalid, Message: fmt.Sprintf("l'image conservée de la proposition %d ne désigne pas un fichier de cette question", i+1)})
 		}
+		// M-6: the kept file must exist in the question folder.
+		kept := filepath.Join(questionsDir, filepath.Base(items[i].Image))
+		if st, err := os.Stat(kept); err != nil || !st.Mode().IsRegular() {
+			closeAll()
+			return fail(&game.IntrusInvalid{Code: game.IntrusErrImageInvalid, Message: fmt.Sprintf("l'image conservée de la proposition %d n'existe pas", i+1)})
+		}
 	}
 
-	// Everything is valid: write the new images.
+	// Everything is valid: write the new images. A failure removes the ones already written (M-5).
+	var written []string
+	rollback := func() {
+		for _, f := range written {
+			os.Remove(f)
+		}
+		written = nil
+	}
 	for _, p := range pending {
 		fileName := fmt.Sprintf("intrus_%s_%d%s", items[p.index].ID, rand.Intn(9000)+1000, p.ext)
-		dst, err := os.Create(filepath.Join(questionsDir, fileName))
+		fullPath := filepath.Join(questionsDir, fileName)
+		if !insideDir(questionsDir, fullPath) {
+			closeAll()
+			rollback()
+			return fail(&game.IntrusInvalid{Code: game.IntrusErrItemIDInvalid, Message: "identifiant de proposition invalide"})
+		}
+		dst, err := os.Create(fullPath)
 		if err != nil {
 			closeAll()
+			rollback()
 			return http.StatusInternalServerError, "échec d'écriture de l'image d'une proposition", nil
 		}
+		written = append(written, fullPath)
 		_, copyErr := copyLimited(dst, p.file, game.IntrusImageMaxBytes)
 		dst.Close()
 		p.file.Close()
 		if copyErr != nil {
-			os.Remove(filepath.Join(questionsDir, fileName))
 			closeAll()
+			rollback()
 			return fail(&game.IntrusInvalid{Code: game.IntrusErrImageInvalid, Message: fmt.Sprintf("l'image de la proposition %d dépasse 2 Mo", p.index+1)})
 		}
 		items[p.index].Image = "/question/" + questionID + "/" + fileName
@@ -223,7 +250,7 @@ func (h *HTTPServer) applyIntrusFields(r *http.Request, questionID, questionsDir
 		}
 	}
 
-	up := &intrusUpload{commit: func() {
+	up := &intrusUpload{rollback: rollback, commit: func() {
 		// A proposition sent without IMAGE nor file loses its image (§3.3): drop the files no longer referenced.
 		entries, err := os.ReadDir(questionsDir)
 		if err != nil {

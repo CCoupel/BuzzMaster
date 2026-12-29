@@ -1542,6 +1542,12 @@ func (h *HTTPServer) handleUploadQuestion(w http.ResponseWriter, r *http.Request
 			return
 		}
 		intrusCommit = up.commit
+		// M-5: a refusal further down (or a failed write of question.json) must not leave the images of this request.
+		defer func() {
+			if !committed {
+				up.rollback()
+			}
+		}()
 	}
 
 	// RAFALE_PICTO (v13.1.0, #318, contracts/picto.md §17.2): same block under the rafale_picto_* prefix, plus the
