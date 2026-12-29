@@ -548,7 +548,7 @@ Consommé par **`AnimMotionGrid`** (tablette animateur) et **`PlayerDisplay.jsx`
 
 ### Composants de cards réutilisables — `components/cards/` et adaptateur `utils/memotionCardsView.js` (v14.0.0, #333)
 
-Fichiers : `components/cards/MotionCardGrid.jsx`, `components/cards/MotionCardTile.jsx` (nouveaux), `utils/memotionCardsView.js` (nouveau). Extraits de `PlayerDisplay.jsx` et `AnimMotionGrid.jsx` (LOT-1), **sans effet visible** : DOM et classes CSS (`memory-card`, `memotion-card`, `memotion-grid-body`…) inchangés. Servent MEMOTION aujourd'hui ; le jeu INTRUS (LOT-2) les réutilise.
+Fichiers : `components/cards/MotionCardGrid.jsx`, `components/cards/MotionCardTile.jsx` (nouveaux), `utils/memotionCardsView.js` (nouveau). `MotionCardGrid` / `MotionCardTile` sont extraits de `PlayerDisplay.jsx` seul ; `AnimMotionGrid` a seulement été paramétré, et son adaptateur a été extrait dans `memotionCardsView` (LOT-1), **sans effet visible** : DOM et classes CSS (`memory-card`, `memotion-card`, `memotion-grid-body`…) inchangés. Servent MEMOTION aujourd'hui ; le jeu INTRUS (LOT-2) les réutilise.
 
 **Carte normalisée** — forme commune à passer aux composants : `{ id, title, image, footer, state, teamColor, teamLabel, coord }`.
 - `coord` n'est renseigné que pour la face dos « coordonnée seule » (mode Secret en GRID) ; sinon `''`.
@@ -576,7 +576,7 @@ Fichier : `components/ParticipatingTeamsSelector.jsx` (nouveau). Extrait du bloc
 - `onToggle(name)` : ajout / retrait d'une équipe
 - `waitReasons` : motifs d'attente (`prepareWaitReasons`), affichés via `WaitReasonLines`
 
-**Comportement** : les équipes sélectionnées sont en chips numérotés (cliquables pour retirer, sauf en SOLO) ; les autres sont disponibles en `+` ; une équipe non prête (`isTeamReady`) est grisée (`not-ready`) et non sélectionnable.
+**Comportement** : les équipes sélectionnées sont en chips numérotés et cliquables pour retirer (×), sauf en SOLO (chips ni numérotés ni cliquables) ; les autres sont disponibles en `+` ; une équipe non prête (`isTeamReady`) est grisée (`not-ready`) et non sélectionnable.
 
 **Usage** : `GamePage.jsx`, bloc de sélection MEMOTION (`label` = « 🃏 MEMOTION · … »).
 

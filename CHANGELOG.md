@@ -6,7 +6,7 @@ Historique des versions du projet BuzzControl.
 
 ### Changed
 
-- **Interne — cards MEMOTION réutilisables (#333, LOT-1)** : la grille de cards de la TV (`PlayerDisplay`) et la grille tactile de `/anim` (`AnimMotionGrid`) s'appuient désormais sur des composants et une forme de carte communs (`MotionCardGrid`, `MotionCardTile`, adaptateur `memotionCardsView`). Aucun changement visible ni de comportement ; des tests de non-régression (`AnimMotionGrid.nr`, `GamePage.memotion-teams.nr`, `PlayerDisplay.memotion-grid.nr`) ont été écrits avant la factorisation.
+- **Interne — cards MEMOTION réutilisables (#333, LOT-1)** : la grille de cards de la TV (`PlayerDisplay`) est rendue par `MotionCardGrid` / `MotionCardTile` ; la grille tactile de `/anim` (`AnimMotionGrid`) utilise la même forme de carte normalisée et le même adaptateur (`memotionCardsView`), sans passer par ces composants. Aucun changement visible ni de comportement ; des tests de non-régression (`AnimMotionGrid.nr`, `GamePage.memotion-teams.nr`, `PlayerDisplay.memotion-grid.nr`) ont été écrits avant la factorisation.
 
 ## [13.1.1] - 2026-11-29 — Roue en perspective et tablette Roue en mise en page SPEEDY (#329, #330)
 
