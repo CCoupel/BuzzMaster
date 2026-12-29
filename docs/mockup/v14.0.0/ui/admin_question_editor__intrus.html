@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<!--
+mockup:
+  composant: admin_question_editor
+  feature: intrus
+  version: 14.0.0
+  type: ui
+  issue: "#332"
+  validee_le: 2026-12-29
+  revision: 5
+  proposition_retenue: "A — Liste à bascule par ligne + aperçu de la grille"
+  complete: ["v13.0.0/ui/admin_question_editor__picto_settings.html"]
+  remplace: []
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>admin_question_editor · INTRUS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%A8%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--type:#2f6fed;--fg:#1c2330;--bg:#fff;--soft:#f4f6fa;--line:#d9dee8;--ok:#1e8e4e}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--fg);background:var(--soft);border-top:6px solid var(--type)}
+header,main,.fb{max-width:1100px;margin:0 auto;padding:0 20px}
+h1{font-size:1.3rem;margin:16px 0 2px}.sub{color:#5b6677;margin:0 0 12px;font-size:.9rem}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.tab{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#e6eaf2;border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;cursor:pointer;font-weight:600}
+.tab.act{background:var(--bg)}
+.tab.pick{outline:2px solid var(--ok)}
+.tab label{display:flex;align-items:center;gap:4px;font-weight:400;font-size:.8rem;color:#3d4757;cursor:pointer}
+.tab input{accent-color:var(--ok);width:16px;height:16px;margin:0}
+.panel{display:block;background:var(--bg);border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:16px}
+.panel.act{display:block}
+.parti{margin:0 0 12px;color:#3d4757;font-size:.9rem}
+.fb{margin:0 auto 4px}
+.fb label.t{display:block;font-weight:600;margin-bottom:4px}
+.fb textarea{width:100%;min-height:90px;resize:vertical;font:inherit;font-size:.9rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px}
+.bar{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.bar button{font:inherit;font-size:.85rem;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
+#sel{font-size:.85rem;color:#3d4757}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1c2330;color:#fff;padding:8px 14px;border-radius:6px;opacity:0;transition:.2s}
+#toast.show{opacity:1}
+
+/* ---------- éditeur (maquette) ---------- */
+.ed{border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px;max-width:860px}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;align-items:flex-end}
+.f{display:flex;flex-direction:column;gap:3px;font-size:.82rem;font-weight:600;color:#3d4757}
+.f input,.f select{font:inherit;font-weight:400;padding:6px 8px;border:1px solid var(--line);border-radius:6px;min-height:36px}
+.types{display:flex;gap:6px;flex-wrap:wrap}
+.ty{padding:4px 10px;border-radius:99px;border:1px solid var(--line);font-size:.8rem;background:#f8fafc}
+.ty.on{background:#0f766e;color:#fff;border-color:#0f766e;font-weight:700}
+.sec{border:1px solid #c7d2fe;background:#f5f7ff;border-radius:10px;padding:12px;margin:10px 0}
+.sec h4{margin:0 0 8px;font-size:.95rem}
+.modes{display:flex;gap:8px;flex-wrap:wrap}
+.mode{flex:1;min-width:150px;border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff;font-size:.78rem}
+.mode.on{border:2px solid #4f46e5;background:#eef2ff}
+.mode strong{display:block;font-size:.8rem}
+.opt{display:flex;gap:8px;align-items:flex-start;font-size:.85rem;margin:6px 0}
+.opt small{display:block;color:#5b6677}
+.opt.dis{opacity:.45}
+.items{display:flex;flex-direction:column;gap:5px}
+.it{display:flex;gap:6px;align-items:center}
+.it .n{width:22px;text-align:right;color:#94a3b8;font-size:.8rem}
+.it input{flex:1;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;min-height:34px}
+.it input.err{border-color:#dc2626;background:#fef2f2}
+.tg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;font-size:.78rem;font-weight:700}
+.tg span{padding:5px 10px;color:#64748b;cursor:default}
+.tg .g.on{background:#16a34a;color:#fff}.tg .w.on{background:#dc2626;color:#fff}
+.del{color:#94a3b8;padding:0 4px}
+.add{margin-top:6px;font-size:.85rem;color:#4f46e5;font-weight:700}
+.cnt{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;font-size:.8rem}
+.cnt span{border-radius:99px;padding:2px 10px;background:#e2e8f0}
+.cnt .g{background:#dcfce7;color:#166534}.cnt .w{background:#fee2e2;color:#991b1b}
+.errm{color:#b91c1c;font-size:.8rem;margin:2px 0}
+.prev{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:#0b0a1f;padding:8px;border-radius:8px;max-width:360px}
+.prev div{aspect-ratio:16/10;border-radius:5px;background:linear-gradient(145deg,#6366f1,#8b5cf6 55%,#a855f7);color:#fff;font-size:.7rem;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;position:relative}
+.prev div i{position:absolute;top:1px;right:4px;font-style:normal;color:#fecaca;font-size:.65rem}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols textarea{width:100%;min-height:190px;font:inherit;font-size:.88rem;border-radius:6px;padding:8px;line-height:1.6}
+.cg{border:2px solid #16a34a}.cw{border:2px solid #dc2626}
+.chips{display:flex;flex-wrap:wrap;gap:6px;border:1px solid var(--line);border-radius:8px;padding:8px;min-height:60px;background:#fff}
+.ch{border-radius:99px;padding:4px 10px;font-size:.85rem;font-weight:600;background:#dcfce7;color:#166534;border:1px solid #86efac}
+.ch.w{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.ch.w::before{content:'✗ '}.ch:not(.w)::before{content:'✓ '}
+.ch.e{outline:2px solid #dc2626}
+.save{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.save span{padding:7px 16px;border-radius:6px;font-weight:700;font-size:.88rem}
+.list{margin-top:18px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:860px;font-size:.85rem}
+.list div{display:flex;gap:10px;align-items:center;padding:7px 10px;border-bottom:1px solid #eef1f6}
+.badge{border-radius:99px;padding:1px 8px;font-size:.75rem;font-weight:700;color:#fff}
+.note{font-size:.8rem;color:#5b6677;margin:6px 0 0}
+h3{font-size:1rem;margin:20px 0 6px}
+/* ---------- révision 2 : images, verdict, chronomètre ---------- */
+.thumb{position:relative;width:38px;height:34px;border-radius:6px;background:#e0e7ff;display:inline-flex;align-items:center;justify-content:center;font-size:1.2rem;flex:none}
+.thumb b{position:absolute;top:-6px;right:-6px;background:#64748b;color:#fff;border-radius:99px;font-size:.6rem;width:14px;height:14px;display:flex;align-items:center;justify-content:center}
+.addimg{width:38px;height:34px;border-radius:6px;border:1px dashed #94a3b8;color:#64748b;display:inline-flex;align-items:center;justify-content:center;font-size:.72rem;flex:none}
+.prev div.pi{flex-direction:column;padding:0;overflow:hidden}
+.prev div.pi em{flex:4;font-style:normal;font-size:1.1rem;display:flex;align-items:center}
+.prev div.pi span{flex:1.4;font-size:.6rem}
+.imgs{display:flex;flex-wrap:wrap;gap:6px}
+.ib{display:inline-flex;align-items:center;gap:5px;border:1px solid #86efac;background:#f0fdf4;border-radius:8px;padding:3px 8px 3px 3px;font-size:.8rem}
+.ib.w{border-color:#fca5a5;background:#fef2f2}
+.ib .thumb,.ib .addimg{width:30px;height:26px}
+.cimg{margin-right:4px}.cimg.off{opacity:.35}
+.p3{font-weight:400;font-size:.72rem;background:#fef3c7;color:#92400e;border-radius:99px;padding:0 8px;margin-left:6px}
+.vrd{margin-top:4px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>admin_question_editor — question INTRUS <span style="font-weight:400;color:#5b6677">(v14.0.0 · version retenue : A — Liste à bascule par ligne + aperçu de la grille)</span></h1>
+</header>
+<main>
+  <section class="panel act" data-proposition="A"><p class="parti"><b>Parti pris :</b> une ligne par proposition, une bascule « ✓ Bonne / ✗ Intrus » par ligne, l'erreur affichée sur la ligne fautive, une vignette d'image facultative en tête de ligne, et un aperçu de la grille TV (4 colonnes pour 10 propositions). + contrôle fin, erreurs localisées, image au plus près de sa proposition ; − saisie un peu plus longue qu'un collage.</p><div class="mount"></div></section>
+</main>
+<script>
+(function(){
+  var G=['Paris','Madrid','Lisbonne','Berlin','Vienne','Rome','Prague'],W=['Sydney','Toronto','Genève'];
+  var ORDER=['Paris','Madrid','Lisbonne','Berlin','Vienne','Sydney','Rome','Toronto','Prague','Genève'];
+  var IMG={Paris:'🗼',Rome:'🏛️',Sydney:'🦘',Prague:'🏰'};  /* image facultative par proposition (P6) */
+  function isW(n){return W.indexOf(n)>=0}
+  function im(n){return IMG[n]?'<span class="thumb" title="Image de la proposition">'+IMG[n]+'<b>✕</b></span>':'<span class="addimg" title="Ajouter une image (facultatif)">🖼 +</span>'}
+  function head(){
+    return '<div class="row"><div class="f">Type de question<div class="types">'+
+      ['⚡ Speedy','🔘 QCM','✍️ Ardoise','🧠 Memory','🃏 MEMOTION','🌀 Rafale Speedy','🎡 Roue','✏️ Picto','🕵️ Intrus'].map(function(t){return '<span class="ty'+(t.indexOf('Intrus')>=0?' on':'')+'">'+t+'</span>'}).join('')+'</div></div></div>'+
+      '<div class="row"><div class="f" style="flex:2">Thème (affiché en haut de la TV)<input value="Capitales européennes"></div>'+
+      '<div class="f" style="flex:1">Catégorie (une seule)<select><option>🌍 Géographie</option></select></div></div>';
+  }
+  function common(){
+    return '<div class="sec"><h4>Déroulé</h4><div class="modes">'+
+      '<div class="mode"><strong>SOLO</strong>Une équipe joue seule</div>'+
+      '<div class="mode"><strong>CHACUN SON TOUR</strong>La main passe après chaque proposition (bonne ou intrus)</div>'+
+      '<div class="mode on"><strong>TANT QUE JE GAGNE</strong>Garde la main tant que la réponse est bonne</div></div>'+
+      '<div class="f" style="margin-top:10px">Affichage des propositions</div><div class="modes vrd">'+
+      '<div class="mode"><strong>👁 FACE VISIBLE</strong>Les propositions restent lisibles pendant toute la manche ; la card désignée révèle aussitôt sa nature.</div>'+
+      '<div class="mode on"><strong>🂠 FACE CACHÉE</strong>Les propositions sont montrées pendant la mémorisation, puis retournées (coordonnées au dos) ; une card se retourne quand on la désigne, et révèle aussitôt sa nature.</div></div>'+
+      '<div class="row" style="margin:4px 0 6px"><div class="f">Durée de mémorisation (face cachée, 3 à 120 s)<input type="number" value="10" style="width:150px"></div><p class="note" style="flex:1">Le chronomètre de manche démarre à la fin de la mémorisation. La mémorisation n\'a lieu qu\'une fois, au lancement.</p></div>'+
+'<div class="opt"><input type="checkbox" checked><div><b>Mort subite</b><small>Un intrus élimine l\'équipe (en SOLO : fin de la manche).</small></div></div>'+
+      '<div class="opt"><input type="checkbox"><div><b>RAZ — course à la série</b><small>À chaque changement d\'équipe, <b>toute la grille est remise en jeu</b> (face cachée : tout se referme ; face visible : les verdicts s\'effacent). Chaque équipe construit une <b>série</b> de bonnes réponses ; un intrus la remet à 0 ; seul le <b>MAX</b> (meilleure série) compte. L\'équipe qui sélectionne toutes les bonnes réponses gagne ; sinon, au chrono, le plus grand MAX gagne. Pas de pénalité avec la RAZ. <b>Uniquement en Tant que je gagne</b> (case grisée en SOLO et en Chacun son tour).</small></div></div>'+
+      '<div class="row" style="margin-top:8px"><div class="f">Points par bonne réponse<input type="number" value="2" style="width:110px"></div>'+
+      '<div class="f">Pénalité par intrus (0 à −100, 0 = aucune ; grisée avec la RAZ)<input type="number" value="-1" style="width:150px"></div>'+
+      '<div class="f">Chronomètre de manche (secondes, 0 = sans)<input type="number" value="120" style="width:150px"></div></div>'+
+      '<p class="note">Le verdict est immédiat : une card désignée révèle aussitôt sa nature (points, pénalité, élimination), l\'animateur appuie ensuite sur « Continuer ». Fin de manche sans RAZ : plus de bonne réponse ou plus d\'intrus à trouver, toutes les équipes éliminées, chronomètre écoulé ou « Terminer » en régie. Avec RAZ : une équipe complète sa série (elle gagne), chronomètre écoulé ou « Terminer » (plus grand MAX), toutes éliminées. L\'ordre des propositions est <b>mélangé à chaque lancement</b> (même ordre sur TV, tablettes et anim).</p></div>';
+  }
+  function save(ok){return '<div class="save"><span style="background:#e2e8f0">Annuler</span><span style="background:'+(ok?'#4f46e5;color:#fff':'#cbd5e1;color:#64748b')+'">Enregistrer</span></div>'}
+  function counters(err,bad){return '<div class="cnt"><span class="g">7 bonnes réponses</span><span class="w">3 intrus</span><span>10 / 12 propositions</span><span>4 images</span>'+(bad?'<span style="background:#fee2e2;color:#991b1b">+1 ligne en erreur, non comptée</span>':'')+'</div>'+(err?'<p class="errm">'+err+'</p>':'')}
+  var IMGNOTE='<p class="note">🖼 Image facultative par proposition (png, jpg, webp, gif, svg — réduite à 1280 px avant l\'envoi, 2 Mo max). Le texte reste obligatoire : il s\'affiche sous l\'image dans la card. ⚠️ L\'image est visible de tous : elle ne doit pas trahir la réponse.</p>';
+  function list(){return '<h3>Liste des questions (badge du type)</h3><div class="list">'+
+    '<div><span class="badge" style="background:#0f766e">🕵️ Intrus</span> Capitales européennes <span style="color:#5b6677">· 10 propositions · 3 intrus · Tant que je gagne · 🂠 face cachée · ⏱ 2:00</span></div>'+
+    '<div><span class="badge" style="background:#ec4899">🃏 MEMOTION</span> Cinéma des années 80 <span style="color:#5b6677">· 9 cartes</span></div></div>'}
+
+  function A(){
+    var h=head()+'<div class="sec"><h4>Propositions <small style="font-weight:400">(4 à 12 · au moins 1 bonne réponse et 1 intrus · 40 caractères max · image facultative)</small></h4><div class="items">';
+    ORDER.forEach(function(n,i){h+='<div class="it"><span class="n">'+(i+1)+'</span>'+im(n)+'<input value="'+n+'"><span class="tg"><span class="g'+(isW(n)?'':' on')+'">✓ Bonne</span><span class="w'+(isW(n)?' on':'')+'">✗ Intrus</span></span><span class="del">🗑</span></div>'});
+    h+='<div class="it"><span class="n">11</span>'+im('')+'<input class="err" value="paris"><span class="tg"><span class="g on">✓ Bonne</span><span class="w">✗ Intrus</span></span><span class="del">🗑</span></div><p class="errm" style="margin-left:28px">Doublon : « Paris » existe déjà (n° 1) — refus du serveur affiché sur la ligne.</p>';
+    h+='</div><div class="add">＋ Ajouter une proposition</div>'+counters('',1)+IMGNOTE+'<div class="f">Aperçu de la grille TV (propositions valides, avant mélange)</div><div class="prev">'+ORDER.map(function(n){return '<div'+(IMG[n]?' class="pi"':'')+'>'+(IMG[n]?'<em>'+IMG[n]+'</em><span>'+n+'</span>':n)+(isW(n)?'<i>✗</i>':'')+'</div>'}).join('')+'</div></div>';
+    return h+common()+save(false)+list();
+  }
+  function B(){
+    var h=head()+'<div class="sec"><h4>Propositions <small style="font-weight:400">(une par ligne · 4 à 12 au total · au moins 1 bonne réponse et 1 intrus)</small></h4><div class="cols">'+
+      '<div class="f">✓ Bonnes réponses (liées au thème)<textarea class="cg">'+G.join('\n')+'</textarea></div>'+
+      '<div class="f">✗ Intrus<textarea class="cw">'+W.join('\n')+'\nparis</textarea></div></div>'+
+      counters('Ligne 4 des intrus : « paris » est déjà une bonne réponse (doublon).',1)+
+      '<div class="f" style="margin-top:6px">Images (facultatives) — une vignette par proposition saisie</div><div class="imgs">'+ORDER.map(function(n){return '<span class="ib'+(isW(n)?' w':'')+'">'+im(n)+n+'</span>'}).join('')+'</div>'+IMGNOTE+'</div>';
+    return h+common()+save(false)+list();
+  }
+  function C(){
+    var h=head()+'<div class="sec"><h4>Propositions <small style="font-weight:400">(Entrée pour ajouter · clic sur une chip : bonne ⇄ intrus · 🖼 pour une image · ✕ pour retirer)</small></h4>'+
+      '<div class="row"><div class="f" style="flex:1">Nouvelle proposition<input placeholder="Saisir puis Entrée" value="paris"></div></div>'+
+      '<p class="errm">« paris » existe déjà.</p><div class="chips">'+ORDER.map(function(n){return '<span class="ch'+(isW(n)?' w':'')+'">'+(IMG[n]?'<span class="cimg">'+IMG[n]+'</span>':'<span class="cimg off">🖼</span>')+n+' ✕</span>'}).join('')+'</div>'+
+      counters('')+IMGNOTE+'</div>';
+    return h+common()+save(true)+list();
+  }
+  var R={A:A,B:B,C:C};
+  [].slice.call(document.querySelectorAll('section.panel')).forEach(function(s){s.querySelector('.mount').innerHTML='<div class="ed">'+R[s.dataset.proposition]()+'</div>'});
+})();
+</script>
+</body>
+</html>

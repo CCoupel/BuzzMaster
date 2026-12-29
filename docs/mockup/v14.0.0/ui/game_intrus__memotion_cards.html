@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<!--
+mockup:
+  composant: game_intrus
+  feature: memotion_cards
+  version: 14.0.0
+  type: ui
+  issue: "#332"
+  validee_le: 2026-12-29
+  revision: 5
+  proposition_retenue: "B — Révélation sur place, grille toujours visible"
+  complete: []
+  remplace: []
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>game_intrus · INTRUS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%A8%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--type:#2f6fed;--fg:#1c2330;--bg:#fff;--soft:#f4f6fa;--line:#d9dee8;--ok:#1e8e4e}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--fg);background:var(--soft);border-top:6px solid var(--type)}
+header,main,.fb{max-width:1100px;margin:0 auto;padding:0 20px}
+h1{font-size:1.3rem;margin:16px 0 2px}.sub{color:#5b6677;margin:0 0 12px;font-size:.9rem}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.tab{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#e6eaf2;border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;cursor:pointer;font-weight:600}
+.tab.act{background:var(--bg)}
+.tab.pick{outline:2px solid var(--ok)}
+.tab label{display:flex;align-items:center;gap:4px;font-weight:400;font-size:.8rem;color:#3d4757;cursor:pointer}
+.tab input{accent-color:var(--ok);width:16px;height:16px;margin:0}
+.panel{display:block;background:var(--bg);border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:16px}
+.panel.act{display:block}
+.parti{margin:0 0 12px;color:#3d4757;font-size:.9rem}
+.fb{margin:0 auto 4px}
+.fb label.t{display:block;font-weight:600;margin-bottom:4px}
+.fb textarea{width:100%;min-height:90px;resize:vertical;font:inherit;font-size:.9rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px}
+.bar{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.bar button{font:inherit;font-size:.85rem;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
+#sel{font-size:.85rem;color:#3d4757}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1c2330;color:#fff;padding:8px 14px;border-radius:6px;opacity:0;transition:.2s}
+#toast.show{opacity:1}
+
+/* ---------- contenu de maquette ---------- */
+.ctx{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:.85rem;margin:0 0 14px}
+.ctx b{color:#1c2330}
+h3{font-size:1rem;margin:22px 0 6px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.scene figcaption{font-size:.8rem;color:#3d4757;margin-top:4px}
+.scene figcaption b{color:#1c2330}
+figure{margin:0}
+/* écran TV 16:9 — structure commune game-content-zones (DECISIONS « tv ») */
+.tv{position:relative;aspect-ratio:16/9;background:radial-gradient(ellipse at top,#1e1b4b,#0b0a1f 70%);border-radius:6px;overflow:hidden;color:#fff;display:flex;flex-direction:column;container-type:inline-size}
+.z-timer{height:10%;display:flex;align-items:center;justify-content:center;gap:6px;font-size:2.4cqw}
+.chip{background:rgba(255,255,255,.12);border-radius:99px;padding:.1em .7em;white-space:nowrap}
+.chip b{font-weight:800}
+.z-q{height:12%;display:flex;align-items:center;justify-content:center;gap:2cqw;font-weight:800;font-size:3.1cqw;text-transform:uppercase;letter-spacing:.02em}
+.theme{color:#fde68a}
+.turn{border:2px solid currentColor;border-radius:8px;padding:0 .5em;font-size:.8em}
+.z-media{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 3%}
+.z-ans{height:11%;display:flex;align-items:center;justify-content:center;gap:1.2cqw}
+.grid{display:grid;gap:1.3cqw;width:100%;height:100%;padding:.8cqw 0}
+.card{position:relative;border-radius:1.1cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:2.3cqw;line-height:1.1;background:linear-gradient(145deg,#6366f1,#8b5cf6 55%,#a855f7);box-shadow:0 .4cqw 1.2cqw rgba(0,0,0,.35);padding:.4cqw;overflow:hidden}
+.card .ft{position:absolute;bottom:.3cqw;font-size:1.25cqw;font-weight:700;opacity:.95}
+.card.sel{box-shadow:0 0 0 .35cqw #fff,0 0 2.2cqw .6cqw rgba(255,255,255,.75);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 .35cqw #fff,0 0 1cqw .2cqw rgba(255,255,255,.4)}}
+.card.good{transform:scale(.86);background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 35%,white),color-mix(in srgb,var(--tc) 60%,white));color:color-mix(in srgb,var(--tc) 75%,black);border:.3cqw solid var(--tc)}
+.card.wrong{transform:scale(.86);background:repeating-linear-gradient(135deg,#3b0a0a,#3b0a0a .8cqw,#4c1010 .8cqw,#4c1010 1.6cqw);color:#fecaca;border:.3cqw solid #ef4444}
+.card.wrong .x{color:#ef4444}
+.card.missgood{transform:scale(.86);background:transparent;border:.3cqw dashed #a7f3d0;color:#a7f3d0}
+.card.misswrong{transform:scale(.86);background:#2a0d0d;border:.3cqw dashed #f87171;color:#fca5a5}
+.card.hid{visibility:hidden}
+.card.dim{opacity:.35}
+.tchip{border-radius:99px;padding:.15em .8em;font-weight:800;font-size:1.9cqw;background:var(--tc);color:#fff;border:2px solid transparent;opacity:.55}
+.tchip.on{opacity:1;border-color:#fff;box-shadow:0 0 1cqw var(--tc)}
+.tchip.out{opacity:.45;text-decoration:line-through;background:#4b5563}
+/* overlay plein écran (états MEMOTION 2-4) */
+.ov{position:absolute;left:3%;right:3%;top:11%;bottom:3%;border-radius:1.4cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 1cqw 4cqw rgba(0,0,0,.6)}
+.ov .h{height:18%;display:flex;align-items:center;font-size:2.6cqw;font-weight:700;opacity:.9}
+.ov .m{flex:1;display:flex;align-items:center;justify-content:center;font-size:7cqw;font-weight:900}
+.ov .f{height:18%;display:flex;align-items:center;font-size:2.8cqw;font-weight:800}
+.dimgrid .z-q,.dimgrid .z-media,.dimgrid .z-ans{opacity:.25}
+.banner{position:absolute;left:50%;transform:translateX(-50%);top:12%;background:#fde68a;color:#422006;font-weight:800;font-size:2cqw;padding:.3em 1em;border-radius:99px;box-shadow:0 .4cqw 1.2cqw rgba(0,0,0,.4);white-space:nowrap}
+.pts{position:absolute;right:4%;top:13%;font-size:4.5cqw;font-weight:900;text-shadow:0 0 1cqw rgba(0,0,0,.6)}
+/* tablette VPlayer (portrait) et anim (paysage) */
+.devs{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.phone{width:210px;aspect-ratio:9/17;border:8px solid #111827;border-radius:22px;background:#0b0a1f;color:#fff;display:flex;flex-direction:column;padding:8px;gap:6px;container-type:inline-size;overflow:hidden}
+.phone .top{font-size:6cqw;text-align:center;font-weight:800}
+.phone .grid{gap:2cqw;padding:0}
+.phone .card{font-size:5.4cqw;border-radius:2.4cqw;min-height:0}
+.phone .card .ft{font-size:3.6cqw}
+.phone .msg{font-size:5.6cqw;text-align:center;border-radius:10px;padding:6px;font-weight:700}
+.tablet{width:470px;max-width:100%;aspect-ratio:4/3;border:9px solid #111827;border-radius:18px;background:#f8fafc;color:#1c2330;display:flex;flex-direction:column;padding:8px;gap:6px;container-type:inline-size;overflow:hidden}
+.tablet .hud{display:flex;gap:1.4cqw;flex-wrap:wrap;font-size:2.6cqw}
+.tablet .hud span{background:#eef2ff;border-radius:99px;padding:.1em .7em}
+.tablet .theme2{font-weight:800;font-size:3.6cqw}
+.tablet .grid{gap:1.4cqw;padding:0;flex:1;min-height:0}
+.tablet .card{font-size:2.9cqw;color:#fff;border-radius:1.6cqw}
+.tablet .card .ft{font-size:2cqw}
+.tablet .card .key{position:absolute;top:.4cqw;right:.8cqw;font-size:2.2cqw;opacity:.55}
+.tablet .acts{display:flex;gap:1.6cqw}
+.tablet .acts button{flex:1;font:inherit;font-weight:800;font-size:3cqw;border-radius:1.6cqw;border:0;padding:1.4cqw;color:#fff;min-height:44px}
+.b-pri{background:#4f46e5}.b-gho{background:#94a3b8!important}.b-ok{background:#16a34a}.b-off{background:#cbd5e1!important;color:#64748b!important}
+.admin{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:10px;padding:10px;font-size:.78rem}
+.admin .col{border:1px dashed var(--line);border-radius:6px;padding:8px;min-height:140px;color:#5b6677}
+.admin .col.c{color:#1c2330;border:2px solid #6366f1}
+.keylist{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin:6px 0}
+.keylist div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line)}
+.btnrow{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.btnrow span{padding:3px 9px;border-radius:5px;color:#fff;font-weight:700}
+.note{font-size:.8rem;color:#5b6677;margin:6px 0 0}
+/* ---------- révision 2 : chronomètre, images, déjà trouvée ---------- */
+.z-timer{gap:2cqw}
+.timer{display:flex;align-items:center;gap:1cqw;font-size:3cqw;font-variant-numeric:tabular-nums}
+.timer .tbar{display:block;width:22cqw;height:1cqw;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
+.timer .tbar i{display:block;height:100%;background:#22d3ee}
+.timer.low b{color:#f87171}.timer.low .tbar i{background:#ef4444}
+.z-timer .mode{font-size:1.6cqw;opacity:.75}
+.cnts{display:flex;gap:.8cqw;font-size:1.7cqw;text-transform:none;letter-spacing:0;font-weight:600}
+.card.im{justify-content:flex-start;padding:0}
+.card .img{flex:4;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;font-size:4.4cqw;background:rgba(255,255,255,.14)}
+.card .lb{flex:1.4;display:flex;align-items:center;justify-content:center;width:100%;font-size:1.9cqw}
+.card.im .ft{top:.3cqw;bottom:auto;left:.4cqw;background:rgba(0,0,0,.45);color:#fff;border-radius:99px;padding:0 .5em}
+.card.wrong .img{filter:grayscale(.6) brightness(.6)}
+.card.already{transform:scale(.86);background:linear-gradient(145deg,#e2e8f0,#cbd5e1);color:#334155;border:.3cqw dashed #64748b}
+.phone .card .img{font-size:9cqw}.phone .card .lb{font-size:4.6cqw}
+.tablet .card .img{font-size:4cqw}.tablet .card .lb{font-size:2.4cqw}
+.ptime{font-weight:600;opacity:.8;font-size:.85em}
+.oimg{font-size:9cqw;margin-right:2cqw}
+.zoomnote{background:#eef2ff;border-radius:8px;padding:4px 8px;font-size:2.8cqw}
+.rtimer{display:inline-block;background:#0f172a;color:#22d3ee;font-weight:800;border-radius:5px;padding:0 6px;font-variant-numeric:tabular-nums}
+/* ---------- révision 3 : face cachée ---------- */
+.card.back{background:linear-gradient(145deg,#4338ca,#6d28d9);border:.25cqw solid rgba(255,255,255,.35)}
+.card.back .co{font-size:3.2cqw;font-weight:900;opacity:.9}
+.card.back .key{position:absolute;bottom:.3cqw;top:auto;right:auto;font-size:1.9cqw;opacity:.75;color:#e0e7ff}
+.card.flip{box-shadow:0 0 0 .35cqw #fde68a,0 0 2cqw .5cqw rgba(253,230,138,.7)}
+.card .key2{position:absolute;bottom:.2cqw;font-size:1.6cqw;opacity:.7}
+.timer.mem b{color:#fde68a}.timer.mem .tbar i{background:#fde68a}.timer .ml{font-size:2cqw;font-weight:800;color:#fde68a}
+.tablet .card.back .co{font-size:3cqw}.tablet .card.back .key{font-size:2.2cqw}
+.phone .card.back .co{font-size:6cqw}
+/* ---------- révision 4 : série / MAX / gagnante ---------- */
+.tchip small{font-weight:700;opacity:.9;font-size:.75em}
+.tchip.win{opacity:1;border-color:#fde68a;box-shadow:0 0 1.4cqw #fde68a;transform:scale(1.08)}
+.chip.ser{background:rgba(253,230,138,.22);color:#fde68a}
+.banner.bwin{background:#fde68a;font-size:2.2cqw}
+.sertab{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:2.4cqw;margin:2px 0}
+.admin .sertab{font-size:.78rem;margin:6px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>game_intrus — jeu INTRUS sur les cards MEMOTION <span style="font-weight:400;color:#5b6677">(v14.0.0 · version retenue : B — Révélation sur place, grille toujours visible)</span></h1>
+</header>
+<main>
+  <section class="panel act" data-proposition="B"><p class="parti"><b>Parti pris retenu :</b> tout se joue dans la grille, sans zoom plein écran : la card désignée prend aussitôt sa face de verdict sur place (en face cachée, elle se retourne sur place) ; le verdict s'affiche dans le bandeau haut, le crédit par <code>TvPointsAward</code>. « Continuer » (anim / régie) passe à la suite.</p><div class="mount"></div></section>
+</main>
+<script>
+/* ---------- rendu de maquette (données d'exemple exactes) ---------- */
+(function(){
+  var T={Rouge:'#dc2626',Bleu:'#2563eb',Vert:'#16a34a'};
+  var ITEMS=['Paris','Madrid','Lisbonne','Berlin','Vienne','Sydney','Rome','Toronto','Prague','Genève'];
+  var IMG={Paris:'🗼',Rome:'🏛️',Sydney:'🦘',Prague:'🏰'};   /* image facultative (P6) */
+  var WRONG={Sydney:1,Toronto:1,'Genève':1};          /* 7 bonnes réponses (capitales), 3 intrus */
+  function cols(n){return n<=4?2:n<=6?3:n<=12?4:5}       /* utils/motionGrid.js — getMotionGridCols */
+  var C=cols(ITEMS.length),R=Math.ceil(ITEMS.length/C);
+  function coord(name){var i=ITEMS.indexOf(name);return 'ABC'.charAt(Math.floor(i/C))+(i%C+1)}
+  /* st : {item:[etat,equipe,tag]} — etat : good | wrong | missgood | misswrong | hid ; o.hidden : cards non jouées = dos */
+  function card(name,st,o){
+    o=o||{};var s=st[name];
+    if(o.hidden&&!s){return '<div class="card back"><span class="co">'+coord(name)+'</span>'+(o.key?'<span class="key">'+(WRONG[name]?'✗ ':'')+name+'</span>':'')+'</div>'}
+    var cls='card'+(IMG[name]?' im':''),style='',lab=name,tag='';
+    if(s){cls+=' '+s[0];if(s[1])style='--tc:'+T[s[1]];
+      if(s[0]==='good'){lab='✓ '+name;tag=s[2]!=null?s[2]:s[1]+' +2'}
+      if(s[0]==='wrong'){lab='✗ '+name;tag=s[2]!=null?s[2]:'INTRUS · '+s[1]+' −1'}
+      if(s[0]==='missgood'){tag='non trouvée'}
+      if(s[0]==='misswrong'){lab='✗ '+name;tag='intrus non trouvé'}}
+    var inner=IMG[name]?'<div class="img">'+IMG[name]+'</div><div class="lb">'+lab+'</div>':lab;
+    if(tag)inner+='<span class="ft">'+tag+'</span>';
+    if(o.key&&WRONG[name]&&!s)inner+='<span class="key">✗</span>';
+    return '<div class="'+cls+'" style="'+style+'">'+inner+'</div>';
+  }
+  function grid(st,o){var h='<div class="grid" style="grid-template-columns:repeat('+C+',1fr);grid-template-rows:repeat('+R+',1fr)">';
+    ITEMS.forEach(function(n){h+=card(n,st,o)});return h+'</div>'}
+  /* mx : {equipe:MAX} (option RAZ) ; win : equipe(s) gagnante(s) */
+  function teams(cur,out,mx,win){return ['Rouge','Bleu','Vert'].map(function(t){var c='tchip'+(t===cur?' on':'')+(out.indexOf(t)>=0?' out':'')+(win&&win.indexOf(t)>=0?' win':'');
+    return '<span class="'+c+'" style="--tc:'+T[t]+'">'+(win&&win.indexOf(t)>=0?'🏆 ':t===cur?'🎮 ':'')+t+(mx?' <small>MAX '+mx[t]+'</small>':'')+'</span>'}).join('')}
+  function timer(sec,total,lab){var m=Math.floor(sec/60),s=sec%60,p=Math.round(100*sec/total);
+    return '<div class="timer'+(sec<=10&&!lab?' low':'')+(lab?' mem':'')+'">'+(lab?'<span class="ml">'+lab+'</span>':'')+'<b>'+m+':'+(s<10?'0':'')+s+'</b><span class="tbar"><i style="width:'+p+'%"></i></span></div>'}
+  function cnt(o){if(o.series!=null)return '<span class="cnts"><span class="chip ser">Série '+o.cur+' <b>'+o.series+'/7</b> · '+(o.series*2)+' pts</span></span>';
+    return '<span class="cnts"><span class="chip">Bonnes <b>'+o.g+'/7</b></span><span class="chip">Intrus <b>'+o.w+'/3</b></span></span>'}
+  function tv(o){
+    var tm=o.mem!=null?timer(o.mem,10,'Mémorisez !'):timer(o.t,120);
+    var h='<div class="tv'+(o.ov?' dimgrid':'')+'"><div class="z-timer">'+tm+'<span class="mode">'+o.mode+'</span></div>'+
+      '<div class="z-q"><span class="theme">Capitales européennes</span>'+(o.cur?'<span class="turn" style="color:'+T[o.cur]+'">'+o.cur+'</span>':'')+(o.mx&&!o.cur?'':cnt(o))+'</div>'+
+      '<div class="z-media">'+grid(o.st,{hidden:o.hidden})+'</div><div class="z-ans">'+teams(o.cur,o.out||[],o.mx,o.win)+'</div>';
+    if(o.ov)h+=o.ov; if(o.banner)h+='<div class="banner'+(o.win?' bwin':'')+'">'+o.banner+'</div>'; if(o.pts)h+=o.pts;
+    return h+'</div>';
+  }
+  function ov(bg,head,mid,foot,img){return '<div class="ov" style="'+bg+'"><div class="h">'+head+'</div><div class="m">'+(img?'<span class="oimg">'+img+'</span>':'')+mid+'</div><div class="f">'+foot+'</div></div>'}
+  var GREEN='background:linear-gradient(145deg,#bbf7d0,#4ade80);color:#14532d',
+      RED='background:repeating-linear-gradient(135deg,#450a0a,#450a0a 14px,#5b1111 14px,#5b1111 28px);color:#fecaca;border:4px solid #ef4444';
+  function fig(html,cap){return '<figure class="scene">'+html+'<figcaption>'+cap+'</figcaption></figure>'}
+  function ext(a,b){var r={},k;for(k in a)r[k]=a[k];for(k in b)r[k]=b[k];return r}
+  function pts(v,c){return '<div class="pts" style="color:'+c+'">'+v+'</div>'}
+  var base={Paris:['good','Rouge'],Rome:['good','Rouge'],Toronto:['wrong','Rouge']};
+  var MV='Tant que je gagne · mort subite · face visible',MH='Tant que je gagne · mort subite · face cachée',MR='Tant que je gagne · RAZ · face cachée';
+  var ctx='<div class="ctx"><b>Exemple joué (sans RAZ)</b> — thème « Capitales européennes », 10 propositions (7 capitales, 3 intrus : Sydney, Toronto, Genève), dont 4 illustrées. <b>Tant que je gagne</b>, <b>mort subite</b>, 2 pts par bonne réponse, pénalité −1, chronomètre 2:00. Rouge a trouvé Paris et Rome puis est tombée sur Toronto (éliminée). Grille 4 × 3, même position sur TV, tablettes et anim.<br><b>Verdict immédiat</b> : la card désignée prend aussitôt sa face de verdict sur place (et se retourne en face cachée) ; « Continuer » (anim / régie) passe à la suite. <b>Option RAZ</b> (Tant que je gagne seulement) : chaque équipe joue pour sa <b>série</b> ; une erreur remet la série à 0 ; seul le <b>MAX</b> (meilleure série) compte ; l\'équipe qui sélectionne les 7 bonnes réponses gagne, sinon le plus grand MAX à la fin du chrono.</div>';
+
+  function render(P){
+    var A=P==='A',h=ctx;
+    /* ---- face visible ---- */
+    h+='<h3>Écran TV — mode <u>face visible</u> (<code>/tv</code>, aussi l\'aperçu TV de la régie)</h3><div class="scenes">';
+    h+=fig(tv({t:84,g:2,w:1,cur:'Bleu',out:['Rouge'],mode:MV,st:base}),'<b>V1. Grille</b> — propositions lisibles, nature inconnue. Cards jouées : face « bonne réponse » (couleur de l\'équipe) ou « intrus » (hachurée). Card illustrée : image en 4/6, texte en pied.');
+    if(A){
+      h+=fig(tv({t:79,g:3,w:1,cur:'Bleu',out:['Rouge'],mode:MV,st:ext(base,{Lisbonne:['hid']}),ov:ov(GREEN,'Bleu propose…','✓ Lisbonne','BONNE RÉPONSE · Bleu +2'),pts:pts('+2',T.Bleu)}),'<b>V2. Désignation = verdict</b> — Bleu touche « Lisbonne » : la card zoome en plein écran <b>directement sur son verdict</b>, crédit animé (<code>TvPointsAward</code>). « Continuer » : elle revient dans la grille, Bleu garde la main.');
+      h+=fig(tv({t:71,g:3,w:2,cur:'Bleu',out:['Rouge'],mode:MV,st:ext(base,{Lisbonne:['good','Bleu'],Sydney:['hid']}),ov:ov(RED,'Bleu propose…','✗ Sydney','INTRUS · Bleu −1 · éliminée','🦘'),pts:pts('−1','#f87171')}),'<b>V3. Désignation = verdict : intrus</b> — pénalité et élimination tout de suite. « Continuer » : la main passe à Vert.');
+    } else {
+      h+=fig(tv({t:79,g:3,w:1,cur:'Bleu',out:['Rouge'],mode:MV,st:ext(base,{Lisbonne:['good','Bleu']}),banner:'✓ Lisbonne — bonne réponse, Bleu +2',pts:pts('+2',T.Bleu)}),'<b>V2. Désignation = verdict</b> — la card touchée prend <b>aussitôt</b> sa face de verdict sur place ; bandeau et crédit animé. « Continuer » : Bleu garde la main.');
+      h+=fig(tv({t:71,g:3,w:2,cur:'Bleu',out:['Rouge'],mode:MV,st:ext(base,{Lisbonne:['good','Bleu'],Sydney:['wrong','Bleu']}),banner:'✗ Sydney — INTRUS ! Bleu −1, éliminée',pts:pts('−1','#f87171')}),'<b>V3. Désignation = verdict : intrus</b> — sur place. « Continuer » : la main passe à Vert.');
+    }
+    h+='</div>';
+    /* ---- face cachée ---- */
+    h+='<h3>Écran TV — mode <u>face cachée</u> (même partie, patron MEMOTION)</h3><div class="scenes">';
+    h+=fig(tv({mem:7,g:0,w:0,cur:'Rouge',out:[],mode:MH,st:{},banner:'Mémorisez la grille !'}),'<b>C1. Mémorisation</b> (<code>MEMORIZE</code>, 10 s réglables) — toutes les faces sont montrées ; la minuterie de mémorisation occupe <code>zone-timer</code>. Le chronomètre de manche démarre à la fin.');
+    h+=fig(tv({t:84,g:2,w:1,cur:'Bleu',out:['Rouge'],mode:MH,st:base,hidden:1}),'<b>C2. Grille face cachée</b> — dos à coordonnées (mode Secret MEMOTION). Les cards jouées restent ouvertes ; pour les autres, il faut se souvenir.');
+    if(A){
+      h+=fig(tv({t:79,g:3,w:1,cur:'Bleu',out:['Rouge'],mode:MH,st:ext(base,{Lisbonne:['hid']}),hidden:1,ov:ov(GREEN,'Bleu retourne A3…','✓ Lisbonne','BONNE RÉPONSE · Bleu +2'),pts:pts('+2',T.Bleu)}),'<b>C3. Désignation = retournement + verdict</b> — Bleu touche A3 : la card se retourne en zoomant et montre à la fois « Lisbonne » et son verdict.');
+    } else {
+      h+=fig(tv({t:79,g:3,w:1,cur:'Bleu',out:['Rouge'],mode:MH,st:ext(base,{Lisbonne:['good','Bleu']}),hidden:1,banner:'A3 : ✓ Lisbonne — bonne réponse, Bleu +2',pts:pts('+2',T.Bleu)}),'<b>C3. Désignation = retournement + verdict</b> — Bleu touche A3 : la card se retourne sur place, proposition et verdict ensemble.');
+    }
+    var fin=ext(base,{Lisbonne:['good','Bleu'],Sydney:['wrong','Bleu'],Madrid:['good','Vert'],Berlin:['good','Vert'],Vienne:['good','Vert'],Prague:['missgood'],'Genève':['misswrong']});
+    h+=fig(tv({t:0,g:6,w:2,cur:'',out:['Rouge','Bleu'],mode:MH,st:fin,banner:'⏱ Temps écoulé — fin de la manche'}),'<b>C4. Fin sans RAZ</b> (temps écoulé, valable dans les deux modes) — toutes les cards s\'ouvrent : bonne réponse non trouvée en pointillé vert, intrus non trouvé en pointillé rouge. Scores de la manche : Rouge 3, Bleu 1, Vert 6. Sans RAZ, la manche finit aussi quand il n\'y a plus de bonne réponse ou plus d\'intrus.');
+    h+='</div>';
+    /* ---- RAZ : série / MAX ---- */
+    var mx1={Rouge:4,Bleu:6,Vert:2};
+    h+='<h3>Option RAZ — série, MAX et équipe gagnante (autre partie : Tant que je gagne · RAZ · face cachée, sans mort subite)</h3><div class="scenes">';
+    var s1={Paris:['good','Bleu'],Madrid:['good','Bleu'],Rome:['good','Bleu']};
+    h+=fig(tv({t:70,cur:'Bleu',series:3,mx:mx1,mode:MR,st:s1,hidden:1}),'<b>R1. Série en cours</b> — Bleu enchaîne Paris, Madrid, Rome : <b>série 3/7 · 6 pts</b>. Le MAX de chaque équipe est sur sa chip (Rouge 4, Bleu 6, Vert 2) ; le score de la manche d\'une équipe = son MAX, crédité à chaque nouveau record (ici +2 à la 3<sup>e</sup> bonne réponse).');
+    if(A){
+      h+=fig(tv({t:64,cur:'Bleu',series:0,mx:mx1,mode:MR,st:ext(s1,{Toronto:['hid']}),hidden:1,ov:ov(RED,'Bleu retourne B4…','✗ Toronto','INTRUS · série perdue — MAX 6 conservé')}),'<b>R2. Erreur : série perdue</b> — un intrus remet la série de Bleu à 0 ; aucun point retiré, le MAX 6 reste. Pas de pénalité avec la RAZ. « Continuer » : la main passe à Vert.');
+    } else {
+      h+=fig(tv({t:64,cur:'Bleu',series:0,mx:mx1,mode:MR,st:ext(s1,{Toronto:['wrong','Bleu','INTRUS · série perdue']}),hidden:1,banner:'✗ Toronto — série perdue ! MAX 6 conservé'}),'<b>R2. Erreur : série perdue</b> — un intrus remet la série de Bleu à 0 ; aucun point retiré, le MAX 6 reste. Pas de pénalité avec la RAZ. « Continuer » : la main passe à Vert.');
+    }
+    h+=fig(tv({t:62,cur:'Vert',series:0,mx:mx1,mode:MR,st:{},hidden:1,banner:'RAZ — toutes les cards se referment : à Vert !'}),'<b>R3. RAZ au changement d\'équipe</b> — toute la grille se referme, trouvailles comprises. Vert repart d\'une série à 0 (son MAX 2 reste).');
+    var win={Paris:['good','Vert'],Madrid:['good','Vert'],Lisbonne:['good','Vert'],Berlin:['good','Vert'],Vienne:['good','Vert'],Rome:['good','Vert'],Prague:['good','Vert'],Sydney:['misswrong'],Toronto:['misswrong'],'Genève':['misswrong']};
+    h+=fig(tv({t:18,cur:'',series:null,mx:{Rouge:4,Bleu:6,Vert:14},win:['Vert'],mode:MR,st:win,banner:'🏆 Vert sélectionne toutes les bonnes réponses — Vert gagne !',pts:pts('+2',T.Vert)}),'<b>R4. Fin : équipe gagnante</b> (<code>TEAM_COMPLETED</code>) — Vert enchaîne les 7 bonnes réponses : la manche s\'arrête <b>dès la 7<sup>e</sup></b>, sans attendre « Continuer ». Vert gagne (MAX 14). Les intrus sont dévoilés.');
+    h+=fig(tv({t:0,cur:'',series:null,mx:mx1,win:['Bleu'],mode:MR,st:{Paris:['missgood'],Madrid:['missgood'],Lisbonne:['missgood'],Berlin:['missgood'],Vienne:['missgood'],Rome:['missgood'],Prague:['missgood'],Sydney:['misswrong'],Toronto:['misswrong'],'Genève':['misswrong']},banner:'⏱ Temps écoulé — Bleu gagne avec le plus grand MAX (6)'}),'<b>R5. Autre fin : chrono écoulé</b> (<code>TIME_UP</code>) — si personne n\'a complété sa série, l\'équipe au <b>plus grand MAX</b> gagne (égalité : ex æquo). La grille en jeu s\'ouvre entièrement.');
+    h+='</div>';
+
+    /* ---- tablettes ---- */
+    h+='<h3>Tablettes joueurs (<code>/player</code>) — même grille, mêmes positions</h3><div class="devs">';
+    function phone(me,st,o,t,msg,foot){
+      return '<div class="phone"><div class="top">Capitales européennes <span class="ptime">⏱ '+t+'</span></div>'+msg+grid(st,o)+'<div class="msg" style="background:rgba(255,255,255,.08);font-weight:400">'+foot+'</div></div>';
+    }
+    var mine='<div class="msg" style="background:'+T.Bleu+'">À toi de jouer ! Touche une card</div>';
+    h+=phone('Bleu',base,{},'1:24',mine,'Bleu · face visible');
+    h+=phone('Bleu',base,{hidden:1},'1:24',mine,'Bleu · face cachée');
+    h+=phone('Bleu',ext(base,{Lisbonne:['good','Bleu']}),{hidden:1},'1:19','<div class="msg" style="background:#15803d">✓ Lisbonne — bonne réponse ! +2</div>','Bleu · en attente de « Continuer »');
+    h+=phone('Bleu',s1,{hidden:1},'1:10',mine,'Ta série <b>3/7 · 6 pts</b> · ton MAX 6');
+    h+=phone('Vert',base,{hidden:1},'1:24','<div class="msg" style="background:#334155">Bleu joue… regarde la TV</div>','Vert · face cachée');
+    h+='</div><p class="note">1 : face visible, équipe au tour. 2 : face cachée, équipe au tour (dos touchables). 3 : après une désignation, le verdict tombe aussitôt (la card retournée sert d\'accusé) et plus rien n\'est touchable jusqu\'à « Continuer ». 4 : option RAZ, la série et le MAX de l\'équipe sont rappelés. 5 : une autre équipe, rien n\'est touchable. Pendant la mémorisation, faces montrées sans interaction. Équipe éliminée : « Éliminés — regardez la TV ».</p>';
+
+    /* ---- anim ---- */
+    h+='<h3>Interface animateur (<code>/anim</code>) — <code>AnimMotionGrid</code> paramétrée</h3><div class="devs">';
+    function tablet(st,o,mode,hud,extra,acts){return '<div class="tablet"><div class="theme2">Capitales européennes <span style="font-weight:400;font-size:.7em">· '+mode+'</span></div><div class="hud">'+hud+'</div>'+(extra||'')+grid(st,o)+'<div class="acts">'+acts+'</div></div>'}
+    h+=tablet(ext(base,{Lisbonne:['good','Bleu']}),{key:1},MV,'<span>⏱ <b>1:19</b></span><span>au tour de <b style="color:'+T.Bleu+'">Bleu</b></span><span>bonnes 3/7</span><span>intrus 1/3</span><span>Rouge éliminée</span>','<div class="zoomnote">✓ <b>Lisbonne</b> — bonne réponse, Bleu +2</div>','<button class="b-ok">Continuer →</button>');
+    h+=tablet(s1,{key:1,hidden:1},MR,'<span>⏱ <b>1:10</b></span><span>au tour de <b style="color:'+T.Bleu+'">Bleu</b></span>','<div class="sertab"><span style="color:'+T.Rouge+'">Rouge série 0 · MAX 4</span><span style="color:'+T.Bleu+'"><b>Bleu série 3/7 · 6 pts · MAX 6</b></span><span style="color:'+T.Vert+'">Vert série 0 · MAX 2</span></div>','<button class="b-off">Continuer →</button>');
+    h+='</div><p class="note">L\'animateur voit toujours les textes et la clé (✗ discret), même en face cachée (cards encore retournées sur la TV : coordonnées + texte en petit). Il peut désigner à la place d\'une équipe (touche une card) : le verdict est immédiat. Un seul bouton, <b>Continuer →</b>, actif quand un verdict est affiché (passage de main, RAZ éventuelle, fin de manche). Avec la RAZ : série et MAX de chaque équipe.</p>';
+
+    /* ---- régie ---- */
+    h+='<h3>Page Jeu de la régie (<code>/admin</code>) — organisation commune à tous les types</h3>';
+    h+='<div class="admin"><div class="col">Colonne gauche : commandes et questions (inchangée).<br><br><b>Préparation</b> : sélecteur d\'équipes de MEMOTION réutilisé — « 🕵️ INTRUS · Tant que je gagne · RAZ · face cachée », chips numérotées (ordre de passage).</div>'+
+      '<div class="col c"><b>Chronomètre</b> (composant commun) <span class="rtimer">1:10</span> · <b>aperçu TV</b> (cards cliquables : la régie peut désigner, verdict immédiat)<br><br><b>Panneau INTRUS</b> — au tour de <b style="color:'+T.Bleu+'">Bleu</b> · RAZ · face cachée<div class="sertab"><span style="color:'+T.Rouge+'">Rouge : série 0 · MAX 4</span><span style="color:'+T.Bleu+'"><b>Bleu : série 3/7 (6) · MAX 6</b></span><span style="color:'+T.Vert+'">Vert : série 0 · MAX 2</span></div><div class="keylist">'+
+      ITEMS.map(function(n){var s=s1[n];return '<div><span>'+coord(n)+' '+(WRONG[n]?'✗ ':'✓ ')+(IMG[n]?IMG[n]+' ':'')+n+'</span><span>'+(s?'série · '+s[1]:'🂠')+'</span></div>'}).join('')+
+      '</div><div class="btnrow"><span style="background:#16a34a">Continuer →</span><span style="background:#b91c1c">Terminer la manche</span></div><p class="note">Sans RAZ : compteurs bonnes / intrus à la place des séries.</p></div>'+
+      '<div class="col">Colonne droite : équipes et attribution (inchangée). Les points sont crédités par le serveur à chaque verdict (avec RAZ : à chaque nouveau MAX) ; la correction manuelle existante reste possible.</div></div>';
+    return h;
+  }
+  [].slice.call(document.querySelectorAll('section.panel')).forEach(function(s){s.querySelector('.mount').innerHTML=render(s.dataset.proposition)});
+})();
+</script>
+</body>
+</html>
