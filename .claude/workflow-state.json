@@ -5,23 +5,55 @@
   "branch": "milestone/v14.0.0",
   "version": "14.0.0",
   "started_at": "2026-12-29T11:00:00Z",
-  "updated_at": "2026-12-29T18:10:00Z",
+  "updated_at": "2026-12-29T19:55:00Z",
   "cycles": 0,
-  "issue_nums": [332],
+  "issue_nums": [
+    332,
+    333,
+    334
+  ],
   "milestone_num": 50,
   "plan": ".claude/workflow/plan-14.0.0.md",
   "cadrage": {
     "intensite": "complet",
-    "test_writer": true, "review": true, "qualif": true, "doc": "agent", "lot_autonomy": true,
-    "team": ["dev-backend", "dev-frontend", "test-writer", "code-reviewer", "qa", "doc-updater"],
+    "test_writer": true,
+    "review": true,
+    "qualif": true,
+    "doc": "agent",
+    "lot_autonomy": true,
+    "team": [
+      "dev-backend",
+      "dev-frontend",
+      "test-writer",
+      "code-reviewer",
+      "qa",
+      "doc-updater"
+    ],
     "valide": "GATE 2"
   },
   "lots": {
     "current": "LOT-1",
     "items": {
-      "LOT-1": { "status": "pending", "issues": ["<issue refactor — à renseigner>"] },
-      "LOT-2": { "status": "pending", "issues": [332] },
-      "LOT-3": { "status": "pending", "issues": ["<issue IA — à renseigner>"], "valid_humaine": true }
+      "LOT-1": {
+        "status": "in_progress",
+        "issues": [
+          333
+        ],
+        "phase": "dev"
+      },
+      "LOT-2": {
+        "status": "pending",
+        "issues": [
+          332
+        ]
+      },
+      "LOT-3": {
+        "status": "pending",
+        "issues": [
+          334
+        ],
+        "valid_humaine": true
+      }
     }
   },
   "mockups": {
@@ -29,7 +61,17 @@
     "M2": "docs/mockup/v14.0.0/ui/admin_question_editor__intrus.html"
   },
   "phases": {
-    "clarification": { "status": "completed", "skipped": false },
-    "plan": { "status": "completed", "report": "_work/reports/plan-20261229-111041-v14.0.0-r5.md", "timestamp": "2026-12-29T18:10:00Z" }
+    "clarification": {
+      "status": "completed",
+      "skipped": false
+    },
+    "plan": {
+      "status": "completed",
+      "report": "_work/reports/plan-20261229-111041-v14.0.0-r5.md",
+      "timestamp": "2026-12-29T18:10:00Z"
+    },
+    "dev": {
+      "status": "in_progress"
+    }
   }
 }
