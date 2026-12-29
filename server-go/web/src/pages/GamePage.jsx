@@ -19,6 +19,7 @@ import {
   showSoundRow as showSoundRowRule,
 } from '../utils/phaseRules'
 import { isTeamReady, prepareWaitReasons } from '../utils/prepareWaitReason'
+import ParticipatingTeamsSelector from '../components/ParticipatingTeamsSelector'
 import {
   calcQcmPenalty,
   calcQcmTeamAward,
@@ -1158,59 +1159,16 @@ export default function GamePage() {
           const motionMode = gameState.question?.MOTION_MODE
           const isSolo = !motionMode || motionMode === 'SOLO'
           const teamsWithBuzzers = sortedTeams.filter(t => t.buzzers && t.buzzers.length > 0)
-          const selected = teamsWithBuzzers.filter(t => selectedMotionTeams.includes(t.name))
-          const available = teamsWithBuzzers.filter(t => !selectedMotionTeams.includes(t.name))
-          // #172/C2 — même motif d'attente que MEMORY (voir bloc ci-dessus).
-          // Évolution UX (retour QUALIF v11.1.0.5 puis v11.1.0.6,
-          // #219/#236/#237) — `prepareWaitReasons` (pluriel) renvoie TOUS les
-          // motifs actifs simultanément (ex. buzzers ET son indisponible en
-          // même temps), un par ligne (WaitReasonLines, sous le libellé de mode).
           const waitReasons = prepareWaitReasons(gameState.phase, gameState.question, teamsWithBuzzers, gameState)
           return (
-            <div className={`memory-team-selector ${isSolo ? 'solo-mode' : 'multi-mode'}`}>
-              <div className="memory-selector-label">
-                🃏 MEMOTION · {isSolo ? 'Mode SOLO' : motionMode === 'CHACUN_SON_TOUR' ? 'Chacun son tour' : 'Tant que je gagne'}
-              </div>
-              <WaitReasonLines reasons={waitReasons} />
-              <div className="memory-chips-row">
-                {selected.map((team, idx) => {
-                  const teamColor = getRgbColor(team.COLOR)
-                  return (
-                    <div
-                      key={team.name}
-                      className={`memory-team-chip selected${isSolo ? ' solo-active' : ''}`}
-                      style={{ backgroundColor: teamColor, '--team-color': teamColor }}
-                      onClick={!isSolo ? () => toggleMotionTeam(team.name) : undefined}
-                      title={!isSolo ? 'Cliquer pour retirer' : undefined}
-                    >
-                      {!isSolo && <span className="chip-order">{idx + 1}</span>}
-                      <span className="chip-name">{team.name}</span>
-                      {!isSolo && <span className="chip-action">×</span>}
-                    </div>
-                  )
-                })}
-                {selected.length > 0 && available.length > 0 && (
-                  <span className="memory-chips-divider">|</span>
-                )}
-                {available.map(team => {
-                  const teamColor = getRgbColor(team.COLOR)
-                  // #172/C1 (arbitrage H) — même traitement que MEMORY.
-                  const notReady = !isTeamReady(team)
-                  return (
-                    <div
-                      key={team.name}
-                      className={`memory-team-chip available${notReady ? ' not-ready' : ''}`}
-                      style={{ backgroundColor: teamColor, '--team-color': teamColor }}
-                      onClick={notReady ? undefined : () => toggleMotionTeam(team.name)}
-                      title={notReady ? 'Buzzer(s) non prêt(s)' : 'Cliquer pour ajouter'}
-                    >
-                      <span className="chip-name">{team.name}</span>
-                      {!notReady && <span className="chip-action">+</span>}
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
+            <ParticipatingTeamsSelector
+              label={`🃏 MEMOTION · ${isSolo ? 'Mode SOLO' : motionMode === 'CHACUN_SON_TOUR' ? 'Chacun son tour' : 'Tant que je gagne'}`}
+              isSolo={isSolo}
+              teams={teamsWithBuzzers}
+              selectedNames={selectedMotionTeams}
+              onToggle={toggleMotionTeam}
+              waitReasons={waitReasons}
+            />
           )
         })()}
 
