@@ -564,6 +564,34 @@ Fichiers : `components/cards/MotionCardGrid.jsx`, `components/cards/MotionCardTi
 
 **`AnimMotionGrid` paramétrée** — accepte optionnellement `cards` (normalisées), `hud` ([{key, value, turn?}]) et `canSelect`. Sans `cards`, il dérive les cartes des props historiques (`question`, `subphase`, `cardStates`, `cardTeams`, `teams`…) via l'adaptateur MEMOTION : comportement et classes `.anim-motion-*` inchangés.
 
+### `ParticipatingTeamsSelector` — sélecteur d'équipes participantes MEMOTION (v14.0.0, #333)
+
+Fichier : `components/ParticipatingTeamsSelector.jsx` (nouveau). Extrait du bloc MEMOTION de `GamePage.jsx` (LOT-1), DOM et classes inchangés (`memory-team-selector`, `memory-team-chip`…). Sert MEMOTION aujourd'hui ; réutilisable pour INTRUS.
+
+**Props** :
+- `label` : libellé complet (ex. `🃏 MEMOTION · Mode SOLO`)
+- `isSolo` : mode SOLO — pas d'ordre ni de retrait (classe `solo-mode`, chip `solo-active`)
+- `teams` : équipes avec buzzers, déjà triées
+- `selectedNames` : noms sélectionnés, dans l'ordre de jeu
+- `onToggle(name)` : ajout / retrait d'une équipe
+- `waitReasons` : motifs d'attente (`prepareWaitReasons`), affichés via `WaitReasonLines`
+
+**Comportement** : les équipes sélectionnées sont en chips numérotés (cliquables pour retirer, sauf en SOLO) ; les autres sont disponibles en `+` ; une équipe non prête (`isTeamReady`) est grisée (`not-ready`) et non sélectionnable.
+
+**Usage** : `GamePage.jsx`, bloc de sélection MEMOTION (`label` = « 🃏 MEMOTION · … »).
+
+### `WaitReasonLines` — motifs de blocage, une ligne par motif (v11.1.0.6, #172/C2 ; partagé en v14.0.0, #333)
+
+Fichier : `components/WaitReasonLines.jsx`. Affiche la liste des motifs de blocage de `prepareWaitReasons` (plusieurs motifs possibles à la fois : buzzers, participants, son), un par `<li>`. Ne rend rien si la liste est vide.
+
+**Props** :
+- `reasons` : tableau de chaînes
+- `className` (optionnel, défaut `''`) : classe propre à l'appelant, ajoutée à `.wait-reason-list`
+
+**Usages** :
+- `GamePage.jsx` : bloc de sélection d'équipes MEMORY et bloc RAFALE (sous le libellé de mode, sans `className`) ; bloc de démarrage avec `className="start-wait-reason"`
+- `ParticipatingTeamsSelector.jsx` : sous le libellé `label` (sans `className`) — donc MEMOTION passe par ce composant
+
 ### `utils/motionRules.js` — matrice des gestes MEMOTION (v6.2.0+, #160)
 
 Fichier : `web/src/utils/motionRules.js` (nouveau). Source unique des gestes de L2 en MEMOTION, sur le modèle philosophique de `phaseRules.js` : le composant ne réécrit jamais une condition localement.
