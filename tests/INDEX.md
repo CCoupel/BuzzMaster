@@ -350,3 +350,5 @@
 | server-go/web/src/components/intrus/IntrusEditor.332.test.jsx | unit | admin-game | #332 éditeur INTRUS (M2 A) : compteurs, lignes, refus sur la ligne, modes/affichage, RAZ grisée hors Tant que je gagne, pénalité grisée avec la RAZ, aperçu | feature | |
 | server-go/web/src/utils/imageResize.332.test.js | unit | admin-game | #332 redimensionnement 1280 px / 2 Mo des images de propositions | feature | |
 | server-go/web/src/utils/intrus.meta.332.test.js | unit | admin-game, anim | #332 questionTypeMeta INTRUS, règle d'équipes (prepareWaitReason), libellé du bruitage perdu | feature | |
+| server-go/internal/game/intrus_validate_332_test.go | unit | game-engine | #332 règles de contenu INTRUS §3.1 (nombre, longueur, doublons, intrus, mode, affichage, mémorisation, RAZ), attribution des ID, accesseurs (TIME, pénalité, mode) | feature | |
+| server-go/internal/server/intrus_upload_332_test.go | integration | http | #332 POST /questions INTRUS : persistance de tous les champs, refus par code (400, rien sur disque), tolérances TIME / pénalité, images (extension, 2 Mo, préfixe, conservation, retrait), champs ignorés hors INTRUS | feature | critical |
