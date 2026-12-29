@@ -108,7 +108,9 @@ func readQuestion(t *testing.T, dataDir, id string) map[string]interface{} {
 	return m
 }
 
-func pngBytes(n int) []byte { return append([]byte("\x89PNG\r\n\x1a\n"), bytes.Repeat([]byte{0}, n)...) }
+func pngBytes(n int) []byte {
+	return append([]byte("\x89PNG\r\n\x1a\n"), bytes.Repeat([]byte{0}, n)...)
+}
 
 func TestIntrusUpload_PersistsAllFields(t *testing.T) {
 	s, dataDir := newIntrusServer(t)
