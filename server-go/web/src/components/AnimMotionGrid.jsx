@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
-import { getMotionGridCols, getMotionCardCoord, isMotionSecretMode } from '../utils/motionGrid'
+import { getMotionGridCols } from '../utils/motionGrid'
 import { getRgbColor } from '../utils/colorUtils'
+import { buildMemotionCards, buildMemotionHud } from '../utils/memotionCardsView'
 import './AnimMotionGrid.css'
 
 /**
@@ -27,6 +28,14 @@ import './AnimMotionGrid.css'
  * `MEMOTION_SELECT` (via le hook) — le serveur décide de tout le reste
  * (passage en `SELECTED`, etc.), qui arrive comme un UPDATE ordinaire.
  *
+ * LOT-1 (#333) — paramétrée : accepte des cards normalisées (`cards`, `hud`,
+ * `canSelect`) réutilisables par INTRUS ; sans `cards`, l'adaptateur MEMOTION
+ * (`utils/memotionCardsView.js`) les dérive des props historiques ci-dessous.
+ * Rendu et classes `.anim-motion-*` inchangés.
+ *
+ * @param {Object[]} [props.cards] - cards normalisées {id,title,footer,state,teamLabel,teamColor,coord}
+ * @param {Object[]} [props.hud] - [{key,value,turn?}]
+ * @param {boolean|Function} [props.canSelect] - bool ou (card) => bool (cards normalisées)
  * @param {Object} props
  * @param {Object|null} props.question - gameState.question (question MEMOTION)
  * @param {string} props.phase - gameState.phase
@@ -48,79 +57,78 @@ export default function AnimMotionGrid({
   selectedId,
   teams,
   onSelect,
+  cards: cardsProp,
+  hud: hudProp,
+  canSelect: canSelectProp,
 }) {
-  const motionCards = question?.MOTION_CARDS || []
-  const cols = useMemo(() => getMotionGridCols(motionCards.length), [motionCards.length])
-  const isSecretMode = isMotionSecretMode(question)
-  // Coordonnée-seule (sans thème ni étoiles, la difficulté trahirait la
-  // carte) UNIQUEMENT en GRID — en MEMORIZE, les joueurs mémorisent encore
-  // le thème, la coordonnée n'a pas de sens tant que la manche n'y est pas.
-  // Verbatim PlayerDisplay.jsx:2106 (`isSecretMode && subphase === 'GRID'`).
-  const showCoordOnly = isSecretMode && subphase === 'GRID'
+  const legacy = !cardsProp
+  const cards = useMemo(() => cardsProp || buildMemotionCards({
+    question,
+    subphase,
+    cardStates,
+    cardTeams,
+    getTeamColor: name => (teams?.[name]?.COLOR ? getRgbColor(teams[name].COLOR) : null),
+  }), [cardsProp, question, subphase, cardStates, cardTeams, teams])
+  const cols = useMemo(() => getMotionGridCols(cards.length), [cards.length])
 
-  if (motionCards.length === 0) return null
+  if (cards.length === 0) return null
 
-  const doneCount = motionCards.filter(c => (cardStates?.[c.ID] || 'UNPLAYED') === 'DONE').length
+  const hud = hudProp || buildMemotionHud({ cards, currentTeam, phase })
+  const canClickFor = card => {
+    if (card.state === 'DONE') return false
+    if (typeof canSelectProp === 'function') return !!canSelectProp(card)
+    if (canSelectProp !== undefined) return !!canSelectProp
+    return legacy && subphase === 'GRID' && phase === 'STARTED'
+  }
 
   return (
     <div className="anim-motion">
       {/* F4 — bandeau de compteurs : équipe au tour + cartes jouées/total. */}
       <div className="anim-motion-hud">
-        {currentTeam && phase === 'STARTED' && (
-          <span className="anim-motion-hud-chip anim-motion-hud-turn">
-            <span className="anim-motion-hud-key">au tour de</span>
-            <span className="anim-motion-hud-value">{currentTeam}</span>
+        {hud.map(chip => (
+          <span key={chip.key} className={`anim-motion-hud-chip${chip.turn ? ' anim-motion-hud-turn' : ''}`}>
+            <span className="anim-motion-hud-key">{chip.key}</span>
+            <span className="anim-motion-hud-value">{chip.value}</span>
           </span>
-        )}
-        <span className="anim-motion-hud-chip">
-          <span className="anim-motion-hud-key">cartes</span>
-          <span className="anim-motion-hud-value">{doneCount}/{motionCards.length}</span>
-        </span>
+        ))}
       </div>
 
       <div
         className="anim-motion-grid"
         style={{ '--anim-motion-cols': cols }}
       >
-        {motionCards.map((card, index) => {
-          const state = cardStates?.[card.ID] || 'UNPLAYED'
-          const isDone = state === 'DONE'
-          const winnerTeam = isDone ? (cardTeams?.[card.ID] || '') : ''
-          const winnerColor = winnerTeam && teams?.[winnerTeam]?.COLOR
-            ? getRgbColor(teams[winnerTeam].COLOR)
-            : null
-          const canClick = !isDone && subphase === 'GRID' && phase === 'STARTED'
-          const diff = card.DIFFICULTY || 1
-          const coord = getMotionCardCoord(index, cols)
-
+        {cards.map((card, index) => {
+          const isDone = card.state === 'DONE'
+          const canClick = canClickFor(card)
           const stateClass = isDone
             ? 'anim-motion-card-done'
             : (canClick ? 'anim-motion-card-active' : 'anim-motion-card-inert')
+          const showCoordOnly = !isDone && !!card.coord
 
           return (
             <button
-              key={card.ID}
+              key={card.id}
               type="button"
               className={`anim-motion-card ${stateClass}`}
               disabled={!canClick}
-              onClick={() => canClick && onSelect(card.ID)}
+              onClick={() => canClick && onSelect(card.id)}
               // Toujours renseignée sur DONE, même sans gagnant : repli sur
               // un neutre plutôt qu'une couleur d'équipe (aucune équipe à
               // colorer si personne n'a gagné).
-              style={isDone ? { '--anim-motion-winner-color': winnerColor || '#4b4368' } : undefined}
-              aria-label={showCoordOnly ? `Carte ${coord}` : (card.RECTO_THEME || `Carte ${index + 1}`)}
+              style={isDone ? { '--anim-motion-winner-color': card.teamColor || '#4b4368' } : undefined}
+              aria-label={showCoordOnly ? `Carte ${card.coord}` : (card.title || `Carte ${index + 1}`)}
             >
               {isDone ? (
                 <>
-                  <span className="anim-motion-card-title">{card.RECTO_THEME}</span>
-                  <span className="anim-motion-card-team">{winnerTeam ? `${winnerTeam} ✓` : 'PERSONNE –'}</span>
+                  <span className="anim-motion-card-title">{card.title}</span>
+                  <span className="anim-motion-card-team">{card.teamLabel ? `${card.teamLabel} ✓` : 'PERSONNE –'}</span>
                 </>
               ) : showCoordOnly ? (
-                <span className="anim-motion-card-coord">{coord}</span>
+                <span className="anim-motion-card-coord">{card.coord}</span>
               ) : (
                 <>
-                  <span className="anim-motion-card-title">{card.RECTO_THEME}</span>
-                  <span className="anim-motion-card-stars">{'★'.repeat(diff)}</span>
+                  <span className="anim-motion-card-title">{card.title}</span>
+                  <span className="anim-motion-card-stars">{card.footer}</span>
                 </>
               )}
             </button>

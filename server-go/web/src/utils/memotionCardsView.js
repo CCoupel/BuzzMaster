@@ -38,3 +38,11 @@ export function buildMemotionCards({
     }
   })
 }
+
+/** Bandeau HUD /anim MEMOTION : équipe au tour (STARTED) + cartes jouées/total. */
+export function buildMemotionHud({ cards, currentTeam, phase }) {
+  const hud = []
+  if (currentTeam && phase === 'STARTED') hud.push({ key: 'au tour de', value: currentTeam, turn: true })
+  hud.push({ key: 'cartes', value: `${cards.filter(c => c.state === 'DONE').length}/${cards.length}` })
+  return hud
+}
