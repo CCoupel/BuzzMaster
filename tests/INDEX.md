@@ -360,3 +360,4 @@
 | server-go/web/src/utils/intrusCardsView.332.test.js | unit | admin-game, anim, tv | #332 adaptateur INTRUS → cards : faces good / wrong / missgood / misswrong / dos HIDDEN, clé réservée, clic réservé (canSelect), bandeau, HUD, séries | feature | |
 | server-go/web/src/components/intrus/IntrusTvGrid.332.test.jsx | unit | tv, player | #332 IntrusTvGrid : désignation réservée à l'équipe qui a la main / aperçu régie, bandeau, compteurs, MAX en RAZ, aucune fuite | feature | |
 | server-go/web/src/components/intrus/IntrusPanel.332.test.jsx | unit | admin-game | #332 IntrusPanel régie : clé ✓/✗, Continuer / Terminer, désignation, séries MAX | feature | |
+| server-go/internal/server/intrus_upload_ids_332_test.go | integration | http | #332 upload INTRUS : ID de proposition hostile (INTRUS_ITEM_ID_INVALID, rien sur disque), ID vide / 32 car. admis, doublon, rollback des images sur refus tardif (création et édition), IMAGE conservée inexistante | feature | critical |
