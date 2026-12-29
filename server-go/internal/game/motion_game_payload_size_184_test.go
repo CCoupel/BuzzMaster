@@ -288,12 +288,12 @@ func Test184_GamePayload_MotionActiveAbsoluteBound_RAFALE(t *testing.T) {
 // conditions réelles de jeu (quiz nommé, thème, notes, arrière-plans, équipes
 // avec scores…), tous des champs de GameState sans rapport avec #184 et
 // laissés à leur valeur zéro ici pour isoler spécifiquement le coût
-// attribuable à MEMOTION. Mesuré ici : ~4,5 Ko pour le pire cas réel (20
-// cartes, 5 DONE + 1 active). La borne (8 Ko, ~76% de marge au-dessus du
-// mesuré) valide la revendication de R1 sans chasser la valeur ~11 Ko
-// documentée, qui inclut des champs hors périmètre — tout en détectant
-// loudly une régression qui ferait exploser la charge utile (ex: un futur
-// champ indexé par carte).
+// attribuable à MEMOTION. Mesuré ici : 8 195 octets pour le pire cas réel
+// (20 cartes, 5 DONE + 1 active), borne 8 704. Depuis v14.0.0 (#332) le nœud
+// porte 14 champs INTRUS_* sans `omitempty` (règle du projet : jamais
+// d'omission sur GameState), soit 455 octets au repos, y compris pour une
+// manche MEMOTION. La borne est un garde contre l'explosion du nœud GAME
+// (ex: un futur champ indexé par carte), pas une limite de transport.
 func Test184_GamePayload_GAMENode_MEMOTIONRoundInProgress_Bound(t *testing.T) {
 	q := loadFixtureQuestion184GamePayload(t, "85") // 20 cartes — le pire cas réel
 	e := NewEngine()
