@@ -1,6 +1,36 @@
 # Changelog des Contrats API
 
 ---
+## [20261229-a] — v14.0.0 — Nouveau type de jeu INTRUS (#332 + génération IA, contrat avant implémentation)
+
+`intrus.md` (nouveau, **révision 5** après les corrections du GATE 2) ; `question-types.md` §7 (ligne du registre).
+**Aucun BREAKING** : tous les ajouts sont des champs, valeurs ou variantes nouveaux, et les clients existants ignorent
+les champs inconnus.
+- **[NEW]** `QuestionType` `INTRUS` : champs de question `INTRUS_ITEMS` (`ID`, `TEXT`, `IMAGE` facultative),
+  `INTRUS_WRONG` (secret), `INTRUS_MODE`, `INTRUS_DISPLAY` (`VISIBLE` | `HIDDEN`, mode d'affichage de la grille),
+  `INTRUS_MEMORIZE_DURATION`, `INTRUS_SUDDEN_DEATH`, `INTRUS_RESET`, `INTRUS_WRONG_PENALTY` ; réutilise `QUESTION` (thème), `CATEGORY`, `POINTS` et `TIME` (chronomètre global de manche).
+- **[NEW]** `POST /questions` : champs multipart `intrus_items`, `intrus_wrong`, `intrus_mode`, `intrus_display`,
+  `intrus_memorize_duration`,
+  `intrus_sudden_death`, `intrus_reset`, `intrus_wrong_penalty` et fichiers `intrus_item_image_<index>` (type INTRUS
+  seulement), avec les refus `INTRUS_ITEM_COUNT`, `INTRUS_ITEM_LENGTH`, `INTRUS_ITEM_DUPLICATE`, `INTRUS_WRONG_COUNT`,
+  `INTRUS_MODE_INVALID`, `INTRUS_DISPLAY_INVALID`, `INTRUS_MEMORIZE_INVALID`, `INTRUS_RESET_MODE` (RAZ hors Tant que je
+  gagne) et `INTRUS_IMAGE_INVALID`.
+- **[NEW]** Champs `GameState` (jamais `omitempty`, non persistés) : `INTRUS_SUBPHASE` (dont `MEMORIZE`), `INTRUS_ORDER`, `INTRUS_SELECTED`,
+  `INTRUS_CARD_STATES`, `INTRUS_CARD_TEAMS`, `INTRUS_CURRENT_TEAM`, `INTRUS_CURRENT_TEAM_COLOR`,
+  `INTRUS_PARTICIPATING_TEAMS`, `INTRUS_ELIMINATED_TEAMS`, `INTRUS_LAST_RESULT`, `INTRUS_COUNTS`,
+  `INTRUS_TEAM_SERIES` (série et MAX par équipe, option RAZ en Tant que je gagne), `INTRUS_WINNERS`, `INTRUS_END_REASON` (dont
+  `TEAM_COMPLETED` et `TIME_UP`).
+- **[NEW]** Actions WebSocket entrantes : `INTRUS_SET_TEAMS` (admin), `INTRUS_SELECT` (TV, VPlayer, anim ; verdict
+  immédiat), `INTRUS_CONTINUE` (admin, anim) ; refus par l'`ACTION_REFUSED` existant
+  (`NOT_YOUR_TURN`, `TEAM_ELIMINATED`, `ITEM_ALREADY_PLAYED`…).
+- **[CHANGED]** `SecretQuestionFields` : ajout de `INTRUS_WRONG` (retiré pour la TV et les tablettes, conservé pour l'admin
+  et l'anim). Le retrait des autres champs est inchangé.
+- **[CHANGED]** Chronomètre global : son expiration, pour une question INTRUS, fait l'arrêt puis la révélation dans la même
+  action (`INTRUS_END_REASON = TIME_UP`, patron `PICTO_FOUND`). Comportement inchangé pour les autres types.
+- **[NEW]** (LOT-3) `POST /api/generate-questions` : clé `INTRUS` acceptée dans `distribution` ; variante `INTRUS` du
+  schéma de sortie (`INTRUS_ITEMS` = `[{ TEXT, WRONG }]`), présente seulement si INTRUS est demandé (`intrus.md` §11).
+
+---
 ## [20261129-b] — v13.1.1 — Tablette Roue : zones générales (#329, documentation)
 
 `roue.md` §12, ligne « Tablettes ». **Aucun BREAKING**, documentation seule (aucune donnée ni action nouvelle).

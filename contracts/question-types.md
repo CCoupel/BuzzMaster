@@ -585,6 +585,7 @@ type TypeDescriptor struct {
 | `ENTRACTE` | — | ❌ — décision utilisateur, voir §7.4 | ❌ — aucune interaction |
 | `ROUE` **(#144/#145, v12.0.0)** | — (texte seul, `contracts/roue.md` §3) | ❌ — hors périmètre v12.0 | ❌ — arrêt de la roue par l'action `BUTTON` existante ; lettres et réponse jugées par l'admin |
 | `PICTO` **(#191, v13.0.0, LOT-1)** | — (texte seul, `contracts/picto.md` §4 ; `OwnedFields` = `PICTO_WORDS`) | ❌ — une manche demande un dessinateur et un relais | ✅ — `PICTO_STROKES` (VJoueur dessinateur) |
+| `INTRUS` **(#332, v14.0.0)** | — (`MediaSlots = nil` : image facultative **par proposition**, en nombre variable, comme les paires MEMORY — `contracts/intrus.md` §3.3) | ❌ — une grille de propositions dans une carte de grille n'a pas de sens (profondeur) | ✅ — `INTRUS_SELECT` (VJoueur de l'équipe qui a la main) |
 
 Un registre **en dur et exhaustif**. Pas de DSL, pas d'architecture à plugins — décision explicite
 de #184 (hors portée : « toute abstraction spéculative pour des types qui n'existent pas encore »).
