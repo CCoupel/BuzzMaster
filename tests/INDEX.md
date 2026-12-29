@@ -357,3 +357,5 @@
 | server-go/internal/server/inbound_allowlist_intrus_332_test.go | unit | http | #332 liste blanche entrante des 3 actions INTRUS par type de client | feature | |
 | server-go/cmd/server/intrus_wire_332_test.go | integration | websocket | #332 INTRUS sur WebSocket réelle : INTRUS_WRONG absent TV / tablettes sur tout le fan-out, équipe tirée de la connexion, ACTION_REFUSED à l'émetteur seul, droits de conduite, LAUNCH_LOCK (tablette exemptée) | feature | critical |
 | server-go/internal/led/intrus_led_332_test.go | unit | game-engine | #332 LED INTRUS : main SOLID, autres DIM, pause, arrêt / révélation, sans équipe, VJoueurs non pilotés | feature | |
+| server-go/web/src/utils/intrusCardsView.332.test.js | unit | admin-game, anim, tv | #332 adaptateur INTRUS → cards : faces good / wrong / missgood / misswrong / dos HIDDEN, clé réservée, clic réservé (canSelect), bandeau, HUD, séries | feature | |
+| server-go/web/src/components/intrus/IntrusTvGrid.332.test.jsx | unit | tv, player | #332 IntrusTvGrid : désignation réservée à l'équipe qui a la main / aperçu régie, bandeau, compteurs, MAX en RAZ, aucune fuite | feature | |
