@@ -331,7 +331,9 @@ func Test184_GamePayload_GAMENode_MEMOTIONRoundInProgress_Bound(t *testing.T) {
 		t.Fatalf("marshal GameState (nœud GAME) : %v", err)
 	}
 
-	const boundBytes = 8 * 1024 // 8 Ko — voir justification dans le commentaire de la fonction
+	// v14.0.0 (#332): 8 Ko → 8,5 Ko. Les 14 champs INTRUS_* de GameState (noms imposés par contracts/intrus.md, pas
+	// d'omitempty — règle projet) coûtent 455 octets même au repos : 7 740 octets avant INTRUS, 8 195 après.
+	const boundBytes = 8704 // 8,5 Ko — voir justification dans le commentaire de la fonction et ci-dessus
 	if len(raw) > boundBytes {
 		t.Errorf("nœud GAME = %d octets pour une manche MEMOTION de 20 cartes en cours, "+
 			"attendu < %d octets (mesuré ~4,5 Ko au moment d'écrire ce test ; contracts/"+
