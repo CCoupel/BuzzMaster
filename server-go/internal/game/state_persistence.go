@@ -33,7 +33,8 @@ const persistedGameStateFormatVersion = 1
 // Explicitly NOT included, and why:
 //   - Phase, Question, Memory*, Motion* (including MotionActive — #184,
 //     B-B4, contract §5.2's "Non persisté"), ArdoiseAnswers,
-//     EnrollmentActive, ShowQRCode, Entracte (v6.5.2, #119), Picto* (v13.0.0,
+//     EnrollmentActive, ShowQRCode, Entracte (v6.5.2, #119), Intrus* (v14.0.0, #332,
+//     contracts/intrus.md §4 — "non persistés"), Picto* (v13.0.0,
 //     contracts/picto.md §5 — "jamais persistés": team/drawer/epoch/outcome of
 //     the round in progress; the words live in the question file), Rafale* (v8.0.0,
 //     #107, contracts/rafale.md §4 — "tous ces champs sont éphémères"; only

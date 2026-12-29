@@ -557,6 +557,10 @@ func NewEngine() *Engine {
 			RoueWheel: RoueWheel{Segments: []RoueSegment{}, Current: -1}, RoueAwards: map[string]int{},
 			// PICTO (v13.0.0, #192): never nil.
 			PictoTeamColor: []int{}, PictoCandidates: []PictoCandidate{}, PictoFoundWords: []string{}, PictoPassesLeft: -1,
+			// INTRUS (v14.0.0, #332): never nil, same discipline.
+			IntrusOrder: []string{}, IntrusCardStates: map[string]string{}, IntrusCardTeams: map[string]string{},
+			IntrusCurrentTeamColor: []int{}, IntrusParticipating: []string{}, IntrusEliminated: []string{},
+			IntrusTeamSeries: map[string]IntrusTeamSeries{}, IntrusWinners: []string{},
 			// Quiz metadata multi-values (v6.1.0, #137 Batch 2b): initialize
 			// empty (not nil) so JSON serializes [] (not null) before the
 			// first UPDATE_QUIZ_META (contract game-state.md §"Aucun omitempty").

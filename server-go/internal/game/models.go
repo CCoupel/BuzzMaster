@@ -182,6 +182,9 @@ const (
 	// QuestionTypeRafalePicto (v13.1.0, #318): "Rafale Picto" — one team has as many words as possible guessed
 	// within the question's TIME, with passes — contracts/picto.md §17. Same drawn round as PICTO (family).
 	QuestionTypeRafalePicto QuestionType = "RAFALE_PICTO"
+	// QuestionTypeIntrus (v14.0.0, #332): "Intrus" — find the good answers of a theme without falling on an odd
+	// one out — contracts/intrus.md.
+	QuestionTypeIntrus QuestionType = "INTRUS"
 )
 
 // KeyboardType represents the virtual keyboard layout for ARDOISE questions
@@ -445,6 +448,17 @@ type TypedContent struct {
 	RafalePictoPassCost     int      `json:"RAFALE_PICTO_PASS_COST,omitempty"`  // 0 to 100 points taken per pass; 0 = free
 	RafalePictoPassLimit    int      `json:"RAFALE_PICTO_PASS_LIMIT,omitempty"` // 0 = unlimited, 1 = a single pass
 	RafalePictoPoolEnd      string   `json:"RAFALE_PICTO_POOL_END,omitempty"`   // END (default) | LOOP
+
+	// INTRUS (v14.0.0, #332, contracts/intrus.md §3) — question host only, never nestable. INTRUS_WRONG is SECRET
+	// (SecretQuestionFields): never sent to the TV nor the tablets. Question fields: omitempty allowed.
+	IntrusItems            []IntrusItem `json:"INTRUS_ITEMS,omitempty"`             // 4 to 12 propositions
+	IntrusWrong            []string     `json:"INTRUS_WRONG,omitempty"`             // IDs of the odd ones out — SECRET
+	IntrusMode             string       `json:"INTRUS_MODE,omitempty"`              // SOLO (default) | CHACUN_SON_TOUR | TANT_QUE_JE_GAGNE
+	IntrusDisplay          string       `json:"INTRUS_DISPLAY,omitempty"`           // VISIBLE (default) | HIDDEN
+	IntrusMemorizeDuration int          `json:"INTRUS_MEMORIZE_DURATION,omitempty"` // HIDDEN only: 3..120 seconds
+	IntrusSuddenDeath      bool         `json:"INTRUS_SUDDEN_DEATH,omitempty"`
+	IntrusReset            bool         `json:"INTRUS_RESET,omitempty"`         // TANT_QUE_JE_GAGNE only
+	IntrusWrongPenalty     WrongPenalty `json:"INTRUS_WRONG_PENALTY,omitempty"` // -100..0, ignored with the reset
 }
 
 // RAFALE_PICTO_POOL_END values (contracts/picto.md §17.2).
@@ -733,6 +747,7 @@ func AllQuestionTypes() []QuestionType {
 		QuestionTypeRoue,
 		QuestionTypePicto,
 		QuestionTypeRafalePicto,
+		QuestionTypeIntrus,
 	}
 }
 
@@ -1189,6 +1204,23 @@ type GameState struct {
 	PictoPassesLeft  int      `json:"PICTO_PASSES_LEFT"`
 	PictoRoundPoints int      `json:"PICTO_ROUND_POINTS"` // suggested credit: max(0, found x POINTS - passes x cost)
 
+	// INTRUS (v14.0.0, #332, contracts/intrus.md §4) — NO omitempty, never nil, reset by Ready() / InitGame() /
+	// NEW_GAME, never persisted, never sent to the buzzers. The odd ones out (QUESTION.INTRUS_WRONG) are secret.
+	IntrusSubPhase         string                      `json:"INTRUS_SUBPHASE"`    // "" | MEMORIZE | GRID | REVEAL
+	IntrusOrder            []string                    `json:"INTRUS_ORDER"`       // display order of the IDs, shuffled at START
+	IntrusSelected         string                      `json:"INTRUS_SELECTED"`    // last designation (REVEAL), "" otherwise
+	IntrusCardStates       map[string]string           `json:"INTRUS_CARD_STATES"` // ID → UNPLAYED | GOOD | WRONG (grid in play)
+	IntrusCardTeams        map[string]string           `json:"INTRUS_CARD_TEAMS"`  // ID → team that designated it ("" = unveiled at the end)
+	IntrusCurrentTeam      string                      `json:"INTRUS_CURRENT_TEAM"`
+	IntrusCurrentTeamColor []int                       `json:"INTRUS_CURRENT_TEAM_COLOR"`
+	IntrusParticipating    []string                    `json:"INTRUS_PARTICIPATING_TEAMS"`
+	IntrusEliminated       []string                    `json:"INTRUS_ELIMINATED_TEAMS"`
+	IntrusLastResult       IntrusLastResult            `json:"INTRUS_LAST_RESULT"`
+	IntrusCounts           IntrusCounts                `json:"INTRUS_COUNTS"`
+	IntrusTeamSeries       map[string]IntrusTeamSeries `json:"INTRUS_TEAM_SERIES"` // with the reset only
+	IntrusWinners          []string                    `json:"INTRUS_WINNERS"`     // REVEALED with the reset
+	IntrusEndReason        string                      `json:"INTRUS_END_REASON"`
+
 	// Question sound (v11.1, #219, contracts/sound.md §10) — NO omitempty
 	// (project rule, CLAUDE.md): always serialized, including their zero
 	// values (IDLE/false), so a client resets cleanly between questions
@@ -1460,7 +1492,7 @@ func ParseQCMWrongPenaltyRaw(raw []byte) int {
 // PICTO, PLAYER for SPEEDY (and legacy NORMAL / unknown).
 func DefaultPointsTarget(t string) PointsTarget {
 	switch t {
-	case "QCM", "ARDOISE", "MEMORY", "MEMOTION", "RAFALE", "PICTO", "RAFALE_PICTO": // PICTO family (contracts/picto.md §7, §17): team only
+	case "QCM", "ARDOISE", "MEMORY", "MEMOTION", "RAFALE", "PICTO", "RAFALE_PICTO", "INTRUS": // PICTO family (contracts/picto.md §7, §17): team only
 		return PointsTargetTeam
 	}
 	return PointsTargetPlayer

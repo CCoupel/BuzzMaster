@@ -197,6 +197,15 @@ var questionTypeRegistry = map[QuestionType]TypeDescriptor{
 		NestableInMotionCard: false, // a round needs a drawer and a relay
 		HasPlayerInput:       true,  // PICTO_STROKES comes from a VPlayer
 	},
+	QuestionTypeIntrus: {
+		Type: QuestionTypeIntrus,
+		// CATEGORY (generic), POINTS (per good answer) and TIME (global round timer) are reused (contracts/intrus.md §3).
+		OwnedFields: []string{"INTRUS_ITEMS", "INTRUS_WRONG", "INTRUS_MODE", "INTRUS_DISPLAY", "INTRUS_MEMORIZE_DURATION",
+			"INTRUS_SUDDEN_DEATH", "INTRUS_RESET", "INTRUS_WRONG_PENALTY"},
+		MediaSlots:           nil,   // images are per proposition, in variable number (like the MEMORY pair images, #187)
+		NestableInMotionCard: false, // a round needs a grid of its own
+		HasPlayerInput:       true,  // INTRUS_SELECT comes from a VPlayer
+	},
 	QuestionTypeEntracte: {
 		Type:        QuestionTypeEntracte,
 		OwnedFields: []string{"ENTRACTE_CONFIG"},
