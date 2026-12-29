@@ -185,7 +185,7 @@ func (h *HTTPServer) applyIntrusFields(r *http.Request, questionID, questionsDir
 		if !insideDir(questionsDir, fullPath) {
 			closeAll()
 			rollback()
-			return fail(&game.IntrusInvalid{Code: game.IntrusErrItemIDInvalid, Message: "identifiant de proposition invalide"})
+			return fail(&game.IntrusInvalid{Code: game.IntrusErrImageInvalid, Message: fmt.Sprintf("le chemin de l'image de la proposition %d sort du dossier de la question", p.index+1)})
 		}
 		dst, err := os.Create(fullPath)
 		if err != nil {

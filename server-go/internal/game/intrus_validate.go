@@ -144,7 +144,7 @@ func AssignIntrusItemIDs(items []IntrusItem) *IntrusInvalid {
 			return intrusInvalid(IntrusErrItemIDInvalid, "identifiant de proposition invalide (1 à 32 caractères parmi A-Z a-z 0-9 _ -)")
 		}
 		if used[it.ID] {
-			return intrusInvalid(IntrusErrItemDuplicate, "identifiant de proposition %q en double", it.ID)
+			return intrusInvalid(IntrusErrItemIDInvalid, "identifiant de proposition %q en double", it.ID)
 		}
 		used[it.ID] = true
 	}
