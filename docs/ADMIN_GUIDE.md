@@ -3624,6 +3624,6 @@ Le serveur refuse une question invalide et affiche le code de refus sur la ligne
 
 1. Choisir les équipes participantes et leur ordre (régie). La première équipe a la main.
 2. Lancer la question. En face cachée, les propositions sont montrées pendant la mémorisation, puis retournées.
-3. L'équipe qui a la main désigne une proposition (tablette, TV ou anim). Bonne réponse : points. Intrus : pénalité, et élimination en mort subite.
+3. L'équipe qui a la main désigne une proposition (tablette de l'équipe, anim, ou aperçu TV de la régie). Bonne réponse : points. Intrus : pénalité, et élimination en mort subite.
 4. « Continuer » (anim ou régie) efface le verdict et passe la main selon le mode. Le chronomètre de manche, s'il existe, continue pendant le verdict.
-5. La manche finit quand plus rien ne reste à trouver, quand il ne reste qu'une équipe active en mort subite, au chronomètre, ou par « Terminer la manche » (régie). Avec RAZ, une équipe qui sélectionne toutes les bonnes réponses gagne immédiatement.
+5. La manche finit : sans RAZ, quand il n'y a plus de bonne réponse à trouver ou plus d'intrus à trouver ; en mort subite, quand toutes les équipes sont éliminées (en SOLO, dès le premier intrus). Une équipe active seule en mort subite continue. Elle finit aussi au chronomètre, ou par « Terminer la manche » (régie). Avec RAZ, « plus d'intrus à trouver » ne termine pas la manche. Avec RAZ, une équipe qui sélectionne toutes les bonnes réponses gagne immédiatement.

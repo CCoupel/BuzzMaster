@@ -2199,7 +2199,7 @@ Référence : `contracts/picto.md` §8, §9, §10. Aucun buzzer ne reçoit une a
 
 ## Type de jeu INTRUS — actions et champs (v14.0.0, #332)
 
-Référence : `contracts/intrus.md` §7-§8. Trois actions entrantes ajoutées ; aucune action sortante nouvelle (tout passe par les broadcasts `UPDATE` / `TIMER` existants, et les refus par `ACTION_REFUSED`).
+Référence : `contracts/intrus.md` §7-§8. Trois actions entrantes ajoutées ; aucune action sortante nouvelle (tout passe par les broadcasts `UPDATE` / `UPDATE_TIMER` existants, et les refus par `ACTION_REFUSED`).
 
 ### Liste blanche (`inbound_allowlist.go`)
 
@@ -2230,4 +2230,4 @@ Tous présents, jamais `omitempty`, non persistés : `INTRUS_SUBPHASE`, `INTRUS_
 
 ### Confidentialité de `INTRUS_WRONG`
 
-`INTRUS_WRONG` (la liste des intrus) est ajouté à `SecretQuestionFields`. Il est retiré des messages envoyés à la TV et aux tablettes (chemin TV, chemin VPlayer individualisé, état initial `HELLO` / reconnexion) et conservé pour l'admin et l'anim. `INTRUS_CARD_STATES` ne contient `GOOD` / `WRONG` qu'après désignation ; `INTRUS_COUNTS` ne compte que des verdicts révélés.
+`INTRUS_WRONG` (la liste des intrus) est ajouté à `SecretQuestionFields`. Il est retiré des messages envoyés à la TV et aux tablettes (chemin TV, chemin VPlayer individualisé, état initial `HELLO` / reconnexion) et conservé pour l'admin et l'anim. `INTRUS_CARD_STATES` ne contient `GOOD` / `WRONG` qu'après désignation ou, en fin de manche, après dévoilement (les propositions non jouées sont alors dévoilées, équipe vide) ; `INTRUS_COUNTS` ne compte que des verdicts révélés.
