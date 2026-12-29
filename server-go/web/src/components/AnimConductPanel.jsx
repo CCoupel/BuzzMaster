@@ -23,6 +23,7 @@ import './AnimConductPanel.css'
 import AnimRoue from './roue/AnimRoue'
 import AnimPicto from './picto/AnimPicto'
 import { isPictoFamily } from '../utils/pictoFamily'
+import AnimIntrus from './intrus/AnimIntrus'
 
 // L1 — cinq emplacements FIXES (#166/F5) : la liste ne varie jamais dans
 // son nombre d'entrées, seul l'état de chaque bouton varie par phase.
@@ -237,6 +238,8 @@ export default function AnimConductPanel({
   const isRoue = question?.TYPE === 'ROUE'
   // PICTO (v13.0.0, #192/#193, maquette M1) — panneau dédié en L3 (préparation, dessin en direct), aucun geste de mode en L2
   const isPicto = isPictoFamily(question?.TYPE)
+  // INTRUS (v14.0.0, #332, maquette M1 B) — panneau dédié en L3 (grille de cards + « Continuer »), aucun geste de mode en L2
+  const isIntrus = question?.TYPE === 'INTRUS'
   // #219 (v11.1) — SPEEDY/QCM/ARDOISE porteurs d'un son : occupe L2 comme
   // MEMOTION/RAFALE ci-dessus, mais par PRÉSENCE d'un son plutôt que par
   // TYPE (le champ est structurellement commun à tous les types, plan
@@ -411,7 +414,7 @@ export default function AnimConductPanel({
               onValidate={onRafaleValidate}
               onInvalidate={onRafaleInvalidate}
             />
-          ) : (isRoue || isPicto) ? null : showSound ? (
+          ) : (isRoue || isPicto || isIntrus) ? null : showSound ? (
             <AnimSoundActions soundState={soundState} onCommand={onQuestionSound} />
           ) : (
             <div className="anim-conduct-reserved">{modeGestureText}</div>
@@ -478,6 +481,8 @@ export default function AnimConductPanel({
             <AnimRoue />
           ) : isPicto ? (
             <AnimPicto />
+          ) : isIntrus ? (
+            <AnimIntrus />
           ) : (
             <div className="anim-conduct-reserved">Aucun élément spécifique à cette question</div>
           )}

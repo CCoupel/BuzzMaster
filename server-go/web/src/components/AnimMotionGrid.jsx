@@ -98,8 +98,11 @@ export default function AnimMotionGrid({
         style={{ '--anim-motion-cols': cols }}
       >
         {cards.map((card, index) => {
-          const isDone = card.state === 'DONE'
+          // INTRUS (v14.0.0, #332) : `card.face` renseigné — états GOOD/WRONG = cards jouées (verdict visible)
+          const isIntrus = !!card.face
+          const isDone = card.state === 'DONE' || (isIntrus && (card.state === 'GOOD' || card.state === 'WRONG'))
           const canClick = canClickFor(card)
+          const intrusClass = isIntrus ? ` anim-intrus anim-intrus-${card.face}` : ''
           const stateClass = isDone
             ? 'anim-motion-card-done'
             : (canClick ? 'anim-motion-card-active' : 'anim-motion-card-inert')
@@ -109,7 +112,7 @@ export default function AnimMotionGrid({
             <button
               key={card.id}
               type="button"
-              className={`anim-motion-card ${stateClass}`}
+              className={`anim-motion-card ${stateClass}${intrusClass}`}
               disabled={!canClick}
               onClick={() => canClick && onSelect(card.id)}
               // Toujours renseignée sur DONE, même sans gagnant : repli sur
@@ -118,7 +121,15 @@ export default function AnimMotionGrid({
               style={isDone ? { '--anim-motion-winner-color': card.teamColor || '#4b4368' } : undefined}
               aria-label={card.coord ? `Carte ${card.coord}` : (card.title || `Carte ${index + 1}`)}
             >
-              {isDone ? (
+              {isIntrus ? (
+                <>
+                  <span className="anim-motion-card-title">
+                    {card.isKey ? '✗ ' : ''}{card.face === 'wrong' || card.face === 'misswrong' ? '✗ ' : card.face === 'good' ? '✓ ' : ''}{card.title}
+                  </span>
+                  {card.footer && <span className="anim-motion-card-stars">{card.footer}</span>}
+                  {card.face === 'back' && <span className="anim-intrus-back" title="Face cachée sur la TV">🂠</span>}
+                </>
+              ) : isDone ? (
                 <>
                   <span className="anim-motion-card-title">{card.title}</span>
                   <span className="anim-motion-card-team">{card.teamLabel ? `${card.teamLabel} ✓` : 'PERSONNE –'}</span>

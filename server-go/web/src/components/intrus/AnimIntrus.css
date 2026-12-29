@@ -1,0 +1,8 @@
+.anim-intrus-zone { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.anim-intrus-banner { font-weight: 800; padding: 4px 12px; border-radius: 99px; text-align: center; }
+.anim-intrus-banner.good { background: #bbf7d0; color: #14532d; }
+.anim-intrus-banner.wrong { background: #fecaca; color: #7f1d1d; }
+.anim-intrus-banner.info { background: #fde68a; color: #422006; }
+.anim-intrus-series { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .85rem; }
+.anim-intrus-continue { min-height: 62px; font: inherit; font-weight: 800; border: 0; border-radius: 10px; background: #4f46e5; color: #fff; cursor: pointer; }
+.anim-intrus-continue:disabled { background: #cbd5e1; color: #64748b; cursor: default; }

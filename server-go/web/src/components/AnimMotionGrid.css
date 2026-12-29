@@ -150,3 +150,10 @@
   letter-spacing: 0.02em;
   opacity: 0.95;
 }
+
+/* INTRUS (v14.0.0, #332) — cards à faces dans la grille anim : verdict sur la card, ✗ de la clé, 🂠 = face cachée côté TV. */
+.anim-motion-card.anim-intrus { position: relative; }
+.anim-intrus-wrong, .anim-intrus-misswrong { --anim-motion-winner-color: #7f1d1d; }
+.anim-intrus-wrong .anim-motion-card-title, .anim-intrus-misswrong .anim-motion-card-title { color: #fecaca; }
+.anim-intrus-missgood, .anim-intrus-misswrong { border-style: dashed; opacity: .85; }
+.anim-intrus-back { position: absolute; top: 2px; right: 6px; font-size: .9rem; opacity: .8; }
