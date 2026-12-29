@@ -1445,6 +1445,18 @@ export default function useWebSocket(endpoint = '/ws/admin') {
     sendMessage('PICTO_PASS', { EPOCH: epoch })
   }, [sendMessage])
 
+  // INTRUS (v14.0.0, #332, intrus.md §7.1) — équipes participantes (admin), désignation d'une proposition
+  // (TV aperçu / VPlayer / anim) et « Continuer » (admin, anim). Le serveur est seule autorité.
+  const intrusSetTeams = useCallback((teams) => {
+    sendMessage('INTRUS_SET_TEAMS', { TEAMS: teams })
+  }, [sendMessage])
+  const intrusSelect = useCallback((itemId) => {
+    sendMessage('INTRUS_SELECT', { ID: itemId })
+  }, [sendMessage])
+  const intrusContinue = useCallback(() => {
+    sendMessage('INTRUS_CONTINUE', {})
+  }, [sendMessage])
+
   const doneMotionCard = useCallback((cardId, winnerTeam = '') => {
     sendMessage('MEMOTION_DONE', { CARD_ID: cardId, WINNER_TEAM: winnerTeam })
   }, [sendMessage])
@@ -1785,6 +1797,9 @@ export default function useWebSocket(endpoint = '/ws/admin') {
     doneMotionCard,
     pictoFound,
     pictoPass,
+    intrusSetTeams,
+    intrusSelect,
+    intrusContinue,
     // New game / Quiz meta
     newGame,
     updateQuizMeta,

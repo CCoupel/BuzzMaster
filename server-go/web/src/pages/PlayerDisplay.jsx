@@ -66,6 +66,8 @@ const GAME_TYPE_COLORS = {
   RAFALE:   { color: '#f97316', shadow: 'rgba(249,115,22,0.6)' },
   // PICTO (v13.0.0, #192) — couleur du type (utils/questionTypeMeta.js, #0891b2)
   PICTO:    { color: '#22d3ee', shadow: 'rgba(8,145,178,0.6)' },
+  // INTRUS (v14.0.0, #332) — teinte claire du type (utils/questionTypeMeta.js, #0f766e)
+  INTRUS:   { color: '#2dd4bf', shadow: 'rgba(15,118,110,0.6)' },
 }
 
 function ReadyCategoryDisplay({ catKey, customCategories, variant, gameType }) {

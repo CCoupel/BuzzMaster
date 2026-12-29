@@ -66,6 +66,11 @@ export function participantsConform(question, participating) {
     const isSolo = !question.RAFALE_MODE || question.RAFALE_MODE === 'SOLO'
     return isSolo ? count === 1 : count >= 2
   }
+  if (type === 'INTRUS') {
+    // INTRUS (v14.0.0, intrus.md §5.1) — mêmes règles que MEMOTION (INTRUS_MODE)
+    const isSolo = !question.INTRUS_MODE || question.INTRUS_MODE === 'SOLO'
+    return isSolo ? count === 1 : count >= 2
+  }
   if (type === 'ROUE') {
     // ROUE (#144, contrat roue.md §13 item 4) — mêmes règles que RAFALE : SOLO = 1 équipe, sinon 2 au moins
     const isSolo = question.ROUE_MODE === 'SOLO'
@@ -128,6 +133,11 @@ function participantsReasonLabel(question, { short, count = 0 } = {}) {
     const isSolo = !question.RAFALE_MODE || question.RAFALE_MODE === 'SOLO'
     if (short) return isSolo ? '1 équipe' : '2 équipes'
     return isSolo ? 'sélectionnez une équipe' : 'sélectionnez au moins deux équipes participantes'
+  }
+  if (type === 'INTRUS') {
+    const isSolo = !question.INTRUS_MODE || question.INTRUS_MODE === 'SOLO'
+    if (short) return isSolo ? '1 équipe' : '2 équipes'
+    return isSolo ? 'sélectionnez une équipe' : 'sélectionnez au moins deux équipes'
   }
   if (type === 'ROUE') {
     const isSolo = question.ROUE_MODE === 'SOLO'
@@ -192,6 +202,8 @@ export function prepareWaitReasons(phase, question, activeTeams, gameState, opts
     ? (gameState?.MEMOTION_PARTICIPATING_TEAMS || [])
     : question?.TYPE === 'RAFALE'
       ? (gameState?.RAFALE_PARTICIPATING_TEAMS || [])
+      : question?.TYPE === 'INTRUS'
+        ? (gameState?.INTRUS_PARTICIPATING_TEAMS || [])
       : question?.TYPE === 'ROUE'
         ? (gameState?.ROUE_TEAMS || [])
         : isPictoFamily(question?.TYPE)

@@ -8,7 +8,7 @@ export const CUE_LABELS = {
   depart: { label: 'Départ', sub: 'Le chronomètre démarre' },
   'temps-ecoule': { label: 'Temps écoulé', sub: 'Le chronomètre arrive à zéro' },
   gagne: { label: 'Points gagnés', sub: 'La régie crédite une équipe' },
-  perdu: { label: 'Erreur', sub: 'Paire ratée en MEMORY' },
+  perdu: { label: 'Erreur', sub: 'Paire ratée en MEMORY, intrus en INTRUS' },
   reveal: { label: 'Révélation', sub: 'La réponse est dévoilée' },
   'entracte-debut': { label: "Début d'entracte", sub: 'La pause commence' },
   'entracte-fin': { label: "Fin d'entracte", sub: 'La partie reprend' },
