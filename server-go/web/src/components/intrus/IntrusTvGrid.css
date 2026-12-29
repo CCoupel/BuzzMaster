@@ -1,0 +1,13 @@
+/* IntrusTvGrid (v14.0.0, #332) — bandeau haut, compteurs et chips ; TV statique (pas de scroll). */
+.intrus-zone-question { display: flex; align-items: center; justify-content: center; gap: 2vw; flex-wrap: nowrap; overflow: hidden; min-height: 0; white-space: nowrap; }
+.intrus-theme { font-family: var(--font-display, inherit); font-weight: 800; text-transform: uppercase; letter-spacing: .02em; color: #fde68a; font-size: clamp(1rem, 3.2vh, 2.4rem); overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
+.intrus-turn { font-size: clamp(0.9rem, 2.6vh, 1.8rem); }
+.intrus-counts { display: flex; gap: .8vw; font-size: clamp(0.7rem, 1.9vh, 1.4rem); font-weight: 600; }
+.intrus-count-chip { background: rgba(255, 255, 255, .12); border-radius: 99px; padding: .1em .7em; white-space: nowrap; }
+.intrus-banner { font-weight: 800; font-size: clamp(0.9rem, 2.5vh, 1.8rem); padding: .15em 1em; border-radius: 99px; overflow: hidden; text-overflow: ellipsis; max-width: 55vw; }
+.intrus-banner-good { background: #bbf7d0; color: #14532d; }
+.intrus-banner-wrong { background: #fecaca; color: #7f1d1d; }
+.intrus-banner-memorize, .intrus-banner-win { background: #fde68a; color: #422006; }
+.memory-team-chip.intrus-out { opacity: .5; text-decoration: line-through; }
+.memory-team-chip.intrus-win { box-shadow: 0 0 1.4vw #fde68a; transform: scale(1.08); }
+.intrus-chip-max { margin-left: .5em; font-weight: 700; opacity: .9; font-size: .75em; }

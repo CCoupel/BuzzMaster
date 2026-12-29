@@ -5,6 +5,7 @@ import { useGame } from '../hooks/GameContext'
 import { useCategories } from '../hooks/useCategories'
 import { CATEGORIES, categoryMeta } from '../utils/categoryUtils'
 import Timer from '../components/Timer'
+import IntrusTvGrid from '../components/intrus/IntrusTvGrid'
 import Podium from '../components/Podium'
 import QRCodeOverlay from '../components/QRCodeOverlay'
 import QRCodeDisplay from '../components/QRCodeDisplay'
@@ -227,7 +228,7 @@ function RafaleDifficultyPastilles({ difficulties }) {
 }
 
 export default function PlayerDisplay({ playerName = null, playerNameColor = null, teamName = null, teamColor = null, playerId = null, isVPlayer = false, onMediaClick = null, onQCMAnswer = null, vplayerHasBuzzed = false, vplayerPending = null, onFlipCard = null }) {
-  const { gameState, teams, bumpers, flipMemoryCard, showQRCode, selectMotionCard, status: connectionStatus, sendMessage: pictoSend, pictoWord, pictoError, pictoCanvasStore } = useGame()
+  const { gameState, teams, bumpers, flipMemoryCard, showQRCode, selectMotionCard, intrusSelect, status: connectionStatus, sendMessage: pictoSend, pictoWord, pictoError, pictoCanvasStore } = useGame()
   const { categories: apiCategories } = useCategories()
   const [previousRanking, setPreviousRanking] = useState({})
   const [changedTeams, setChangedTeams] = useState({})
@@ -723,7 +724,9 @@ export default function PlayerDisplay({ playerName = null, playerNameColor = nul
   const isPicto = isPictoFamily(gameState.question?.TYPE)
   // Tablette du dessinateur : écran « C'est toi qui dessines ! » à la place des écrans génériques de préparation (maquette M4)
   const pictoDrawerPrep = isPicto && isVPlayer && !!playerId && playerId === gameState.PICTO_DRAWER && ['PREPARE', 'READY', 'COUNTDOWN'].includes(gameState.phase)
-  const isKnownOtherType = isQcm || isMemory || isMemotion || isArdoise || isRafale || isEntracte || isRoue || isPicto
+  // INTRUS (v14.0.0, #332) — dispatch positif, jamais de repli sur le bloc SPEEDY générique
+  const isIntrus = gameState.question?.TYPE === 'INTRUS'
+  const isKnownOtherType = isQcm || isMemory || isMemotion || isArdoise || isRafale || isEntracte || isRoue || isPicto || isIntrus
   const isSpeedy = !isKnownOtherType && (!gameState.question?.TYPE || gameState.question?.TYPE === 'SPEEDY')
   // QCM answers visible from READY through REVEALED (no re-render on transition)
   const showQcmAnswers = ['READY', 'COUNTDOWN', 'STARTED', 'PAUSED', 'STOPPED', 'REVEALED'].includes(gameState.phase)
@@ -3044,6 +3047,29 @@ export default function PlayerDisplay({ playerName = null, playerNameColor = nul
             {/* ROUE (v12.0.0, #144, maquettes M1 TV / M5 tablette) — composant dédié ; TV statique.
                 Aucune phrase ici : seulement ROUE_BOARD (contrat roue.md §9). Sur la tablette, le bouton STOP
                 réutilise onMediaClick (BUTTON, VPlayerPage.handleBuzz). */}
+            {/* INTRUS (v14.0.0, #332, maquette M1 B) — cards MEMOTION, révélation sur place, sans zoom plein écran */}
+            {isIntrus && (showGameContent || showReady) && gameState.question && (
+              <IntrusTvGrid
+                gameState={gameState}
+                teams={teams}
+                getTeamColor={getTeamColorByName}
+                isAdminPreview={isAdminPreview}
+                playerTeam={isVPlayer ? (teamName || '') : ''}
+                onSelect={intrusSelect}
+                showReady={showReady}
+                timerNode={(
+                  <Timer
+                    currentTime={gameState.timer}
+                    totalTime={gameState.totalTime}
+                    phase={gameState.phase}
+                    size="xl"
+                    showPhase={false}
+                  />
+                )}
+                readySlot={<ReadyCategoryDisplay catKey={gameState.question?.CATEGORY} customCategories={apiCategories} gameType="INTRUS" />}
+              />
+            )}
+
             {isRoue && (showGameContent || showReady || showCountdown) && (
               <RoueTv
                 gameState={gameState}

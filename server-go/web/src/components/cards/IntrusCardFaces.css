@@ -1,0 +1,79 @@
+/* Faces des cards INTRUS (v14.0.0, #332, maquette M1 B) — MotionCardTile avec `card.face`.
+   Tailles en unités de container (la card est un container `size`, voir .memotion-card) : TV statique, rien ne déborde. */
+.memotion-card-variant-intrus .memory-card-front.intrus-face,
+.memotion-card-variant-intrus .memory-card-back.intrus-dos {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  min-height: 0;
+  text-align: center;
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius-lg, 12px);
+}
+.memotion-card-variant-intrus .memory-card-back.intrus-dos {
+  background: linear-gradient(145deg, #4338ca, #6d28d9);
+  position: relative;
+}
+.intrus-face-text, .intrus-face-key { font-family: var(--font-display, inherit); }
+.intrus-face-label {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4%;
+}
+.intrus-face-text {
+  font-weight: 800;
+  line-height: 1.1;
+  font-size: clamp(0.55rem, min(15cqh, 9cqw), 2.8rem);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+/* Card illustrée : image 4/6 (zone média), texte en pied */
+.intrus-face-img .intrus-face-media { flex: 4; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.intrus-face-img .intrus-face-media img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.intrus-face-img .intrus-face-label { flex: 1.4; }
+.intrus-face-img .intrus-face-text { font-size: clamp(0.5rem, min(10cqh, 8cqw), 1.8rem); -webkit-line-clamp: 2; }
+.intrus-face-tag {
+  position: absolute;
+  bottom: 2%;
+  left: 0; right: 0;
+  font-size: clamp(0.45rem, 8cqh, 1.3rem);
+  font-weight: 700;
+  opacity: 0.95;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 4%;
+}
+.intrus-face-img .intrus-face-tag { top: 2%; bottom: auto; left: 3%; right: auto; max-width: 94%; background: rgba(0, 0, 0, 0.5); border-radius: 99px; padding: 0 0.6em; }
+.intrus-face-key { position: absolute; bottom: 2%; right: 4%; font-size: clamp(0.45rem, 7cqh, 1rem); opacity: 0.7; color: #fecaca; }
+
+/* Faces */
+.memotion-card-variant-intrus .memory-card-front.intrus-face-text { background: linear-gradient(145deg, #6366f1, #8b5cf6 55%, #a855f7); }
+.memotion-card-variant-intrus .memory-card-front.intrus-face-good {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--intrus-team-color, #4ade80) 35%, white), color-mix(in srgb, var(--intrus-team-color, #4ade80) 60%, white));
+  color: color-mix(in srgb, var(--intrus-team-color, #166534) 75%, black);
+  border: 3px solid var(--intrus-team-color, #4ade80);
+}
+.memotion-card-variant-intrus .memory-card-front.intrus-face-wrong {
+  background: repeating-linear-gradient(135deg, #3b0a0a, #3b0a0a 8px, #4c1010 8px, #4c1010 16px);
+  color: #fecaca;
+  border: 3px solid #ef4444;
+}
+.memotion-card-variant-intrus .intrus-face-wrong .intrus-face-media { filter: grayscale(0.6) brightness(0.6); }
+.memotion-card-variant-intrus .memory-card-front.intrus-face-missgood { background: transparent; border: 3px dashed #a7f3d0; color: #a7f3d0; }
+.memotion-card-variant-intrus .memory-card-front.intrus-face-misswrong { background: #2a0d0d; border: 3px dashed #f87171; color: #fca5a5; }
+/* Card qui vient d'être désignée (verdict en attente de « Continuer ») */
+.memotion-card-variant-intrus.intrus-selected .memory-card-front { animation: memotion-card-pulse 1.2s ease-in-out infinite; }
