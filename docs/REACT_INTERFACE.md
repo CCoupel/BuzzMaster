@@ -546,6 +546,24 @@ Fichier : `web/src/utils/motionGrid.js` (nouveau). **Motif : la correspondance p
 
 Consommé par **`AnimMotionGrid`** (tablette animateur) et **`PlayerDisplay.jsx`** (TV, vue joueur) — aucune copie, **source unique de vérité** pour les coordonnées.
 
+### Composants de cards réutilisables — `components/cards/` et adaptateur `utils/memotionCardsView.js` (v14.0.0, #333)
+
+Fichiers : `components/cards/MotionCardGrid.jsx`, `components/cards/MotionCardTile.jsx` (nouveaux), `utils/memotionCardsView.js` (nouveau). Extraits de `PlayerDisplay.jsx` et `AnimMotionGrid.jsx` (LOT-1), **sans effet visible** : DOM et classes CSS (`memory-card`, `memotion-card`, `memotion-grid-body`…) inchangés. Servent MEMOTION aujourd'hui ; le jeu INTRUS (LOT-2) les réutilise.
+
+**Carte normalisée** — forme commune à passer aux composants : `{ id, title, image, footer, state, teamColor, teamLabel, coord }`.
+- `coord` n'est renseigné que pour la face dos « coordonnée seule » (mode Secret en GRID) ; sinon `''`.
+- `teamColor` / `teamLabel` : équipe gagnante (`DONE`), sinon `null` / `''`.
+
+**`utils/memotionCardsView.js`** — adaptateur MEMOTION → cartes normalisées :
+- `buildMemotionCards({ question, subphase, cardStates, cardTeams, getTeamColor })` : produit les cartes à partir de `question.MOTION_CARDS` ; colonnes et coordonnées via `utils/motionGrid.js` uniquement.
+- `buildMemotionHud({ cards, currentTeam, phase })` : chips du bandeau HUD (`au tour de` en `STARTED`, puis `cartes x/y`).
+
+**`MotionCardTile`** — une card de la grille (props) : `card`, `index`, `selectedId`, `isFullscreen`, `canSelect`, `onSelect(id)`, `cardRef(el, id)`, `variant` (défaut `'memotion'` ; autre valeur ajoute la classe `memotion-card-variant-<variant>`), `flippable` et `flipped` (retournement 3D dos → face, effectif seulement si `flippable` ; inutilisé par MEMOTION, réservé à INTRUS).
+
+**`MotionCardGrid`** — grille de cards avec ses zones : `cards`, `selectedId`, `isFullscreen`, `canSelect` (bool ou `(card) => bool`), `onSelect`, `memorizing`, `timerSlot`, `banner`, `teamsBar`, `cardRef`, `variant`, `flippable`, `isFlipped(card)`. Colonnes et lignes via `getMotionGridCols` / `getMotionGridRows` (`utils/motionGrid.js`). Utilisé par `PlayerDisplay.jsx` (TV).
+
+**`AnimMotionGrid` paramétrée** — accepte optionnellement `cards` (normalisées), `hud` ([{key, value, turn?}]) et `canSelect`. Sans `cards`, il dérive les cartes des props historiques (`question`, `subphase`, `cardStates`, `cardTeams`, `teams`…) via l'adaptateur MEMOTION : comportement et classes `.anim-motion-*` inchangés.
+
 ### `utils/motionRules.js` — matrice des gestes MEMOTION (v6.2.0+, #160)
 
 Fichier : `web/src/utils/motionRules.js` (nouveau). Source unique des gestes de L2 en MEMOTION, sur le modèle philosophique de `phaseRules.js` : le composant ne réécrit jamais une condition localement.

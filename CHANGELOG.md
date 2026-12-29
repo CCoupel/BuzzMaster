@@ -2,6 +2,12 @@
 
 Historique des versions du projet BuzzControl.
 
+## [14.0.0] — En cours (jeu INTRUS, milestone v14.0.0) — entrée partielle
+
+### Changed
+
+- **Interne — cards MEMOTION réutilisables (#333, LOT-1)** : la grille de cards de la TV (`PlayerDisplay`) et la grille tactile de `/anim` (`AnimMotionGrid`) s'appuient désormais sur des composants et une forme de carte communs (`MotionCardGrid`, `MotionCardTile`, adaptateur `memotionCardsView`). Aucun changement visible ni de comportement ; des tests de non-régression (`AnimMotionGrid.nr`, `GamePage.memotion-teams.nr`, `PlayerDisplay.memotion-grid.nr`) ont été écrits avant la factorisation.
+
 ## [13.1.1] - 2026-11-29 — Roue en perspective et tablette Roue en mise en page SPEEDY (#329, #330)
 
 Deux corrections visuelles sur la Roue de la Fortune, côté interface (aucun changement de comportement du serveur ni de protocole ; seuls le code de test et un compteur interne de sauvegardes d'arrière-plan sont ajoutés, voir « Tests / CI »).
