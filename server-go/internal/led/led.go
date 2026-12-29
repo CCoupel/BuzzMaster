@@ -250,6 +250,8 @@ func (c *Controller) sendLEDSetForBuzzer(mac string) {
 		c.sendLEDSetForBuzzerQCM(mac, bumper, phase, state)
 	case state.Question != nil && state.Question.Type == game.QuestionTypeMemory:
 		c.sendLEDSetForBuzzerMemory(mac, bumper, phase, state)
+	case state.Question != nil && state.Question.Type == game.QuestionTypeIntrus:
+		c.sendLEDSetForBuzzerIntrus(mac, bumper, phase, state) // v14.0.0, #332
 	case state.Question != nil && state.Question.Type == game.QuestionTypeMemotion:
 		// MEMOTION: buzzers display team color (same as NORMAL stopped state)
 		c.sendLEDSetForBuzzerNormal(mac, bumper, phase)
@@ -572,6 +574,45 @@ func (c *Controller) sendLEDSetForBuzzerRoue(mac string, bumper *game.Bumper, ph
 	}
 }
 
+// sendLEDSetForBuzzerIntrus drives the buzzers of an INTRUS round (v14.0.0, contracts/intrus.md §9): the team that
+// has the hand SOLID at its colour, every other team (the eliminated ones too) DIM. Pause: DIM. Without a team
+// chosen yet, stopped, revealed: the usual team colour. Pressing a buzzer is ignored by the engine whatever is lit.
+func (c *Controller) sendLEDSetForBuzzerIntrus(mac string, bumper *game.Bumper, phase game.GamePhase, state game.GameState) {
+	rgb := c.TeamColor(bumper)
+	switch phase {
+	case game.PhasePaused:
+		c.Send(mac, protocol.LEDSetPayload{Color: rgb, Intensity: colors.DimIntensityFor(rgb), Effect: "DIM"})
+	case game.PhasePrepare, game.PhaseReady, game.PhaseCountdown, game.PhaseStarted:
+		if state.IntrusCurrentTeam == "" || bumper.Team == state.IntrusCurrentTeam {
+			c.Send(mac, protocol.LEDSetPayload{Color: rgb, Intensity: 255, Effect: "SOLID"})
+			return
+		}
+		c.Send(mac, protocol.LEDSetPayload{Color: rgb, Intensity: colors.DimIntensityFor(rgb), Effect: "DIM"})
+	default:
+		c.Send(mac, protocol.LEDSetPayload{Color: rgb, Intensity: 255, Effect: "SOLID"})
+	}
+}
+
+// IntrusTeams refreshes the buzzer LEDs of an INTRUS question at every pass of the hand: the team that has the
+// hand lit, the others dimmed.
+func (c *Controller) IntrusTeams() {
+	state := c.h.Engine().GetState()
+	if state.Question == nil || state.Question.Type != game.QuestionTypeIntrus {
+		return
+	}
+	tb := c.h.Engine().GetTeamsAndBumpers()
+	if tb == nil {
+		return
+	}
+	for mac, bumper := range tb.Bumpers {
+		if bumper.IsVPlayer {
+			continue
+		}
+		c.sendLEDSetForBuzzerIntrus(mac, bumper, state.Phase, state)
+	}
+	c.h.BroadcastUpdateTo(server.ClientTypeAdmin, server.ClientTypeBuzzer)
+}
+
 // sendLEDSetForBuzzerPicto drives the buzzers of a PICTO question (contracts/picto.md §15): as soon as the
 // drawing team is chosen, and during the round, its buzzers are SOLID at the team colour and every other team's
 // DIM. Pause: DIM. Stopped, revealed, no team chosen: the usual team colour. Pressing a buzzer is ignored by the
@@ -701,6 +742,8 @@ func (c *Controller) AllBuzzers() {
 			c.sendLEDSetForBuzzerRoue(mac, bumper, phase, state) // v12.0.0, #144
 		case state.Question != nil && game.IsPictoFamily(state.Question.Type):
 			c.sendLEDSetForBuzzerPicto(mac, bumper, phase, state) // v13.0.0, #194
+		case state.Question != nil && state.Question.Type == game.QuestionTypeIntrus:
+			c.sendLEDSetForBuzzerIntrus(mac, bumper, phase, state) // v14.0.0, #332
 		case state.Question != nil && state.Question.Type == game.QuestionTypeMemotion:
 			// MEMOTION: buzzers display team color (same as NORMAL)
 			c.sendLEDSetForBuzzerNormal(mac, bumper, phase)

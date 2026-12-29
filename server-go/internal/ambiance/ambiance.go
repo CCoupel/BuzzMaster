@@ -367,6 +367,8 @@ func ActiveTeam(state game.GameState) string {
 		return state.RoueCurrentTeam // v12.0.0, #144: the team that has the hand
 	case game.QuestionTypePicto, game.QuestionTypeRafalePicto:
 		return state.PictoTeam // v13.0.0, #194: the team that draws
+	case game.QuestionTypeIntrus:
+		return state.IntrusCurrentTeam // v14.0.0, #332: the team that has the hand
 	}
 	return ""
 }
