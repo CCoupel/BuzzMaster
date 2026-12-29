@@ -16,7 +16,9 @@ import { getRgbColor } from '../utils/colorUtils'
 import { answeredColor } from '../utils/pointsAward'
 import { escapeWifiString } from '../utils/wifiUtils'
 import { buildMemoryCards, getMemoryGridCols, getMemoryGridRows } from '../utils/memoryGrid'
-import { getMotionGridCols, getMotionGridRows, getMotionCardCoord, getMotionCardPoints, isMotionSecretMode } from '../utils/motionGrid'
+import { getMotionCardPoints } from '../utils/motionGrid'
+import { buildMemotionCards } from '../utils/memotionCardsView'
+import MotionCardGrid from '../components/cards/MotionCardGrid'
 import { resolveHostContext } from '../utils/hostContext'
 import { getTypeState } from '../utils/typeState'
 import { effectiveRafaleCategories, effectiveRafaleDifficulties } from '../utils/rafaleEffective'
@@ -2451,36 +2453,30 @@ export default function PlayerDisplay({ playerName = null, playerNameColor = nul
               const motionCfg = gameState.question?.MOTION_CONFIG
               const diffPts = d => getMotionCardPoints(d, motionCfg)
 
-              /* ---- Secret mode ---- */
-              const isSecretMode = isMotionSecretMode(gameState.question)
-              const getCoord = getMotionCardCoord
-
-              /* ---- Calcul grille (utils/motionGrid.js, #160/F0) ---- */
-              const count = motionCards.length
-              const motionCols = getMotionGridCols(count)
-              const motionRows = getMotionGridRows(count)
+              /* ---- Grille : cards normalisées (utils/memotionCardsView.js → utils/motionGrid.js) ---- */
               const participatingTeams = gameState.MEMOTION_PARTICIPATING_TEAMS || []
 
               /* ---- isMotionFullscreen : grille visible mais dimmed ---- */
               const isMotionFullscreen = subphase === 'SELECTED' || subphase === 'QUESTION' || subphase === 'REVEAL'
 
               /* ---- Grille (toujours rendue pour que layoutId fonctionne) ---- */
+              const memotionCards = buildMemotionCards({
+                question: gameState.question,
+                subphase,
+                cardStates,
+                cardTeams,
+                getTeamColor: getTeamColorByName,
+              })
               const gridView = (
-                <div className={`game-content-zones memory-game memotion-game${subphase === 'MEMORIZE' ? ' memotion-memorize-active' : ''}`}>
-                  {/* Zone 1: Timer — reste visible (non dimmed) quand fullscreen overlay actif.
-                      hintMarkers (#185, correction ponctuelle) : repères de seuils d'indices,
-                      null hors carte QCM à indices activés — cf. qcmHintMarkers ci-dessus.
-                      🔴 C6 (retour QUALIF v9.0.0.4) — carte RAFALE : double
-                      minuteur (RafaleTimers, même composant/mêmes libellés A3
-                      que la manche classique) au lieu du Timer générique
-                      seul — la durée de manche ET la durée par question sont
-                      TOUTES DEUX pertinentes pour une mini-manche RAFALE,
-                      contrairement aux autres types de carte (une seule
-                      durée). `gameState.timer`/`totalTime` reste le minuteur
-                      de CARTE générique et partagé (contrat rafale.md
-                      §14.1 : sert la durée propre de la carte,
-                      `RAFALE_ROUND_TIME`) — aucun doublon avec le Timer
-                      per-question retiré du footer (Row 3, C6b). */}
+                <MotionCardGrid
+                  cards={memotionCards}
+                  selectedId={selectedId}
+                  isFullscreen={isMotionFullscreen}
+                  canSelect={card => isAdminPreview && subphase === 'GRID' && card.state === 'UNPLAYED'}
+                  onSelect={selectMotionCard}
+                  memorizing={subphase === 'MEMORIZE'}
+                  cardRef={(el, id) => { if (el) motionCardRefs.current[id] = el; else delete motionCardRefs.current[id] }}
+                  timerSlot={(
                   <div className={`zone-timer${cardType === 'RAFALE' ? ' rafale-tv-zone-timer' : ''}`}>
                     {cardType === 'RAFALE' ? (
                       <RafaleTimers
@@ -2502,11 +2498,8 @@ export default function PlayerDisplay({ playerName = null, playerNameColor = nul
                       />
                     )}
                   </div>
-
-                  {/* Zones 2-4: contenu grille — dimmed séparément quand overlay actif */}
-                  <div className={`memotion-grid-body${isMotionFullscreen ? ' memotion-grid-dimmed' : ''}`}>
-
-                  {/* Zone 2: Current team or READY message or MEMORIZE banner */}
+                  )}
+                  banner={(
                   <div className="zone-question">
                     {subphase === 'MEMORIZE' ? (
                       <motion.div
@@ -2537,94 +2530,8 @@ export default function PlayerDisplay({ playerName = null, playerNameColor = nul
                       <div className="zone-question-placeholder" />
                     )}
                   </div>
-
-                  {/* Zone 3: Card grid — reuses memory-grid + memory-card system */}
-                  <div className="zone-media zone-memory-grid">
-                    <div
-                      className="memory-grid"
-                      style={{ '--memory-cols': motionCols, '--memory-rows': motionRows }}
-                    >
-                      {motionCards.map((card, index) => {
-                        const state = cardStates[card.ID] || 'UNPLAYED'
-                        const isDone = state === 'DONE'
-                        const isActiveCard = !isDone && card.ID === selectedId
-                        const winnerTeam = isDone ? (cardTeams[card.ID] || null) : null
-                        const matchedColor = winnerTeam
-                          ? getTeamColorByName(winnerTeam)
-                          : 'rgba(255,255,255,0.4)'
-                        const diff = card.DIFFICULTY || 1
-                        const canSelectCard = isAdminPreview && subphase === 'GRID' && state === 'UNPLAYED'
-                        return (
-                          <motion.div
-                            key={card.ID}
-                            ref={el => { if (el) motionCardRefs.current[card.ID] = el; else delete motionCardRefs.current[card.ID] }}
-                            className={`memory-card memotion-card${isDone ? ' matched' : ''}${isActiveCard ? ' selected' : ''}`}
-                            style={{
-                              ...(isDone ? { '--matched-team-color': matchedColor } : undefined),
-                              visibility: isActiveCard && isMotionFullscreen ? 'hidden' : 'visible',
-                              cursor: canSelectCard ? 'pointer' : 'default',
-                            }}
-                            initial={{ opacity: 0, scale: 1 }}
-                            animate={{ opacity: 1, scale: isDone ? 0.8 : 1 }}
-                            transition={{ delay: index * 0.05, duration: isDone ? 0.4 : 0.3 }}
-                            onClick={() => canSelectCard && selectMotionCard(card.ID)}
-                          >
-                            {/* Use motion.div on inner so framer-motion drives the 3D flip
-                                (CSS .flipped class is not used — framer-motion owns rotateY) */}
-                            <motion.div
-                              className="memory-card-inner"
-                              animate={{ rotateY: 0 }}
-                              transition={{ duration: 0 }}
-                              style={{ transformStyle: 'preserve-3d' }}
-                            >
-                              {/* Front: shown when DONE (rotated 180° by framer-motion) */}
-                              <div className="memory-card-front">
-                                <span className="memotion-card-check">✓</span>
-                                {winnerTeam ? (
-                                  <span className="memotion-card-winner">{winnerTeam}</span>
-                                ) : (
-                                  <span className="memotion-card-nowinner">–</span>
-                                )}
-                              </div>
-                              {/* Back: shown by default (UNPLAYED / in-progress) */}
-                              <div className="memory-card-back">
-                                {isSecretMode && subphase === 'GRID' ? (
-                                  /* Secret mode GRID: coordinate only — no stars (reveals difficulty) */
-                                  <>
-                                    <div className="memotion-card-header" />
-                                    <div className="memotion-card-body">
-                                      <span className="memotion-card-coord">{getCoord(index, motionCols)}</span>
-                                    </div>
-                                    <div className="memotion-card-footer" />
-                                  </>
-                                ) : (
-                                  /* Standard / MEMORIZE: show RECTO_THEME + image */
-                                  <>
-                                    <div className="memotion-card-header">
-                                      <span className="memotion-card-title">{card.RECTO_THEME}</span>
-                                    </div>
-                                    <div className="memotion-card-body">
-                                      {card.RECTO_IMAGE && (
-                                        <img src={card.RECTO_IMAGE} alt="" className="memotion-card-img" />
-                                      )}
-                                    </div>
-                                    <div className="memotion-card-footer">
-                                      <span className="memotion-card-stars">{'★'.repeat(diff)}</span>
-                                      {isDone && winnerTeam && (
-                                        <span className="memotion-card-done-team">{winnerTeam}</span>
-                                      )}
-                                    </div>
-                                  </>
-                                )}
-                              </div>
-                            </motion.div>
-                          </motion.div>
-                        )
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Zone 4: Participating teams bar — reuses memory-team-bar */}
+                  )}
+                  teamsBar={(
                   <div className="zone-answers">
                     {participatingTeams.length > 0 && (
                       <div className="memory-team-bar">
@@ -2648,9 +2555,8 @@ export default function PlayerDisplay({ playerName = null, playerNameColor = nul
                       </div>
                     )}
                   </div>
-
-                  </div>{/* /memotion-grid-body */}
-                </div>
+                  )}
+                />
               )
 
               /* ---- READY: message PRÉPAREZ-VOUS sans la grille de cartes ---- */
