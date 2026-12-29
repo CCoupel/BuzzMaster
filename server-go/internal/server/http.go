@@ -1145,7 +1145,7 @@ func (h *HTTPServer) handleUploadQuestion(w http.ResponseWriter, r *http.Request
 	pointsTarget := r.FormValue("points_target")
 	if pointsTarget == "" {
 		// Default: SPEEDY questions -> PLAYER, QCM questions -> TEAM
-		if questionType == "QCM" {
+		if questionType == "QCM" || questionType == string(game.QuestionTypeIntrus) {
 			pointsTarget = "TEAM"
 		} else {
 			pointsTarget = "PLAYER"

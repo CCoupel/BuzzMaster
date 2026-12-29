@@ -424,6 +424,9 @@ func (e *Engine) enterRevealedUnsafe() {
 	e.resetDeferredTimerUnsafe()
 	e.state.Phase = PhaseRevealed
 	e.state.TeamsLocked = false // #249
+	if e.isIntrusQuestionUnsafe() {
+		e.intrusEnterRevealedUnsafe() // INTRUS (#332, §5.4): end reason, winners, unveiled grid
+	}
 	if e.isPictoQuestionUnsafe() {
 		if e.state.PictoOutcome == "" {
 			e.state.PictoOutcome = PictoOutcomeStopped

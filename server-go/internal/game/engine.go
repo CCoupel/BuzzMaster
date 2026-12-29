@@ -261,6 +261,12 @@ type Engine struct {
 	countdownStopCh      chan struct{}
 	pendingDelay         int // Store delay for after countdown
 
+	// INTRUS (v14.0.0, #332) — internal round state, never serialized (contracts/intrus.md §4): the first
+	// designation of each proposition (all teams together: base of the counters and, without the reset, of the
+	// unveiled grid) and, with the reset, the good answers of the series in progress.
+	intrusFound      map[string]intrusFoundEntry
+	intrusSeriesGood map[string]bool
+
 	// motionCardRoundClosed (#187 cycle 4, B3) — true once the ACTIVE
 	// MEMOTION card's own timer round has ended (natural expiry via
 	// processMotionCardTick, or an explicit StopMotionCardTimer —
@@ -1463,7 +1469,7 @@ func (e *Engine) Ready(questionID string, question *Question) {
 	// this isNewQuestion guard exists to protect — verified by dedicated
 	// tests for both scenarios, MEMORY and MEMOTION).
 	memoryOrMotionRoundAlreadyPlayed := e.questionEverStarted && e.state.Question != nil &&
-		(e.state.Question.Type == QuestionTypeMemory || e.state.Question.Type == QuestionTypeMemotion)
+		(e.state.Question.Type == QuestionTypeMemory || e.state.Question.Type == QuestionTypeMemotion || e.state.Question.Type == QuestionTypeIntrus)
 
 	e.state.Phase = PhasePrepare
 	e.purgeFlipMemoryUnsafe() // #248: question (re)selected
@@ -1542,6 +1548,7 @@ func (e *Engine) Ready(questionID string, question *Question) {
 		e.state.MotionCurrentTeamColor = []int{}
 		e.state.MotionActive = MotionActive{State: map[string]interface{}{}}
 		e.state.MotionParticipatingTeams = []string{}
+		e.resetIntrusStateUnsafe() // INTRUS (#332, §4): new or replayed question, full reset like MEMOTION
 
 		// For MEMOTION questions, also pre-populate card states so the frontend
 		// can display UNPLAYED cards during the PREPARE phase (before START).
@@ -1723,6 +1730,13 @@ func (e *Engine) purgeInactiveParticipantUnsafe(teamID string) {
 		if e.state.MotionCurrentTeam == teamID {
 			e.state.MotionCurrentTeam = ""
 			e.state.MotionCurrentTeamColor = []int{}
+		}
+	}
+	if removeStringUnsafe(&e.state.IntrusParticipating, teamID) {
+		removed = true
+		if e.state.IntrusCurrentTeam == teamID {
+			e.state.IntrusCurrentTeam = ""
+			e.state.IntrusCurrentTeamColor = []int{}
 		}
 	}
 	if removeStringUnsafe(&e.state.RoueTeams, teamID) {
@@ -1937,6 +1951,9 @@ func participantsConform(question *Question, state *GameState) bool {
 		// SOLO — see e.g. makeMotionQuestion's own doc comment, test-only,
 		// and the field's own "(default SOLO)" tag in models.go).
 		return participantsCountConform(question.MotionMode, len(state.MotionParticipatingTeams))
+	case QuestionTypeIntrus:
+		// v14.0.0 (#332, contracts/intrus.md §5.1): same SOLO == 1 / multi >= 2 rule as MEMOTION.
+		return participantsCountConform(question.IntrusEffectiveMode(), len(state.IntrusParticipating))
 	case QuestionTypeRafale:
 		// #216: reads the EFFECTIVE (retro-compatible mono→liste) lists,
 		// never the raw fields directly — a question saved before #216
@@ -2072,6 +2089,11 @@ func (e *Engine) Start(delay int) {
 		log.Printf("[Engine] Cannot start PICTO round: %s", perr.Code)
 		e.mu.Unlock()
 		return
+	}
+
+	// INTRUS (#332, §5.6): the round chronometer is the question's own TIME (0 = none), never the START payload.
+	if e.isIntrusQuestionUnsafe() {
+		delay = e.state.Question.IntrusTime()
 	}
 
 	// Store delay for after countdown
@@ -2467,8 +2489,9 @@ func (e *Engine) actualStart() {
 	// same global timer for its round countdown (contract §2.2), it does
 	// not skip it the way MEMOTION does.
 	rafaleStart := e.startRafaleRoundUnsafe()
-	e.startRoueRoundUnsafe()                // ROUE (#144): board, wheel, pots, first team — no-op for any other type
-	pictoStart := e.startPictoRoundUnsafe() // PICTO (#192): epoch + free draw of the word — nil for any other type
+	e.startRoueRoundUnsafe()                     // ROUE (#144): board, wheel, pots, first team — no-op for any other type
+	pictoStart := e.startPictoRoundUnsafe()      // PICTO (#192): epoch + free draw of the word — nil for any other type
+	intrusMemorize := e.startIntrusRoundUnsafe() // INTRUS (#332): grid, order, MEMORIZE / GRID + chronometer — 0 for any other type
 
 	// ENTRACTE (#214, v9.0.0): raise the pause flag from this question's own
 	// config — see startEntracteQuestionUnsafe's own doc comment. A no-op
@@ -2481,7 +2504,8 @@ func (e *Engine) actualStart() {
 	// is simply never read for this type, and letting the global timer run
 	// anyway would auto-Stop() the pause the moment CURRENT_TIME first
 	// reaches 0 (processTimerTick's own <=0 branch), silently ending it.
-	if e.state.Question == nil || (e.state.Question.Type != QuestionTypeMemotion && e.state.Question.Type != QuestionTypeEntracte && e.state.Question.Type != QuestionTypeRoue) {
+	// INTRUS starts its own chronometer at the entry in GRID (startIntrusRoundUnsafe, §5.6).
+	if e.state.Question == nil || (e.state.Question.Type != QuestionTypeMemotion && e.state.Question.Type != QuestionTypeEntracte && e.state.Question.Type != QuestionTypeRoue && e.state.Question.Type != QuestionTypeIntrus) {
 		e.maybeStartDeferredTimerUnsafe() // v11.1/#219, contract §10.7 — see its own doc comment
 	}
 	startPhase := e.pictoNoWordStopUnsafe(pictoStart) // PICTO (#194, §6.2): no word at START → NO_WORD, stopped at once
@@ -2500,6 +2524,9 @@ func (e *Engine) actualStart() {
 	if motionMemorizeDuration > 0 {
 		e.StartMotionMemorizeTimer(motionMemorizeDuration)
 	}
+	if intrusMemorize > 0 { // INTRUS (#332, §5.6): HIDDEN memorisation, same pattern
+		e.StartIntrusMemorizeTimer(intrusMemorize)
+	}
 
 	// RAFALE: broadcast the first answer (admin+anim) and start the
 	// per-question ticker — after unlock, same reasoning as MEMORIZE above.
@@ -2510,6 +2537,9 @@ func (e *Engine) actualStart() {
 func (e *Engine) StartImmediate(delay int) {
 	e.mu.Lock()
 
+	if e.isIntrusQuestionUnsafe() { // INTRUS (#332, §5.6): the question's own TIME
+		delay = e.state.Question.IntrusTime()
+	}
 	e.pendingDelay = delay
 	e.state.Phase = PhaseStarted
 	e.forceGamePageUnsafe() // #240
@@ -2554,8 +2584,9 @@ func (e *Engine) StartImmediate(delay int) {
 	// RAFALE (v8.0.0, #107) — mirrors actualStart(); StartImmediate bypasses
 	// actualStart entirely (used by tests), so it needs the same init call.
 	rafaleStart := e.startRafaleRoundUnsafe()
-	e.startRoueRoundUnsafe()                // ROUE (#144) — mirrors actualStart()
-	pictoStart := e.startPictoRoundUnsafe() // PICTO (#192) — mirrors actualStart()
+	e.startRoueRoundUnsafe()                     // ROUE (#144) — mirrors actualStart()
+	pictoStart := e.startPictoRoundUnsafe()      // PICTO (#192) — mirrors actualStart()
+	intrusMemorize := e.startIntrusRoundUnsafe() // INTRUS (#332) — mirrors actualStart()
 
 	// ENTRACTE (#214, v9.0.0) — mirrors actualStart(), same reasoning.
 	e.startEntracteQuestionUnsafe()
@@ -2569,7 +2600,7 @@ func (e *Engine) StartImmediate(delay int) {
 	// sound gets the same deferred behavior as the real Start() path,
 	// instead of silently falling back to "simultané" (test-writer finding,
 	// Batch 1 review).
-	if e.state.Question == nil || (e.state.Question.Type != QuestionTypeEntracte && e.state.Question.Type != QuestionTypeRoue) {
+	if e.state.Question == nil || (e.state.Question.Type != QuestionTypeEntracte && e.state.Question.Type != QuestionTypeRoue && e.state.Question.Type != QuestionTypeIntrus) {
 		e.maybeStartDeferredTimerUnsafe()
 	}
 	startPhase := e.pictoNoWordStopUnsafe(pictoStart) // PICTO (#194, §6.2) — mirrors actualStart()
@@ -2589,6 +2620,9 @@ func (e *Engine) StartImmediate(delay int) {
 	// Start MEMORIZE timer after broadcast — must be called after unlock to avoid deadlock
 	if motionMemorizeDuration > 0 {
 		e.StartMotionMemorizeTimer(motionMemorizeDuration)
+	}
+	if intrusMemorize > 0 {
+		e.StartIntrusMemorizeTimer(intrusMemorize)
 	}
 }
 
@@ -2718,6 +2752,18 @@ func (e *Engine) stopIfCurrent(ticker *time.Ticker) {
 	// only point that still knows this stop is a timeout (like OnTimeUp). "Trouvé" may still follow.
 	if e.isPictoQuestionUnsafe() && e.state.PictoOutcome == "" {
 		e.state.PictoOutcome = PictoOutcomeTimeout
+	}
+	// INTRUS (#332, contracts/intrus.md §5.6): the chronometer's end is TIME_UP, posed BEFORE the stop, and the stop
+	// is followed by the reveal in the SAME action, under the lock just re-checked (a verdict already given stays
+	// acquired; an INTRUS action arriving afterwards finds the round no longer STARTED: NOT_STARTED).
+	if e.isIntrusQuestionUnsafe() {
+		e.intrusFinishRoundUnsafe(IntrusEndTimeUp)
+		callback := e.OnStateChange
+		e.mu.Unlock()
+		if callback != nil {
+			callback(PhaseRevealed)
+		}
+		return
 	}
 	released := e.stopUnsafe()
 	callback := e.OnStateChange
@@ -3895,6 +3941,13 @@ func (e *Engine) ProcessButtonPress(bumperID string, pressTime int64, button str
 		return false
 	}
 
+	// Ignore buzz for INTRUS questions (v14.0.0, #332, contracts/intrus.md §5.3): the teams designate on a tablet.
+	if e.state.Question != nil && e.state.Question.Type == QuestionTypeIntrus {
+		log.Printf("[Engine] Ignoring buzz for INTRUS question from %s", bumperID)
+		e.mu.Unlock()
+		return false
+	}
+
 	// Ignore buzz for RAFALE questions (v8.0.0, #107, contract §8.1) — no
 	// player interaction during RAFALE, buzzer presses are always ignored.
 	// The answer is judged by admin/anim via RAFALE_VALIDATE/INVALIDATE.
@@ -4400,6 +4453,7 @@ func (e *Engine) InitGameWith(opts NewGameOptions) NewGameResult {
 	e.resetRoueStateUnsafe()   // ROUE (#144, contract §4)
 	e.resetPictoPrepUnsafe()   // PICTO (#192, §5)
 	e.resetPictoRoundUnsafe()
+	e.resetIntrusStateUnsafe() // INTRUS (#332, §4)
 
 	log.Printf("[Engine] Game initialized (scores=%v players=%v teams=%v questions=%v)",
 		opts.PurgeScores, opts.PurgePlayers, opts.PurgeTeams, opts.ResetQuestions)
@@ -8507,6 +8561,7 @@ func (e *Engine) RenameTeamState(oldName, newName string) []string {
 		}
 	}
 	note(cardsChanged, "MEMOTION_CARD_TEAMS")
+	note(e.intrusRenameTeamUnsafe(oldName, newName), "INTRUS_TEAMS")
 	note(replaceInList(st.MemoryParticipatingTeams, oldName, newName), "MEMORY_PARTICIPATING_TEAMS")
 	note(replaceInList(st.MotionParticipatingTeams, oldName, newName), "MEMOTION_PARTICIPATING_TEAMS")
 	note(replaceInList(st.RafaleParticipatingTeams, oldName, newName), "RAFALE_PARTICIPATING_TEAMS")
@@ -8609,6 +8664,7 @@ func (e *Engine) purgeTeamStateUnsafe(name string) {
 	st.RafaleParticipatingTeams = drop(st.RafaleParticipatingTeams)
 	st.RoueTeams = drop(st.RoueTeams)
 	e.pictoPurgeTeamUnsafe(name)
+	e.intrusPurgeTeamUnsafe(name)
 	delete(st.RoueTeamBank, name)
 	delete(st.RoueAwards, name)
 	for _, f := range []*string{&st.RoueCurrentTeam, &st.RoueNextTeam, &st.RoueWinner} {
