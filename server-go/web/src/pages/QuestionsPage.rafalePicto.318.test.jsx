@@ -76,7 +76,7 @@ describe('QuestionsPage — type RAFALE_PICTO (#318)', () => {
   it('le type « Rafale Picto » est proposé en dernier et monte l\'éditeur avec le bloc Passes', () => {
     render(<QuestionsPage />)
     const labels = Array.from(document.querySelectorAll('.type-filter-row')[0].querySelectorAll('.type-btn')).map(b => b.textContent)
-    expect(labels[labels.length - 1]).toBe('Rafale Picto')
+    expect(labels[labels.length - 2]).toBe('Rafale Picto') // INTRUS (v14.0.0) est le dernier
     expect(screen.queryByTestId('picto-passes')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Rafale Picto' }))
     expect(screen.getByTestId('picto-passes')).toBeTruthy()

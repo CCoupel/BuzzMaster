@@ -32,6 +32,8 @@ import QuizSoundWarningPill from '../components/QuizSoundWarningPill'
 import EntracteFields from '../components/EntracteFields'
 import PictoEditor, { isPictoReady, PICTO_TIME_DEFAULT, PICTO_FIELDS, RAFALE_PICTO_FIELDS } from '../components/picto/PictoEditor'
 import { isPictoFamily, isRafalePicto } from '../utils/pictoFamily'
+import IntrusEditor from '../components/intrus/IntrusEditor'
+import { defaultIntrusFields, loadIntrusFields, appendIntrusFormData, isIntrusReady } from '../components/intrus/intrusForm'
 import RoueEditor, { roueRefusalText, validVowelPrice } from '../components/roue/RoueEditor'
 import RoundGroup from '../components/RoundGroup'
 import RoundDeleteDialog from '../components/RoundDeleteDialog'
@@ -132,6 +134,7 @@ export default function QuestionsPage() {
     rafaleWheelLayout: 'strip',
     // ROUE fields (v12.0.0, #145, contrat roue.md §3)
     pictoWords: [], // PICTO (v13.0.0, #191) : mots de la question (contrat picto.md §4)
+    ...defaultIntrusFields(), // INTRUS (v14.0.0, #332) : propositions, mode, affichage, mémorisation, mort subite, RAZ, pénalité
     // RAFALE_PICTO (v13.1.0, #318, picto.md §17.2) : défauts de l'éditeur = Pool Picto, [1,2,3], passes illimitées gratuites, rebouclage
     rafalePictoSource: 'RESERVOIR',
     rafalePictoWords: [],
@@ -781,6 +784,12 @@ export default function QuestionsPage() {
         if (isPictoFamily(value)) {
           updates.time = PICTO_TIME_DEFAULT
         }
+        // INTRUS (v14.0.0, #332, intrus.md §3) — points 1 par bonne réponse, chronomètre 120 s, en entrant seulement
+        if (value === 'INTRUS') {
+          updates.points = '1'
+          updates.time = '120'
+          updates.pointsTarget = 'TEAM'
+        }
         // RAFALE_PICTO (v13.1.0, #318) — points par mot trouvé : 10 par défaut, en entrant seulement
         if (value === 'RAFALE_PICTO') {
           updates.points = '10'
@@ -939,7 +948,7 @@ export default function QuestionsPage() {
 
                       {/* CA2 — le refus nomme sa cause (message serveur brut,
                           ValidateQuestionSound), jamais une étiquette générique. */}
-                      {soundError && !(isPictoFamily(formData.type) && /PICTO_/.test(soundError)) && (
+                      {soundError && !(isPictoFamily(formData.type) && /PICTO_/.test(soundError)) && !(formData.type === 'INTRUS' && /INTRUS_/.test(soundError)) && (
                         <p className="sound-error-message">✕ {soundError}</p>
                       )}
 
@@ -1252,6 +1261,7 @@ export default function QuestionsPage() {
       rafaleWheelLayout: question.RAFALE_WHEEL_LAYOUT === 'arc' ? 'arc' : 'strip',
       // ROUE (#145) — ROUE_SHOW_LETTERS absent = true (le champ n'est écrit que pour false)
       pictoWords: Array.isArray(question.PICTO_WORDS) ? question.PICTO_WORDS : [],
+      ...loadIntrusFields(question), // INTRUS (v14.0.0, #332)
       // Absent = WORDS : une question v13.0.0 reste « mots saisis » (picto.md §17.2)
       rafalePictoSource: question.RAFALE_PICTO_SOURCE === 'WORDS' ? 'WORDS' : 'RESERVOIR',
       rafalePictoWords: Array.isArray(question.RAFALE_PICTO_WORDS) ? question.RAFALE_PICTO_WORDS : [],
@@ -1441,6 +1451,7 @@ export default function QuestionsPage() {
       rafaleAlphabetical: false,
       rafaleWheelLayout: 'strip',
       pictoWords: [],
+      ...defaultIntrusFields(),
       pictoSource: 'RESERVOIR',
       pictoCategories: [],
       pictoDifficulties: [1, 2, 3],
@@ -1759,6 +1770,8 @@ export default function QuestionsPage() {
       // PICTO / RAFALE_PICTO (#191, #318) — pas de réponse ; mots et durée vérifiés ici pour les bornes seulement, le reste est refusé par le serveur
       if (!formData.question || !isPictoReady(formData, isRafalePicto(formData.type) ? RAFALE_PICTO_FIELDS : PICTO_FIELDS)) return
     } else if (!formData.question) return
+    // INTRUS (#332) — bornes contrôlées en amont ; le serveur fait foi (refus affiché sur la ligne fautive)
+    if (formData.type === 'INTRUS' && !isIntrusReady(formData)) return
     if (formData.type === 'SPEEDY' && !formData.answer) return
     if (formData.type === 'ARDOISE' && !formData.answer) return
     if (formData.type === 'QCM' && (!formData.qcmCorrect || !formData.qcmAnswers[formData.qcmCorrect])) return
@@ -2064,6 +2077,9 @@ export default function QuestionsPage() {
       // repli textuel pour tout consommateur qui n'afficherait pas les chips
       // dédiées de QuestionCard.jsx).
       data.append('answer', `${formData.rafaleCategories.join('/') || '?'} - ${formData.rafaleDifficulties.map(d => '★'.repeat(d)).join(', ')}`)
+    } else if (formData.type === 'INTRUS') {
+      // INTRUS (#332, contrat intrus.md §3.2/§3.3) — `time` et `points` passent par les champs génériques ; `answer` sans objet
+      appendIntrusFormData(data, formData)
     } else if (formData.type === 'PICTO') {
       // PICTO (#191, contrat picto.md §11) — un mot par ligne, relus à chaque enregistrement (sinon détruits côté serveur)
       // v13.1.0 : source des mots. `picto_source` n'est écrit que pour le Pool Picto (absent = WORDS : round-trip des
@@ -2626,7 +2642,7 @@ export default function QuestionsPage() {
               >
                 {formData.type !== 'ROUE' && (
                 <div className="form-group">
-                  <label htmlFor="question-input">{isPictoFamily(formData.type) ? 'Titre (liste des questions) *' : 'Question *'}</label>
+                  <label htmlFor="question-input">{isPictoFamily(formData.type) ? 'Titre (liste des questions) *' : formData.type === 'INTRUS' ? 'Thème (affiché en haut de la TV) *' : 'Question *'}</label>
                   {isPictoFamily(formData.type) ? (
                     <input
                       id="question-input"
@@ -3803,6 +3819,15 @@ export default function QuestionsPage() {
                 )}
 
                 {/* ROUE (v12.0.0, #145, maquette M3) — section en composant séparé */}
+                {/* INTRUS (v14.0.0, #332, maquette M2 A) — propositions, déroulé, chronomètre ; refus serveur sur la ligne fautive */}
+                {formData.type === 'INTRUS' && (
+                  <IntrusEditor
+                    values={formData}
+                    onChange={handleInputChange}
+                    error={/INTRUS_/.test(soundError || '') ? soundError : null}
+                  />
+                )}
+
                 {formData.type === 'ROUE' && (
                   <RoueEditor
                     values={formData}
@@ -3866,7 +3891,7 @@ export default function QuestionsPage() {
                   {/* Hide Points for MEMORY and MEMOTION - calculated per pair/card.
                       ENTRACTE (#214) — ne rapporte jamais aucun point (maquette
                       entracte-programme-214.html §04). */}
-                  {formData.type !== 'MEMORY' && formData.type !== 'MEMOTION' && formData.type !== 'ENTRACTE' && formData.type !== 'ROUE' && !isPictoFamily(formData.type) && (
+                  {formData.type !== 'MEMORY' && formData.type !== 'MEMOTION' && formData.type !== 'ENTRACTE' && formData.type !== 'ROUE' && formData.type !== 'INTRUS' && !isPictoFamily(formData.type) && (
                     <div className="form-group">
                       <label htmlFor="points-input">Points</label>
                       <input
@@ -3919,7 +3944,7 @@ export default function QuestionsPage() {
                       </p>
                     </div>
                   )}
-                  {formData.type !== 'MEMOTION' && formData.type !== 'ROUE' && !isPictoFamily(formData.type) && (
+                  {formData.type !== 'MEMOTION' && formData.type !== 'ROUE' && formData.type !== 'INTRUS' && !isPictoFamily(formData.type) && (
                     <div className="form-group">
                       <label htmlFor="time-input">Temps (s)</label>
                       <input
@@ -3940,7 +3965,7 @@ export default function QuestionsPage() {
                     panneau), mais avec son propre champ dédié dans la section ENTRACTE ci-dessous
                     (libellé "Image de fond", pas "Image question") — pas de "Image reponse" (aucun
                     sens pour ce type), donc exclu ici comme les 3 autres. */}
-                {formData.type !== 'MEMORY' && formData.type !== 'MEMOTION' && formData.type !== 'RAFALE' && formData.type !== 'ENTRACTE' && formData.type !== 'ROUE' && !isPictoFamily(formData.type) && (
+                {formData.type !== 'MEMORY' && formData.type !== 'MEMOTION' && formData.type !== 'RAFALE' && formData.type !== 'ENTRACTE' && formData.type !== 'ROUE' && formData.type !== 'INTRUS' && !isPictoFamily(formData.type) && (
                   <>
                     <div className="form-group">
                       <label htmlFor="media-input">Image question (optionnel)</label>
