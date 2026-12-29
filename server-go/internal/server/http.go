@@ -1531,6 +1531,19 @@ func (h *HTTPServer) handleUploadQuestion(w http.ResponseWriter, r *http.Request
 		}
 	}
 
+	// INTRUS (v14.0.0, #332, contracts/intrus.md §3): items, key, options, TIME and the proposition images are
+	// re-read at each save (the question is rebuilt from scratch). A refusal answers 400 prefixed by its code and
+	// writes nothing (#278); the files no longer referenced are removed once question.json is written.
+	var intrusCommit func()
+	if questionType == string(game.QuestionTypeIntrus) {
+		status, msg, up := h.applyIntrusFields(r, id, questionsDir, question)
+		if status != 0 {
+			http.Error(w, msg, status)
+			return
+		}
+		intrusCommit = up.commit
+	}
+
 	// RAFALE_PICTO (v13.1.0, #318, contracts/picto.md §17.2): same block under the rafale_picto_* prefix, plus the
 	// passes and the end of the pool. Re-read at each save for the same rebuild-from-scratch reason.
 	if questionType == string(game.QuestionTypeRafalePicto) {
@@ -1781,6 +1794,9 @@ func (h *HTTPServer) handleUploadQuestion(w http.ResponseWriter, r *http.Request
 		committed = true
 		if cardSoundCommit != nil {
 			cardSoundCommit()
+		}
+		if intrusCommit != nil {
+			intrusCommit()
 		}
 	}
 
