@@ -1896,6 +1896,15 @@ format deja present, sinon YAML. Dans toute cette etape, `env-template.yaml` des
 ≥ v8.2 : **regenerer** en JSON, **supprimer** `env-template.yaml`, mettre `launcher_env.file` a jour ; `env.yaml` n'est pas
 touche (le launcher le convertit lui-meme en `env.json`). Jamais les deux formats d'un meme fichier.
 
+**Forme des etapes multi-lignes en JSON** (`env-yaml.md` en tete et §4bis point 4) : launcher **≥ v8.2.4**
+(`CCoupel/Claude-Launcher#437`) → objet `{ "name": "…", "run": [lignes] }` ; v8.2.0 – v8.2.3 ou version inconnue →
+une seule ligne `{ ligne 1; } && { ligne 2; }` (ces versions executent chaque ligne seule par `sh -c`) ; version
+inconnue (cas courant dans le conteneur) : forme deja presente dans `env-template.json`, a defaut une ligne — jamais
+d'alternance entre passages hote et conteneur. Les etapes d'une
+ligne restent des chaines. Les etapes multi-lignes de `env.json` (projet) sont **proposees** a la conversion
+`{ name, run }` avec un launcher ≥ v8.2.4 (`env-yaml.md` §4ter : diff, confirmation, « Plus tard » = rien n'est modifie) ;
+avec v8.2.0 – v8.2.3 : rien n'est converti, avertissement « mettre a jour le launcher ».
+
 1. **Detecter** (lecture seule) : `env-template.yaml` / `env.yaml` presents, launcher NG2 installe
    (`${XDG_CONFIG_HOME:-$HOME/.config}/claude-launcher-ng2/` ou `~/.local/state/claude-launcher-ng2/` ; version :
    `claude-launcher-ng2 version`), manifestes et dossiers derives (§3 de la reference, sous-dossiers compris),
@@ -1909,14 +1918,16 @@ touche (le launcher le convertit lui-meme en `env.json`). Jamais les deux format
    ```
    AskUserQuestion : "Environnement conteneur Claude-Launcher (.claude-launcher/env-template.yaml) — <cree | regenere : diff | inchange> ?"
    - Generer (Recommande si .claude-launcher/ existe ou launcher NG2 detecte) — ecrit env-template.yaml (env.yaml
-     jamais cree ni touche), PRIVATE/gitconfig s'il manque, chemins `local` au .gitignore
+     jamais cree ni touche), PRIVATE/gitconfig s'il manque, dossiers derives au .gitignore (jamais de `local`)
    - Ne pas generer (Recommande sinon) — projet execute sur l'hote ; launcher_env.status = declined (l'Etape d1j
      ne reposera la question que si un fichier apparait dans .claude-launcher/)
-   (Autre : ajuster la stack — paquets, version de chaine, dossiers local ; un ajout propre au projet va dans env.yaml)
+   (Autre : ajuster la stack — paquets, version de chaine ; un ajout propre au projet va dans env.yaml)
    ```
    `launcher_env.status` = `managed` sans `launcher_env.file` (`env.yaml` genere par une version anterieure du
    template) : jouer d'abord la **migration** (reference §5 : diff des deux fichiers, confirmation, « Plus tard » =
    rien n'est modifie).
+   `.claude-launcher/env.json` avec une etape multi-lignes en chaine et launcher ≥ v8.2.4 : proposer ensuite la
+   **conversion des etapes** (reference §4ter : diff, confirmation).
 4. Version requise non couverte par le socle (Alpine/musl, paquet trop ancien sans binaire officiel possible) →
    signaler `⚠ <outil> <version socle> < requis <version>` au message de fin, avec l'alternative (image
    `<outil officiel>:<version>-bookworm` dans `env.yaml` — choix F2 du launcher —, qui l'emporte sur celle du template).
@@ -2202,7 +2213,7 @@ Valeurs a deriver si elles ne sont pas fournies explicitement :
 | `milestone.defaults` | Intensite de depart d'un milestone selon son type de version (`patch` / `minor` / `major` → `leger` / `complet`). Defaut `patch: leger`, `minor` et `major: complet`. Le cadrage complet (options, team) est propose par le planner et valide au GATE 2 : `agents/context/MILESTONE_CADRAGE.md`. Absent = `complet` partout |
 | `testing.lot_max_tests` | Defaut `50` (nombre max de cas de test par lot ; QA execute et rapporte lot par lot) |
 | `private` | Etape 10b. `reviewed` : date de l'etude ; `items[]` : contenu attendu de `PRIVATE/` (gitignore) — `path`, `kind` (nature, sans valeur), `origin` : `moved` (deplace depuis `from`) \| `existing` (deja hors git, range) \| `expected` (a fournir par le developpeur). `path` sous `PRIVATE/GLOBAL/` ou `PRIVATE/<ENV>/`. Copie trackee : un clone frais sait ce qui manque ; `PRIVATE/` est partage (lien symbolique dans les worktrees de `qa`, jamais copie) |
-| `launcher_env` | Etape 9c. `status` : `managed` (environnement conteneur gere par le template) \| `declined` (refuse : plus de question tant qu'aucun fichier n'apparait dans `.claude-launcher/`) ; `file` : `env-template.yaml`, ou `env-template.json` pour un launcher ≥ v8.2 (fichier genere par le template, regenere a chaque passage ; absent avec `managed` = convention anterieure, `env.yaml` genere par fusion additive → migration, `templates/launcher/env-yaml.md` §5) ; `updated` : date de la derniere ecriture ; `migrated` : date de la migration de `env.yaml`. Absent = jamais propose (projet anterieur : Etape d1j) |
+| `launcher_env` | Etape 9c. `status` : `managed` (environnement conteneur gere par le template) \| `declined` (refuse : plus de question tant qu'aucun fichier n'apparait dans `.claude-launcher/`) ; `file` : `env-template.yaml`, ou `env-template.json` pour un launcher ≥ v8.2 (fichier genere par le template, regenere a chaque passage ; absent avec `managed` = convention anterieure, `env.yaml` genere par fusion additive → migration, `templates/launcher/env-yaml.md` §5) ; `updated` : date de la derniere ecriture ; `migrated` : date de la migration de `env.yaml` ; `steps_migrated` : date de la conversion des etapes multi-lignes de `env.json` en `{ name, run }` (launcher ≥ v8.2.4, `env-yaml.md` §4ter). Absent = jamais propose (projet anterieur : Etape d1j) |
 | `license` | Etape 1b. `spdx` : identifiant SPDX (`MIT`, `Apache-2.0`...), `LicenseRef-proprietary` (tous droits reserves), `LicenseRef-custom` (texte maison fourni) ou `null` (« Decider plus tard ») ; `holder` / `year` : titulaire et annee du copyright ; `source` : `detected` \| `provided` \| `guided` \| `proprietary` \| `deferred` |
 | `src_dir` | Detection Etape 0 (repertoire source principal) ou stack par defaut : `src`, `cmd`... |
 | `version_file` | Fichier source de verite de la version (ex: `package.json`, `config.json`, `VERSION`) |
@@ -2637,13 +2648,17 @@ fi
 #### Environnement conteneur (`.claude-launcher/env-template.yaml`)
 
 Si l'Etape 9c a retenu « Generer » (ou si `launcher_env.file` est pose) : migration d'abord si elle a ete acceptee
-(`env.yaml` allege par Edit, `templates/launcher/env-yaml.md` §5), puis ecrire `.claude-launcher/env-template.yaml`
+(`env.yaml` allege par Edit, `templates/launcher/env-yaml.md` §5) et la conversion des etapes de `env.json` si elle a
+ete acceptee (§4ter, `jq`), puis ecrire `.claude-launcher/env-template.yaml`
 **seulement si son contenu change** (reference §4 : forme canonique, `cmp`), verifier la syntaxe, creer
 `PRIVATE/gitconfig` s'il manque, deployer l'enveloppe `gh` (ordre de recherche du jeton GitHub :
 `PRIVATE/$CLAUDE_ENV/github-token` > `PRIVATE/GLOBAL/github-token` > `$GH_TOKEN` > `$GITHUB_TOKEN`, reference §2.0 —
 `.claude/gh-wrapper.sh` ecrase a chaque passage, installe tout de suite en `~/.local/bin/gh` si la session tourne
-dans le conteneur, sinon par l'etape `setup` au prochain demarrage), ignorer les points de montage `local` (apres la
-fusion du `.gitignore` ci-dessus). `env.yaml` : jamais cree, jamais modifie hors migration.
+dans le conteneur, sinon par l'etape `setup` au prochain demarrage), ignorer les dossiers derives (`node_modules`,
+`.venv`, `target`… reference §3, apres la fusion du `.gitignore` ci-dessus). `env-template` ne contient **jamais** `local`
+ni `mounts` : Claude-Launcher les refuse sur un backend d'utilisateur (reference §1) ; un `env-template` anterieur qui en
+avait est regenere sans. `env.yaml` / `env.json` : jamais crees, jamais modifies hors migration (§5) et conversion des etapes (§4ter) —
+s'ils contiennent `local` / `mounts`, le signaler au rapport (« refuse sur un backend d'utilisateur »).
 
 ```bash
 [ -f PRIVATE/gitconfig ] || { mkdir -p PRIVATE && cp TEMPLATE_claude/templates/launcher/gitconfig PRIVATE/gitconfig; }
@@ -2653,12 +2668,15 @@ if [ -f /.dockerenv ] || [ -f /run/.containerenv ] || [ -n "$KUBERNETES_SERVICE_
   install -D -m 755 .claude/gh-wrapper.sh ~/.local/bin/gh && echo "✓ ~/.local/bin/gh (enveloppe jeton GitHub)"
 fi
 git check-ignore -q PRIVATE/gitconfig || echo "⚠ PRIVATE/ non ignore par le .gitignore"
-for l in $LOCAL_PATHS; do git check-ignore -q "$l/" || echo "/$l/" >> .gitignore; done
+for l in $DERIVED_PATHS; do git check-ignore -q "$l/" || echo "/$l/" >> .gitignore; done   # dossiers derives (reference §3)
+for f in .claude-launcher/env.yaml .claude-launcher/env.json; do
+  [ -f "$f" ] && grep -qE '^(local|mounts):|"(local|mounts)"[[:space:]]*:' "$f" && echo "⚠ $f : local/mounts refuses sur un backend d'utilisateur (Claude-Launcher ≥ v8)"
+done
 git check-ignore -q .claude-launcher/env-template.yaml && echo "⚠ .claude-launcher/ ignore par le .gitignore — env-template.yaml et env.yaml doivent etre versionnes"
 ```
 
 `project-config.json` → `launcher_env` = `{ "status": "managed", "file": "env-template.yaml", "updated": "<date>" }`
-(+ `"migrated": "<date>"` apres migration ; `updated` change seulement si le fichier a ete reecrit ; `declined` si
+(+ `"migrated": "<date>"` apres migration, `"steps_migrated": "<date>"` apres conversion des etapes de `env.json` ; `updated` change seulement si le fichier a ete reecrit ; `declined` si
 refuse). Les fichiers partent avec le commit d'init (section 6) ; un `node_modules`/`.venv` deja present sur l'hote
 n'est pas touche (le conteneur le masque).
 
@@ -3103,8 +3121,9 @@ Configuration :
                  | non definie — a choisir avant toute publication (relancer /init-project, option d)
 - Prive        : PRIVATE/ (gitignore) — N deplaces, N attendus a fournir : <chemins>
                  rotation recommandee (deja pousse) : <elements | aucun>
-- Conteneur    : .claude-launcher/env-template.yaml <cree | regenere | inchange | non genere> — local : <chemins> ;
-                 env.yaml <non touche | migre (image <x> gardee)> ; necessite Claude-Launcher ≥ v5.5.0 ;
+- Conteneur    : .claude-launcher/env-template.yaml <cree | regenere | inchange | non genere> — dossiers derives ignores : <chemins> ;
+                 env.yaml <non touche | migre (image <x> gardee)> ; env.json <non touche | etapes converties | conversion reportee
+                 | ⚠ etapes multi-lignes, launcher < v8.2.4> ; necessite Claude-Launcher ≥ v5.5.0 ;
                  <⚠ outil version socle < requis | rien a signaler>   (Etape 9c)
 - Chrome       : <fournie par Claude-Launcher : container ↔ host (os) | repli projet : PROJECT_ROOT ↔ launcher_root (os)> — <verifiee | ⚠ correspondance non verifiee | pas de Chrome>   (Etape 9d)
 
@@ -3496,15 +3515,22 @@ Lecture seule ici :
 Lecture seule ici : jouer la detection et la composition de l'Etape 9c (`templates/launcher/env-yaml.md`).
 - `launcher_env.status` = `declined` et aucun fichier dans `.claude-launcher/` → rien (`[=] env-template.yaml — non gere`).
 - `launcher_env.file` pose → comparer le fichier compose a `env-template.yaml` (`cmp`) : identique → `[=] env-template.yaml` ;
-  sinon `[~] env-template.yaml — <diff court : local web/node_modules, watch web/package-lock.json...>`.
+  sinon `[~] env-template.yaml — <diff court : watch web/package-lock.json, setup (cd web && npm ci)...>`.
 - `launcher_env.status` = `managed` sans `file` (`env.yaml` genere par fusion additive, convention anterieure) →
   `[⇄] env.yaml → env-template.yaml + env.yaml — migration : <N elements retires de env.yaml, image <x> gardee,
   ⚠ etapes divergentes gardees> (necessite Claude-Launcher ≥ v5.5.0)`.
 - `launcher_env.file` = `env-template.yaml` et launcher ≥ v8.2 (`claude-launcher-ng2 version`) →
   `[⇄] env-template.yaml → env-template.json — format du launcher ≥ v8.2 (regenere, ancien fichier supprime, `launcher_env.file` mis a jour)`.
+- `env-template.json` dont une etape multi-lignes n'a pas la forme de la version detectee (chaine avec `\n` ; objet
+  `{ name, run }` sous un launcher < v8.2.4 ; forme d'une ligne sous ≥ v8.2.4 ; version inconnue : jamais signale) →
+  `[~] env-template.json — etapes multi-lignes : <forme actuelle> → <{ name, run } | une ligne> (Claude-Launcher <version>)`.
+- `env.json` avec une etape multi-lignes en chaine : launcher ≥ v8.2.4 → `[⇄] env.json — <N> etape(s) multi-lignes →
+  { name, run } (conversion proposee, reference §4ter)` ; v8.2.0 – v8.2.3 → `[!] env.json — <N> etape(s) multi-lignes
+  executee(s) ligne par ligne par Claude-Launcher <version> — mettre a jour le launcher (≥ v8.2.4)` ; version inconnue → rien.
 - `launcher_env` absent : fichier present dans `.claude-launcher/` ou launcher NG2 detecte → `[+] env-template.yaml — a creer`
   (`env.yaml` existant non touche : il n'etait pas gere par le template).
-- A l'etape d5 : la migration (confirmation, reference §5 — « Plus tard » = rien n'est modifie) puis l'ecriture de la
+- A l'etape d5 : la migration (confirmation, reference §5 — « Plus tard » = rien n'est modifie), la conversion des
+  etapes de `env.json` (confirmation, reference §4ter), puis l'ecriture de la
   Finalisation (« Environnement conteneur »), `.gitignore` et `PRIVATE/gitconfig` compris ; la question de l'Etape 9c
   seulement si `launcher_env` est absent.
 
@@ -3725,7 +3751,7 @@ Synchronisation depuis github.com/<repo>
   [=] planner, test-writer, code-reviewer, qa, doc-updater, deployer, security, infra (8 inchangés)
 
   Environnement conteneur (etape d1j) :
-  [~] .claude-launcher/env-template.yaml — local web/node_modules, watch web/package-lock.json
+  [~] .claude-launcher/env-template.yaml — watch web/package-lock.json, setup (cd web && npm ci)
 
   Ouverture dans Chrome (etape d1k) :
   [=] ouverture Chrome — fournie par Claude-Launcher : / ↔ http://localhost:8081 (url)
@@ -4198,7 +4224,7 @@ Synchronisation terminee.
   Licence                           : [<SPDX> (inchangee | enregistree | definie a l'instant) | non definie — reportee] (etape d1g)
   Elements prives (PRIVATE/)        : [N deplaces, N attendus | inchange] — rotation recommandee : <elements> (etape d1h)
   Toolchain / tests cibles          : [native | Linux activee (commands.env) | ⚠ Windows conservee] ; test_related [ajoute | inchange] (etape d1i)
-  Environnement conteneur           : [.claude-launcher/env-template.yaml cree | regenere | inchange | non gere] ; env.yaml [non touche | migre | migration reportee] (etape d1j)
+  Environnement conteneur           : [.claude-launcher/env-template.yaml cree | regenere | inchange | non gere] ; env.yaml [non touche | migre | migration reportee] ; env.json [non touche | etapes converties | conversion reportee | ⚠ launcher < v8.2.4] (etape d1j)
   Ouverture dans Chrome             : [fournie par Claude-Launcher | repli projet defini | mis a jour | inchange] — [verifiee | ⚠ non verifiee] (etape d1k)
 
   Fichiers PROJET preserves (non touches) :
