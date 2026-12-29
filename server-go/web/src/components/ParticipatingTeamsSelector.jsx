@@ -1,4 +1,5 @@
 import { getRgbColor } from '../utils/colorUtils'
+import WaitReasonLines from './WaitReasonLines'
 import { isTeamReady } from '../utils/prepareWaitReason'
 
 /**
@@ -26,11 +27,7 @@ export default function ParticipatingTeamsSelector({
   return (
     <div className={`memory-team-selector ${isSolo ? 'solo-mode' : 'multi-mode'}`}>
       <div className="memory-selector-label">{label}</div>
-      {waitReasons && waitReasons.length > 0 && (
-        <ul className="wait-reason-list ">
-          {waitReasons.map((reason, i) => <li key={i}>{reason}</li>)}
-        </ul>
-      )}
+      <WaitReasonLines reasons={waitReasons} />
       <div className="memory-chips-row">
         {selected.map((team, idx) => {
           const teamColor = getRgbColor(team.COLOR)

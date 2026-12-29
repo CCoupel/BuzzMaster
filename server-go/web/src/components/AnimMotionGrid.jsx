@@ -116,7 +116,7 @@ export default function AnimMotionGrid({
               // un neutre plutôt qu'une couleur d'équipe (aucune équipe à
               // colorer si personne n'a gagné).
               style={isDone ? { '--anim-motion-winner-color': card.teamColor || '#4b4368' } : undefined}
-              aria-label={showCoordOnly ? `Carte ${card.coord}` : (card.title || `Carte ${index + 1}`)}
+              aria-label={card.coord ? `Carte ${card.coord}` : (card.title || `Carte ${index + 1}`)}
             >
               {isDone ? (
                 <>
