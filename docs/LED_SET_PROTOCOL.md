@@ -329,3 +329,14 @@ LED Buzzers Red : SOLID rouge 255
 LED Buzzers Blue : SOLID bleu 128
 LED Buzzers Green : DIM (atténué) 0-100
 ```
+
+## LED — Mode INTRUS (v14.0.0, #332)
+
+Référence : `contracts/intrus.md` §9. Aucun changement firmware.
+
+- **Équipe qui a la main** (`INTRUS_CURRENT_TEAM`) : buzzers en `SOLID`, couleur d'équipe, intensité pleine.
+- **Autres équipes** (éliminées comprises) : buzzers en `DIM`, couleur d'équipe, intensité `DimIntensityFor(rgb)`.
+- **Avant qu'une équipe soit choisie**, à l'arrêt et en `REVEALED` : couleur d'équipe en `SOLID`.
+- **Pause** : `DIM`.
+- Rafraîchies à chaque passage de main (`INTRUS_CONTINUE`).
+- L'appui sur un buzzer est ignoré par le moteur, quelle que soit la LED allumée.

@@ -3605,3 +3605,25 @@ Les changements apparaissent en direct sur la TV, le VJoueur et l'animateur, san
 - La suppression **réécrit l'historique** : les points gagnés dans la catégorie apparaissent sous « Sans catégorie ». Avant d'écrire, le serveur conserve une copie `history.json.bak-<date-heure>` (5 copies au maximum). Aucune restauration n'est proposée dans l'interface ; une restauration depuis une copie `.bak` ne peut se faire que manuellement, sur les fichiers du serveur.
 
 
+
+## Jeu INTRUS — créer et animer une question (v14.0.0, #332)
+
+Une question INTRUS pose un thème et une grille de 4 à 12 propositions (texte, image facultative). Certaines sont bonnes (liées au thème), d'autres sont des intrus. Une équipe désigne une proposition et le verdict tombe aussitôt.
+
+### Créer la question (éditeur)
+
+- Thème, catégorie, points par bonne réponse, chronomètre de manche (0 = aucun).
+- Propositions : texte obligatoire (1 à 40 caractères, sans doublon), image facultative. Marquer les intrus.
+- Mode : **SOLO**, **Chacun son tour** ou **Tant que je gagne**.
+- Affichage : **face visible** (textes lisibles en permanence) ou **face cachée** (mémorisation puis cards retournées ; durée de 3 à 120 s).
+- Options : mort subite (un intrus élimine l'équipe) ; pénalité par intrus (0 à −100) ; **RAZ** (seulement avec « Tant que je gagne ») : à chaque changement d'équipe la grille est remise en jeu, et chaque équipe joue pour sa meilleure série (MAX). L'équipe qui sélectionne toutes les bonnes réponses gagne. Avec RAZ, la pénalité est ignorée.
+
+Le serveur refuse une question invalide et affiche le code de refus sur la ligne concernée. Les images sont publiques (TV, tablettes, anim) : ne pas y mettre d'indice sur le verdict.
+
+### Animer la manche
+
+1. Choisir les équipes participantes et leur ordre (régie). La première équipe a la main.
+2. Lancer la question. En face cachée, les propositions sont montrées pendant la mémorisation, puis retournées.
+3. L'équipe qui a la main désigne une proposition (tablette, TV ou anim). Bonne réponse : points. Intrus : pénalité, et élimination en mort subite.
+4. « Continuer » (anim ou régie) efface le verdict et passe la main selon le mode. Le chronomètre de manche, s'il existe, continue pendant le verdict.
+5. La manche finit quand plus rien ne reste à trouver, quand il ne reste qu'une équipe active en mort subite, au chronomètre, ou par « Terminer la manche » (régie). Avec RAZ, une équipe qui sélectionne toutes les bonnes réponses gagne immédiatement.

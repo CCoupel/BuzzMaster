@@ -1368,3 +1368,65 @@ Structure commune à tous les jeux :
 - `models_test.go` : test imbrication (profondeur 1), test verrou type, test non-régression JSON
 - `typeState.test.js` : test dérivation HostContext JS (cas identiques côté Go)
 - `motion_actions_test.go` : test portée actions, invariant `CARD_SCOPE_MISMATCH`
+
+## Type de jeu INTRUS — manche « trouver les bonnes réponses sans tomber sur les intrus » (v14.0.0, #332)
+
+Référence : `contracts/intrus.md` (rév. 6). La machine d'états principale est inchangée (`PREPARE → READY → COUNTDOWN → STARTED → STOPPED → REVEALED`) ; le jeu se déroule en sous-phases `INTRUS_SUBPHASE` pendant `STARTED`.
+
+### Sous-phases (`INTRUS_SUBPHASE`)
+
+| Sous-phase | Quand | Sortie |
+|------------|-------|--------|
+| `MEMORIZE` | `INTRUS_DISPLAY = HIDDEN` seulement : toutes les faces montrées pendant `INTRUS_MEMORIZE_DURATION` secondes (3 à 120) | Minuterie échue → `GRID` (jamais `OnTimeUp` ni `Stop`) |
+| `GRID` | Grille en jeu : l'équipe qui a la main désigne une proposition | `INTRUS_SELECT` → `REVEAL`, ou fin de manche |
+| `REVEAL` | Verdict affiché (bon ou intrus), en attente de « Continuer » | `INTRUS_CONTINUE` → `GRID` ou fin de manche |
+
+En `VISIBLE`, la manche entre directement en `GRID` au `STARTED`.
+
+### Verdict immédiat
+
+La désignation donne le verdict dans la même action : bonne réponse créditée (`+POINTS`) ou intrus (`INTRUS_WRONG_PENALTY`, ≤ 0). Il n'y a ni « Révéler » ni « Annuler ». « Continuer » est manuel (anim ou régie).
+
+### Modes de jeu et passage de main (`INTRUS_MODE`)
+
+| Mode | Après une bonne réponse | Après un intrus |
+|------|-------------------------|-----------------|
+| `SOLO` | garde la main | garde la main (sauf élimination) |
+| `CHACUN_SON_TOUR` | équipe suivante | équipe suivante |
+| `TANT_QUE_JE_GAGNE` | garde la main | équipe suivante |
+
+« Équipe suivante » = la suivante dans `INTRUS_PARTICIPATING_TEAMS` en sautant les équipes éliminées, à partir de l'équipe courante (même si elle vient d'être éliminée) — helper `nextActiveTeam`.
+
+### Mort subite (`INTRUS_SUDDEN_DEATH`)
+
+Un intrus élimine l'équipe qui l'a désigné (`INTRUS_ELIMINATED_TEAMS`). Une équipe éliminée n'a plus la main.
+
+### Fin de manche — sans RAZ
+
+Testée à `INTRUS_CONTINUE`, dans l'ordre :
+1. toutes les équipes éliminées → `ALL_ELIMINATED` ;
+2. toutes les bonnes réponses trouvées → `ALL_GOOD_FOUND` ;
+3. tous les intrus trouvés → `ALL_WRONG_FOUND`.
+
+### Fin de manche — option RAZ (`INTRUS_RESET`, `TANT_QUE_JE_GAGNE` seulement)
+
+- À chaque changement d'équipe, la grille en jeu repasse `UNPLAYED` et la série de chaque autre équipe repasse à 0 (le MAX reste acquis).
+- Une série = une prise de main : une bonne réponse la prolonge ; un intrus la remet à 0 et fait passer la main.
+- Le MAX (meilleure série, en points) est crédité par différence à chaque nouveau record ; pas de pénalité avec la RAZ.
+- Fins : `TEAM_COMPLETED` (une équipe sélectionne toutes les bonnes réponses dans sa série — fin immédiate à la désignation, elle est seule gagnante) ; `ALL_ELIMINATED` ; `TIME_UP` ; `ADMIN`. Pour les trois dernières, les gagnantes sont les équipes au plus grand MAX (ex æquo possible ; MAX nul pour tous = aucune gagnante).
+
+### Chronomètre global
+
+`TIME > 0` : le chronomètre de manche démarre à l'entrée en `GRID` (au `STARTED` en `VISIBLE`, à la fin de la mémorisation en `HIDDEN`). À l'expiration, `OnTimeUp` puis `INTRUS_END_REASON = TIME_UP` et révélation dans la même action. Il continue pendant le verdict affiché. `TIME = 0` : pas de chronomètre.
+
+### Refus (`ACTION_REFUSED`)
+
+`NOT_STARTED`, `WRONG_SUBPHASE`, `ITEM_NOT_FOUND`, `ITEM_ALREADY_PLAYED`, `NOT_YOUR_TURN`, `TEAM_ELIMINATED`. Pendant `PAUSED`, toute action INTRUS est refusée ; un appui sur un buzzer est ignoré.
+
+### Fin et révélation — `REVEALED`
+
+Toutes les cards passent face visible. Sans RAZ, la grille dévoilée est la grille globale ; avec RAZ, c'est la grille en jeu au moment de la fin. Les propositions non jouées sont dévoilées. `INTRUS_END_REASON` et, avec RAZ, `INTRUS_WINNERS` sont renseignés.
+
+### Champs `GameState` INTRUS
+
+Tous présents, jamais `omitempty`, non persistés. Liste complète et types : `docs/WEBSOCKET_PROTOCOL.md` et `contracts/intrus.md` §4.

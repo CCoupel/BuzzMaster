@@ -2116,3 +2116,49 @@ Contrat : `contracts/roue.md` §17 (rév. 9.1), qui prime sur §15.2 et §16 pou
 
 - `web/src/hooks/fixtures/roue-gamestate.312.json` : couvre `ROUE_BONUS_MODE` et le champ `BONUS` des cases.
 
+
+## Question (INTRUS type) — v14.0.0, #332
+
+Référence : `contracts/intrus.md` §3. Une question INTRUS pose un thème (`QUESTION`) et une grille de 4 à 12 propositions, avec X ≥ 1 bonnes réponses et Y ≥ 1 intrus.
+
+```jsonc
+{
+  "ID": "q-123",
+  "TYPE": "INTRUS",
+  "QUESTION": "Capitales européennes",
+  "POINTS": "2",                        // points par bonne réponse
+  "TIME": "120",                        // chronomètre de manche (s) ; "0" ou absent = aucun
+  "INTRUS_ITEMS": [                     // 4 à 12 propositions
+    { "ID": "i1", "TEXT": "Paris", "IMAGE": "/question/q-123/intrus_i1_4821.jpg" },  // IMAGE facultative
+    { "ID": "i6", "TEXT": "Sydney" }
+  ],
+  "INTRUS_WRONG": ["i6"],               // intrus — SECRET (jamais TV ni tablettes)
+  "INTRUS_MODE": "TANT_QUE_JE_GAGNE",   // SOLO | CHACUN_SON_TOUR | TANT_QUE_JE_GAGNE ; absent = SOLO
+  "INTRUS_DISPLAY": "HIDDEN",           // VISIBLE | HIDDEN ; absent = VISIBLE
+  "INTRUS_MEMORIZE_DURATION": 10,       // 3 à 120 s, HIDDEN seulement
+  "INTRUS_SUDDEN_DEATH": true,          // absent = false
+  "INTRUS_RESET": false,                // absent = false ; TANT_QUE_JE_GAGNE seulement
+  "INTRUS_WRONG_PENALTY": -1            // −100..0, 0 = aucune ; ignorée avec la RAZ
+}
+```
+
+Les images sont par proposition (champ `intrus_item_image_<index>` à l'upload), en nombre variable : `MediaSlots` n'est pas utilisé pour ce type. `OwnedFields` : `INTRUS_ITEMS`, `INTRUS_WRONG`, `INTRUS_MODE`, `INTRUS_DISPLAY`, `INTRUS_MEMORIZE_DURATION`, `INTRUS_SUDDEN_DEATH`, `INTRUS_RESET`, `INTRUS_WRONG_PENALTY`.
+
+### Règles de validation et codes de refus (HTTP 400, `CODE: message`)
+
+Appliquées côté serveur uniquement, à l'upload (`POST /questions`, multipart) :
+
+| Règle | Code |
+|-------|------|
+| 4 à 12 propositions | `INTRUS_ITEM_COUNT` |
+| `TEXT` après `trim` : 1 à 40 caractères (obligatoire, même avec image) | `INTRUS_ITEM_LENGTH` |
+| Pas de doublon de `TEXT` (sans casse ni accents) | `INTRUS_ITEM_DUPLICATE` |
+| `ID` fourni : `^[A-Za-z0-9_-]{1,32}$`, unique ; contrôlé avant toute écriture | `INTRUS_ITEM_ID_INVALID` |
+| `INTRUS_WRONG` non vide, IDs existants, au moins une bonne réponse | `INTRUS_WRONG_COUNT` |
+| `INTRUS_MODE` valide ou absent | `INTRUS_MODE_INVALID` |
+| `INTRUS_DISPLAY` valide ou absent | `INTRUS_DISPLAY_INVALID` |
+| `HIDDEN` : mémorisation entière de 3 à 120 | `INTRUS_MEMORIZE_INVALID` |
+| `INTRUS_RESET = true` seulement en `TANT_QUE_JE_GAGNE` | `INTRUS_RESET_MODE` |
+| Image : extension autorisée (png, jpg, jpeg, gif, webp, svg), 2 Mo max par fichier, chemin dans `questions/<id>/` | `INTRUS_IMAGE_INVALID` |
+
+`TIME` et `INTRUS_WRONG_PENALTY` invalides sont lus comme 0, sans erreur. Les `ID` absents sont attribués par le serveur (`i1`, `i2`…). Un `ID` fourni n'est jamais utilisé avant validation ; les noms de fichiers image sont construits à partir d'un ID validé (`intrus_<ID>_<aléa>.<ext>`).

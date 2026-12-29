@@ -592,6 +592,22 @@ Fichier : `components/WaitReasonLines.jsx`. Affiche la liste des motifs de bloca
 - `GamePage.jsx` : bloc de sélection d'équipes MEMORY et bloc RAFALE (sous le libellé de mode, sans `className`) ; bloc de démarrage avec `className="start-wait-reason"`
 - `ParticipatingTeamsSelector.jsx` : sous le libellé `label` (sans `className`) — donc MEMOTION passe par ce composant
 
+### INTRUS — composants de la manche (v14.0.0, #332)
+
+Dossier `components/intrus/` et adaptateur `utils/intrusCardsView.js`. Référence : `contracts/intrus.md` (rév. 6), §2 D4 et §5.7.
+
+| Élément | Fichier | Rôle |
+|---------|---------|------|
+| `IntrusEditor` | `components/intrus/IntrusEditor.jsx` | Éditeur de la question INTRUS (propositions, image, intrus, options), câblé dans `QuestionsPage.jsx`. L'aperçu des cards passe par `MotionCardGrid` |
+| `IntrusPanel` | `components/intrus/IntrusPanel.jsx` | Panneau régie (`GamePage.jsx`) : choix des équipes, compteurs, séries / MAX en RAZ. La clé est en lecture seule (`INTRUS_SELECT` n'est pas ouvert à l'admin) |
+| `IntrusTvGrid` | `components/intrus/IntrusTvGrid.jsx` | Grille TV (`PlayerDisplay.jsx`) : rend `MotionCardGrid`, cards construites par `intrusCardsView` |
+| `AnimIntrus` | `components/intrus/AnimIntrus.jsx` | Conduite sur `/anim` (`AnimConductPanel.jsx`) : rend `AnimMotionGrid` paramétrée (cards normalisées + HUD), bouton « Continuer » |
+| `utils/intrusCardsView.js` | `utils/intrusCardsView.js` | Adaptateur INTRUS → cards normalisées : `intrusOrderedItems` (ordre `INTRUS_ORDER`), `buildIntrusCards`, `canSelectIntrusCard`, `intrusBanner`, `intrusHud`, `intrusSeriesRows` |
+
+**Réutilisation** : aucun nouveau composant de grille. La grille s'appuie sur `MotionCardGrid` / `MotionCardTile` (TV, aperçu éditeur), sur `AnimMotionGrid` (anim) et sur `utils/motionGrid.js` (colonnes). Il n'y a pas de zoom plein écran pour INTRUS : le retournement se fait sur place (`flippable`, `flipped`).
+
+**Confidentialité** : `INTRUS_WRONG` n'est jamais envoyé à la TV ni aux tablettes (`SecretQuestionFields`). La clé n'apparaît que dans l'éditeur, la régie et l'anim.
+
 ### `utils/motionRules.js` — matrice des gestes MEMOTION (v6.2.0+, #160)
 
 Fichier : `web/src/utils/motionRules.js` (nouveau). Source unique des gestes de L2 en MEMOTION, sur le modèle philosophique de `phaseRules.js` : le composant ne réécrit jamais une condition localement.

@@ -4,6 +4,10 @@ Historique des versions du projet BuzzControl.
 
 ## [14.0.0] — En cours (jeu INTRUS, milestone v14.0.0) — entrée partielle
 
+### Added
+
+- **Jeu INTRUS — « trouver les bonnes réponses sans tomber sur les intrus » (#332)** : nouveau type de question. Une grille de 4 à 12 propositions (texte, image facultative) ; l'équipe qui a la main désigne une proposition et le verdict tombe aussitôt. Modes SOLO, Chacun son tour et Tant que je gagne ; affichage face visible ou face cachée (mémorisation) ; mort subite ; pénalité ; option RAZ (série et MAX par équipe, fin à la première équipe qui complète sa série). Éditeur de question, régie, TV, tablettes VPlayer et conduite anim. Les LED et l'ambiance suivent l'équipe qui a la main. Procédure manuelle : `tests/procedures/`.
+
 ### Changed
 
 - **Interne — cards MEMOTION réutilisables (#333, LOT-1)** : la grille de cards de la TV (`PlayerDisplay`) est rendue par `MotionCardGrid` / `MotionCardTile` ; la grille tactile de `/anim` (`AnimMotionGrid`) utilise la même forme de carte normalisée et le même adaptateur (`memotionCardsView`), sans passer par ces composants. Aucun changement visible ni de comportement ; des tests de non-régression (`AnimMotionGrid.nr`, `GamePage.memotion-teams.nr`, `PlayerDisplay.memotion-grid.nr`) ont été écrits avant la factorisation.

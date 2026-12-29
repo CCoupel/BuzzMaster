@@ -2196,3 +2196,38 @@ Référence : `contracts/picto.md` §8, §9, §10. Aucun buzzer ne reçoit une a
 - [Contrat question-types.md](../contracts/question-types.md) — discriminant de type MEMOTION, portée des actions, invariant de scope
 - [Contrat websocket-actions.md](../contracts/websocket-actions.md) — allow-list entrante par ClientType, table complète des actions
 - [Contrat rafale.md](../contracts/rafale.md) — Mode RAFALE, actions entrantes/sortantes, sérialisation réponse
+
+## Type de jeu INTRUS — actions et champs (v14.0.0, #332)
+
+Référence : `contracts/intrus.md` §7-§8. Trois actions entrantes ajoutées ; aucune action sortante nouvelle (tout passe par les broadcasts `UPDATE` / `TIMER` existants, et les refus par `ACTION_REFUSED`).
+
+### Liste blanche (`inbound_allowlist.go`)
+
+| Action | Émetteurs autorisés | Pendant `LAUNCH_LOCK` |
+|--------|---------------------|-----------------------|
+| `INTRUS_SET_TEAMS` | admin | refusée |
+| `INTRUS_SELECT` | TV, VPlayer, anim | refusée, sauf VPlayer (action de joueur) |
+| `INTRUS_CONTINUE` | admin, anim | refusée |
+
+### `INTRUS_SET_TEAMS` (admin) — `{ "TEAMS": ["Rouge", "Bleu"] }`
+
+Choix et ordre des équipes participantes, même patron que `MEMOTION_SET_TEAMS`. La première équipe devient `INTRUS_CURRENT_TEAM`.
+
+### `INTRUS_SELECT` (TV, VPlayer, anim) — `{ "ID": "i3" }`
+
+`ID` est l'identifiant d'une **proposition** (jamais une équipe). Le verdict est immédiat ; `INTRUS_SELECTED` et `INTRUS_LAST_RESULT` sont renseignés.
+
+- Depuis un VPlayer, l'action est liée (`isBoundPlayerAction`) : l'équipe est celle du joueur lié par jeton de session, jamais une valeur du payload.
+- Refus (`ACTION_REFUSED`) : `NOT_STARTED`, `WRONG_SUBPHASE`, `ITEM_NOT_FOUND`, `ITEM_ALREADY_PLAYED`, `NOT_YOUR_TURN`, `TEAM_ELIMINATED`.
+
+### `INTRUS_CONTINUE` (admin, anim) — `{}`
+
+Quitte la face de verdict : teste la fin de manche, sinon passe la main (et remet la grille en jeu en RAZ), puis retourne en `GRID`. Refus : `NOT_STARTED`, `WRONG_SUBPHASE` (hors `REVEAL`).
+
+### Champs `GameState` INTRUS
+
+Tous présents, jamais `omitempty`, non persistés : `INTRUS_SUBPHASE`, `INTRUS_ORDER`, `INTRUS_SELECTED`, `INTRUS_CARD_STATES`, `INTRUS_CARD_TEAMS`, `INTRUS_CURRENT_TEAM`, `INTRUS_CURRENT_TEAM_COLOR`, `INTRUS_PARTICIPATING_TEAMS`, `INTRUS_ELIMINATED_TEAMS`, `INTRUS_LAST_RESULT`, `INTRUS_COUNTS`, `INTRUS_TEAM_SERIES`, `INTRUS_WINNERS`, `INTRUS_END_REASON`. Description de chacun : `contracts/intrus.md` §4.
+
+### Confidentialité de `INTRUS_WRONG`
+
+`INTRUS_WRONG` (la liste des intrus) est ajouté à `SecretQuestionFields`. Il est retiré des messages envoyés à la TV et aux tablettes (chemin TV, chemin VPlayer individualisé, état initial `HELLO` / reconnexion) et conservé pour l'admin et l'anim. `INTRUS_CARD_STATES` ne contient `GOOD` / `WRONG` qu'après désignation ; `INTRUS_COUNTS` ne compte que des verdicts révélés.
