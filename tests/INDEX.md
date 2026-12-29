@@ -361,3 +361,5 @@
 | server-go/web/src/components/intrus/IntrusTvGrid.332.test.jsx | unit | tv, player | #332 IntrusTvGrid : désignation réservée à l'équipe qui a la main / aperçu régie, bandeau, compteurs, MAX en RAZ, aucune fuite | feature | |
 | server-go/web/src/components/intrus/IntrusPanel.332.test.jsx | unit | admin-game | #332 IntrusPanel régie : clé ✓/✗, Continuer / Terminer, désignation, séries MAX | feature | |
 | server-go/internal/server/intrus_upload_ids_332_test.go | integration | http | #332 upload INTRUS : ID de proposition hostile (INTRUS_ITEM_ID_INVALID, rien sur disque), ID vide / 32 car. admis, doublon, rollback des images sur refus tardif (création et édition), IMAGE conservée inexistante | feature | critical |
+| server-go/web/src/components/intrus/IntrusEditor.thumbs.332.test.jsx | unit | admin-game | #332 M-4 aperçus d'image de l'éditeur : une URL par fichier, révocation au retrait et au démontage | feature | |
+| server-go/web/src/components/AnimMotionGrid.intrus.332.test.jsx | unit | anim | #332 M-3 AnimMotionGrid INTRUS : une seule marque ✗ / ✓ par card | feature | |

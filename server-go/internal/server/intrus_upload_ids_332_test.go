@@ -114,9 +114,8 @@ func TestIntrusUploadIDs_ValidShapesAndEmptyAccepted(t *testing.T) {
 func TestIntrusUploadIDs_DuplicateIDRefused(t *testing.T) {
 	s, dataDir := newIntrusServer(t)
 	w := postIntrus(t, s, intrusFields(map[string]string{"intrus_items": itemsWithIDs("a", "b", "a", "d", "e")}))
-	if w.Code != http.StatusBadRequest || !strings.HasPrefix(w.Body.String(), "INTRUS_ITEM_ID_INVALID: ") &&
-		!strings.HasPrefix(w.Body.String(), "INTRUS_ITEM_DUPLICATE: ") {
-		t.Fatalf("un ID en double est refusé (400), got %d: %s", w.Code, w.Body.String())
+	if w.Code != http.StatusBadRequest || !strings.HasPrefix(w.Body.String(), "INTRUS_ITEM_ID_INVALID: ") {
+		t.Fatalf("un ID en double est refusé (400 INTRUS_ITEM_ID_INVALID, rév. 6), got %d: %s", w.Code, w.Body.String())
 	}
 	if d := questionDirs(t, dataDir); len(d) != 0 {
 		t.Errorf("rien sur disque : %v", d)
