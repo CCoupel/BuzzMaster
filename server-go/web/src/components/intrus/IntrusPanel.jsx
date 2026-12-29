@@ -4,8 +4,10 @@
  * Affiche la clé (propositions avec coordonnées dans la grille TV, ✗ pour les intrus d'après
  * `question.INTRUS_WRONG`, que seuls l'admin et l'anim reçoivent), l'état de chaque proposition,
  * le mode d'affichage, les séries / MAX par équipe (RAZ) et les boutons « Continuer » (actif seulement
- * quand un verdict attend) et « Terminer la manche ». La désignation se fait depuis l'aperçu TV
- * (`MotionCardGrid`) ; la clé est en lecture seule (INTRUS_SELECT n'est pas ouvert au client admin).
+ * quand un verdict attend) et « Terminer la manche ». Ce panneau ne rend aucune grille de cards.
+ * La grille (aperçu TV) est celle de `QuestionPreview` : une iframe de la TV en mode `?admin=true`, rendue par
+ * `PlayerDisplay` → `IntrusTvGrid` → `MotionCardGrid`, où la désignation se fait (INTRUS_SELECT). La clé
+ * ci-dessous est en lecture seule (INTRUS_SELECT n'est pas ouvert au client admin).
  *
  * Props : gameState, onContinue(), onEnd().
  */
