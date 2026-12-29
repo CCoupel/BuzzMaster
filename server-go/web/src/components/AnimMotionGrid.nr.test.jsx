@@ -159,3 +159,25 @@ describe('NR AnimMotionGrid — états, couleurs, clic', () => {
     expect(cards(container).every(el => !el.disabled)).toBe(true)
   })
 })
+
+describe('NR AnimMotionGrid — aria-label d\'une card DONE (phase × Secret)', () => {
+  const done = { cardStates: { c4: 'DONE' }, cardTeams: { c4: 'Rouges' } }
+  const label = (o) => cards(render(<AnimMotionGrid {...props({ ...done, ...o })} />).container)[3].getAttribute('aria-label')
+
+  it('Secret / GRID : « Carte B1 » (coordonnée), jamais le titre, même si la card est DONE', () => {
+    expect(label({ question: secret })).toBe('Carte B1')
+  })
+  it('Secret / MEMORIZE : titre', () => {
+    expect(label({ question: secret, subphase: 'MEMORIZE' })).toBe('Musique')
+  })
+  it.each(['SELECTED', 'QUESTION', 'REVEAL'])('Secret / %s : titre', (subphase) => {
+    expect(label({ question: secret, subphase })).toBe('Musique')
+  })
+  it('mode normal / GRID : titre (DONE ou non)', () => {
+    expect(label({})).toBe('Musique')
+    expect(label({ cardStates: {} })).toBe('Musique')
+  })
+  it('Secret / GRID : une card non jouée garde « Carte B1 » (témoin)', () => {
+    expect(label({ question: secret, cardStates: {} })).toBe('Carte B1')
+  })
+})
