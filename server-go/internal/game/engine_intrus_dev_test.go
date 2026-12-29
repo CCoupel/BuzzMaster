@@ -418,3 +418,76 @@ func TestIntrus_ButtonPressIgnored(t *testing.T) {
 		t.Fatal("la manche continue")
 	}
 }
+
+// T9 — the expiry and the INTRUS actions all go through e.mu: whatever the interleaving, the round ends once, in
+// REVEALED, and an action landing after the expiry is refused NOT_STARTED (never a half-applied verdict).
+func TestIntrus_TimeUpRacesSelectAndContinue(t *testing.T) {
+	for round := 0; round < 20; round++ {
+		r := newIntrusRig(t, func(q *Question) { q.Time = "1" }, "red")
+		r.e.tickInterval = time.Millisecond
+		r.start()
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			ids := []string{"i1", "i2", "i3", "i4", "i5"}
+			for i := 0; i < 400; i++ {
+				_, err := r.e.IntrusSelect(ids[i%len(ids)], false, "")
+				if err == nil {
+					r.e.IntrusContinue()
+					continue
+				}
+				if ie, ok := err.(*IntrusError); ok && ie.Reason == IntrusRefNotStarted {
+					return
+				}
+				time.Sleep(time.Millisecond)
+			}
+		}()
+		select {
+		case <-done:
+		case <-time.After(5 * time.Second):
+			t.Fatal("la manche n'a pas pris fin")
+		}
+		st := r.e.GetState()
+		if st.Phase != PhaseRevealed {
+			t.Fatalf("round %d: phase=%s", round, st.Phase)
+		}
+		if st.IntrusEndReason == "" {
+			t.Fatalf("round %d: raison de fin vide", round)
+		}
+		for id, s := range st.IntrusCardStates {
+			if s == IntrusCardUnplayed {
+				t.Fatalf("round %d: %s non dévoilée", round, id)
+			}
+		}
+	}
+}
+
+// T9 — the chronometer keeps running while the verdict is displayed (P9), and TIME = 0 means no chronometer.
+func TestIntrus_ChronoContinuesDuringVerdict(t *testing.T) {
+	r := newIntrusRig(t, func(q *Question) { q.Time = "100" }, "red")
+	r.e.tickInterval = 5 * time.Millisecond
+	r.start()
+	if st := r.e.GetState(); st.Delay != 100 || st.CurrentTime != 100 {
+		t.Fatalf("chrono: delay=%d t=%d", st.Delay, st.CurrentTime)
+	}
+	r.sel("i1")
+	deadline := time.Now().Add(2 * time.Second)
+	for r.e.GetState().CurrentTime >= 100 {
+		if time.Now().After(deadline) {
+			t.Fatal("le chrono doit continuer pendant REVEAL")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+}
+
+func TestIntrus_TimeZeroOrInvalidMeansNoChrono(t *testing.T) {
+	for _, tm := range []string{"0", "", "abc", "-5", "99999"} {
+		r := newIntrusRig(t, func(q *Question) { q.Time = tm }, "red")
+		r.e.tickInterval = time.Millisecond
+		r.start()
+		time.Sleep(30 * time.Millisecond)
+		if st := r.e.GetState(); st.Phase != PhaseStarted || st.CurrentTime != 0 {
+			t.Fatalf("TIME=%q: phase=%s t=%d, pas de chrono attendu", tm, st.Phase, st.CurrentTime)
+		}
+	}
+}
