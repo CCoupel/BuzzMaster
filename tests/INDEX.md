@@ -359,3 +359,4 @@
 | server-go/internal/led/intrus_led_332_test.go | unit | game-engine | #332 LED INTRUS : main SOLID, autres DIM, pause, arrêt / révélation, sans équipe, VJoueurs non pilotés | feature | |
 | server-go/web/src/utils/intrusCardsView.332.test.js | unit | admin-game, anim, tv | #332 adaptateur INTRUS → cards : faces good / wrong / missgood / misswrong / dos HIDDEN, clé réservée, clic réservé (canSelect), bandeau, HUD, séries | feature | |
 | server-go/web/src/components/intrus/IntrusTvGrid.332.test.jsx | unit | tv, player | #332 IntrusTvGrid : désignation réservée à l'équipe qui a la main / aperçu régie, bandeau, compteurs, MAX en RAZ, aucune fuite | feature | |
+| server-go/web/src/components/intrus/IntrusPanel.332.test.jsx | unit | admin-game | #332 IntrusPanel régie : clé ✓/✗, Continuer / Terminer, désignation, séries MAX | feature | |
