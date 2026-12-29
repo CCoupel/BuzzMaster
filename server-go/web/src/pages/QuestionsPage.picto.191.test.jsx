@@ -84,8 +84,9 @@ describe('QuestionsPage — type PICTO (#191)', () => {
     render(<QuestionsPage />)
     const labels = Array.from(document.querySelectorAll('.type-filter-row')[0].querySelectorAll('.type-btn')).map(b => b.textContent)
     // v13.1.0 (#318) : « Rafale Picto » est ajouté après « Picto »
-    expect(labels[labels.length - 2]).toBe('Picto')
-    expect(labels[labels.length - 1]).toBe('Rafale Picto')
+    expect(labels[labels.length - 3]).toBe('Picto')
+    expect(labels[labels.length - 2]).toBe('Rafale Picto')
+    expect(labels[labels.length - 1]).toBe('Intrus') // INTRUS (v14.0.0) ajouté en dernier
     expect(screen.queryByLabelText(/Mots de la question/)).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Picto' }))
     chooseWordsSource()
