@@ -2,8 +2,7 @@
 .intrus-panel-head { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 .intrus-panel-banner { font-weight: 700; padding: 3px 10px; border-radius: 99px; background: #fde68a; color: #422006; text-align: center; }
 .intrus-panel-keylist { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; }
-.intrus-panel-key-row { display: grid; grid-template-columns: 2.2em 1.2em 1fr auto; gap: 6px; align-items: center; text-align: left; border: 0; border-bottom: 1px dotted #d9dee8; background: none; font: inherit; padding: 2px 0; cursor: pointer; }
-.intrus-panel-key-row:disabled { cursor: default; }
+.intrus-panel-key-row { display: grid; grid-template-columns: 2.2em 1.2em 1fr auto; gap: 6px; align-items: center; text-align: left; border-bottom: 1px dotted #d9dee8; padding: 2px 0; cursor: default; }
 .intrus-panel-key-row.wrong .mark { color: #dc2626; }
 .intrus-panel-key-row.good .mark { color: #16a34a; }
 .intrus-panel-key-row.good:not(.unplayed), .intrus-panel-key-row.wrong:not(.unplayed) { opacity: .6; }

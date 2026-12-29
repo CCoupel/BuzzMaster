@@ -124,7 +124,7 @@ export default function AnimMotionGrid({
               {isIntrus ? (
                 <>
                   <span className="anim-motion-card-title">
-                    {card.isKey ? '✗ ' : ''}{card.face === 'wrong' || card.face === 'misswrong' ? '✗ ' : card.face === 'good' ? '✓ ' : ''}{card.title}
+                    {card.face === 'wrong' || card.face === 'misswrong' ? '✗ ' : card.face === 'good' ? '✓ ' : (card.isKey ? '✗ ' : '')}{card.title}
                   </span>
                   {card.footer && <span className="anim-motion-card-stars">{card.footer}</span>}
                   {card.face === 'back' && <span className="anim-intrus-back" title="Face cachée sur la TV">🂠</span>}

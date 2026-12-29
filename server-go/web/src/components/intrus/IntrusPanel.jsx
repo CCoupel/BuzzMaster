@@ -5,17 +5,17 @@
  * `question.INTRUS_WRONG`, que seuls l'admin et l'anim reçoivent), l'état de chaque proposition,
  * le mode d'affichage, les séries / MAX par équipe (RAZ) et les boutons « Continuer » (actif seulement
  * quand un verdict attend) et « Terminer la manche ». La désignation se fait depuis l'aperçu TV
- * (`MotionCardGrid`) ; cliquer une ligne de la clé encore jouable la désigne aussi.
+ * (`MotionCardGrid`) ; la clé est en lecture seule (INTRUS_SELECT n'est pas ouvert au client admin).
  *
- * Props : gameState, onSelect(id), onContinue(), onEnd().
+ * Props : gameState, onContinue(), onEnd().
  */
 import { getMotionGridCols, getMotionCardCoord } from '../../utils/motionGrid'
-import { intrusOrderedItems, intrusBanner, intrusSeriesRows, canSelectIntrusCard } from '../../utils/intrusCardsView'
+import { intrusOrderedItems, intrusBanner, intrusSeriesRows } from '../../utils/intrusCardsView'
 import './IntrusPanel.css'
 
 const STATE_LABEL = { UNPLAYED: 'à jouer', GOOD: 'bonne trouvée', WRONG: 'intrus désigné' }
 
-export default function IntrusPanel({ gameState, onSelect, onContinue, onEnd }) {
+export default function IntrusPanel({ gameState, onContinue, onEnd }) {
   const question = gameState.question
   const items = intrusOrderedItems(question, gameState)
   const cols = getMotionGridCols(items.length)
@@ -46,20 +46,16 @@ export default function IntrusPanel({ gameState, onSelect, onContinue, onEnd }) 
       <div className="intrus-panel-keylist" data-testid="intrus-key">
         {items.map((it, index) => {
           const state = states[it.ID] || 'UNPLAYED'
-          const selectable = onSelect && canSelectIntrusCard({ state }, { gameState, isAdminPreview: true })
           return (
-            <button
-              type="button"
+            <div
               key={it.ID}
               className={`intrus-panel-key-row ${wrong.has(it.ID) ? 'wrong' : 'good'} ${state.toLowerCase()}`}
-              disabled={!selectable}
-              onClick={() => selectable && onSelect(it.ID)}
             >
               <span className="coord">{getMotionCardCoord(index, cols)}</span>
               <span className="mark">{wrong.has(it.ID) ? '✗' : '✓'}</span>
               <span className="txt">{it.TEXT}</span>
               <span className="st">{STATE_LABEL[state]}{teams[it.ID] ? ` · ${teams[it.ID]}` : ''}</span>
-            </button>
+            </div>
           )
         })}
       </div>

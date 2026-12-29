@@ -20,7 +20,7 @@ const mount = (g, h = {}) => {
 describe('IntrusPanel', () => {
   it('la clé marque les intrus ✗ et les bonnes ✓ (réservé admin / anim)', () => {
     mount(gs())
-    const rows = within(screen.getByTestId('intrus-key')).getAllByRole('button')
+    const rows = Array.from(screen.getByTestId('intrus-key').children)
     expect(rows).toHaveLength(3)
     expect(rows[0].textContent).toContain('✓')
     expect(rows[2].textContent).toContain('✗')
@@ -46,13 +46,12 @@ describe('IntrusPanel', () => {
     expect(screen.getByTestId('intrus-end').disabled).toBe(true)
     expect(screen.getByText(/toutes les bonnes réponses trouvées/)).toBeTruthy()
   })
-  it('désigner depuis la clé : seulement une ligne encore jouable, en GRID', () => {
-    const p = mount(gs({ INTRUS_CARD_STATES: { a: 'GOOD' }, INTRUS_CARD_TEAMS: { a: 'Rouge' } }))
-    const rows = within(screen.getByTestId('intrus-key')).getAllByRole('button')
-    fireEvent.click(rows[0])
+  it('la clé est en lecture seule (INTRUS_SELECT non ouvert à l\'admin) : aucune ligne cliquable', () => {
+    const p = mount(gs())
+    const rows = Array.from(screen.getByTestId('intrus-key').children)
+    rows.forEach(r => { expect(r.tagName).not.toBe('BUTTON'); fireEvent.click(r) })
+    expect(within(screen.getByTestId('intrus-key')).queryAllByRole('button')).toHaveLength(0)
     expect(p.onSelect).not.toHaveBeenCalled()
-    fireEvent.click(rows[1])
-    expect(p.onSelect).toHaveBeenCalledWith('b')
   })
   it('séries / MAX affichés seulement avec la RAZ', () => {
     mount(gs())

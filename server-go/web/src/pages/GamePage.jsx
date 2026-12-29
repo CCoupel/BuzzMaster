@@ -71,7 +71,6 @@ export default function GamePage() {
     startGame,
     stopGame,
     intrusSetTeams,
-    intrusSelect,
     intrusContinue,
     pauseGame,
     continueGame,
@@ -1629,7 +1628,6 @@ export default function GamePage() {
           {gameState.question?.TYPE === 'INTRUS' && ['READY', 'COUNTDOWN', 'STARTED', 'PAUSED', 'STOPPED', 'REVEALED'].includes(gameState.phase) && (
             <IntrusPanel
               gameState={gameState}
-              onSelect={intrusSelect}
               onContinue={intrusContinue}
               onEnd={() => { if (gameState.phase === 'STARTED' || gameState.phase === 'PAUSED') stopGame(); revealAnswer() }}
             />

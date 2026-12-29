@@ -16,7 +16,7 @@
  * Props : values (formData : type, time, points, intrus*), onChange(field, value),
  * error (string | null), disabled.
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import MotionCardGrid from '../cards/MotionCardGrid'
 import { resizeImage, IMAGE_ACCEPT, IMAGE_MAX_BYTES } from '../../utils/imageResize'
 import {
@@ -40,9 +40,14 @@ const DISPLAYS = [
 // Vignette d'une proposition : URL conservée ou aperçu local d'un fichier choisi.
 function useThumbUrls(items) {
   const files = items.map(i => i.image).filter(img => img instanceof File)
-  const urls = useMemo(() => new Map(files.map(f => [f, URL.createObjectURL(f)])), [files.join('|'), ...files.map(f => f.size)]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => urls.forEach(u => URL.revokeObjectURL(u)), [urls])
-  return (img) => (img instanceof File ? urls.get(img) : (img || ''))
+  const cache = useRef(new Map()) // File → URL d'aperçu, créée une fois par fichier
+  files.forEach(f => { if (!cache.current.has(f)) cache.current.set(f, URL.createObjectURL(f)) })
+  // Libère les aperçus des fichiers retirés (à chaque rendu : pas de dépendances variables)
+  useEffect(() => {
+    cache.current.forEach((url, f) => { if (!files.includes(f)) { URL.revokeObjectURL(url); cache.current.delete(f) } })
+  })
+  useEffect(() => () => { cache.current.forEach(url => URL.revokeObjectURL(url)); cache.current.clear() }, [])
+  return (img) => (img instanceof File ? cache.current.get(img) : (img || ''))
 }
 
 export default function IntrusEditor({ values, onChange, error = null, disabled = false }) {
