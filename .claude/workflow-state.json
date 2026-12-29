@@ -1,73 +1,35 @@
 {
   "type": "FEATURE",
-  "description": "v13.1.1 corrections — roue : bandeau TV en perspective (#330), page VPlayer (#329)",
-  "status": "completed",
-  "branch": "milestone/v13.1.1",
-  "version": "13.1.1",
-  "started_at": "2026-11-29T16:10:00Z",
-  "updated_at": "2026-11-30T08:15:00Z",
+  "description": "v14.0.0 — jeu INTRUS (réutilise l'affichage par cards de MEMOTION)",
+  "status": "in_progress",
+  "branch": "milestone/v14.0.0",
+  "version": "14.0.0",
+  "started_at": "2026-12-29T11:00:00Z",
+  "updated_at": "2026-12-29T18:10:00Z",
   "cycles": 0,
-  "issue_nums": [
-    329,
-    330,
-    325
-  ],
-  "milestone_num": 49,
-  "plan": ".claude/workflow/plan-13.1.1.md",
-  "phases": {
-    "clarification": {
-      "status": "completed",
-      "skipped": false
-    },
-    "plan": {
-      "status": "completed",
-      "report": "_work/reports/plan-20261129-v13.1.1-r2.md"
-    },
-    "dev": {
-      "status": "completed"
-    },
-    "review": {
-      "status": "completed"
-    },
-    "qa": {
-      "status": "completed"
-    },
-    "qualif": {
-      "status": "completed",
-      "version": "13.1.1.5"
-    }
-  },
+  "issue_nums": [332],
+  "milestone_num": 50,
+  "plan": ".claude/workflow/plan-14.0.0.md",
   "cadrage": {
-    "intensite": "leger",
-    "test_writer": false,
-    "review": true,
-    "qualif": true,
-    "doc": "dev",
-    "team": [
-      "dev-frontend",
-      "test-writer",
-      "code-reviewer",
-      "qa",
-      "dev-backend"
-    ],
+    "intensite": "complet",
+    "test_writer": true, "review": true, "qualif": true, "doc": "agent", "lot_autonomy": true,
+    "team": ["dev-backend", "dev-frontend", "test-writer", "code-reviewer", "qa", "doc-updater"],
     "valide": "GATE 2"
   },
   "lots": {
-    "current": "LOT-2",
+    "current": "LOT-1",
     "items": {
-      "LOT-1": {
-        "status": "completed",
-        "issues": [
-          330,
-          329
-        ]
-      },
-      "LOT-2": {
-        "status": "completed",
-        "issues": [
-          325
-        ]
-      }
+      "LOT-1": { "status": "pending", "issues": ["<issue refactor — à renseigner>"] },
+      "LOT-2": { "status": "pending", "issues": [332] },
+      "LOT-3": { "status": "pending", "issues": ["<issue IA — à renseigner>"], "valid_humaine": true }
     }
+  },
+  "mockups": {
+    "M1": "docs/mockup/v14.0.0/ui/game_intrus__memotion_cards.html",
+    "M2": "docs/mockup/v14.0.0/ui/admin_question_editor__intrus.html"
+  },
+  "phases": {
+    "clarification": { "status": "completed", "skipped": false },
+    "plan": { "status": "completed", "report": "_work/reports/plan-20261229-111041-v14.0.0-r5.md", "timestamp": "2026-12-29T18:10:00Z" }
   }
 }
