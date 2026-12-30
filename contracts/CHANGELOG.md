@@ -3,12 +3,12 @@
 ---
 ## [20261229-a] — v14.0.0 — Nouveau type de jeu INTRUS (#332 + génération IA, contrat avant implémentation)
 
-`intrus.md` (nouveau, **révision 6** : corrections du GATE 2, puis amendement de la revue du LOT-2) ; `question-types.md` §7 (ligne du registre).
+`intrus.md` (nouveau, **révision 7** : corrections du GATE 2, amendement de la revue du LOT-2, puis mémorisation 0 acceptée au test du LOT-2) ; `question-types.md` §7 (ligne du registre).
 **Aucun BREAKING** : tous les ajouts sont des champs, valeurs ou variantes nouveaux, et les clients existants ignorent
 les champs inconnus.
 - **[NEW]** `QuestionType` `INTRUS` : champs de question `INTRUS_ITEMS` (`ID`, `TEXT`, `IMAGE` facultative),
   `INTRUS_WRONG` (secret), `INTRUS_MODE`, `INTRUS_DISPLAY` (`VISIBLE` | `HIDDEN`, mode d'affichage de la grille),
-  `INTRUS_MEMORIZE_DURATION`, `INTRUS_SUDDEN_DEATH`, `INTRUS_RESET`, `INTRUS_WRONG_PENALTY` ; réutilise `QUESTION` (thème), `CATEGORY`, `POINTS` et `TIME` (chronomètre global de manche).
+  `INTRUS_MEMORIZE_DURATION` (0 = pas de mémorisation, ou 3 à 120 — rév. 7), `INTRUS_SUDDEN_DEATH`, `INTRUS_RESET`, `INTRUS_WRONG_PENALTY` ; réutilise `QUESTION` (thème), `CATEGORY`, `POINTS` et `TIME` (chronomètre global de manche).
 - **[NEW]** `POST /questions` : champs multipart `intrus_items`, `intrus_wrong`, `intrus_mode`, `intrus_display`,
   `intrus_memorize_duration`,
   `intrus_sudden_death`, `intrus_reset`, `intrus_wrong_penalty` et fichiers `intrus_item_image_<index>` (type INTRUS

@@ -2,7 +2,8 @@
 
 **Issue** : #332 (LOT-2) ; génération IA : nouvelle issue (LOT-3). Plan : `_work/reports/plan-20261229-111041-v14.0.0-r5.md`.
 
-**Statut** : contrat de référence, écrit avant l'implémentation (contract-first). **Révision 6** (2026-12-29) : amendement issu de la revue du LOT-2 (`_work/reports/code-review-20261229-210000.md`) —
+**Statut** : contrat de référence, écrit avant l'implémentation (contract-first). **Révision 7** (2026-12-30) : décision utilisateur au test du LOT-2 (scénario A4) — en face cachée, une durée de
+mémorisation de **0** est acceptée et supprime la phase `MEMORIZE` (§3.1, §5.2, §5.3, §5.6). Révision 6 (2026-12-29) : amendement issu de la revue du LOT-2 (`_work/reports/code-review-20261229-210000.md`) —
 forme de l'`ID` d'une proposition et code `INTRUS_ITEM_ID_INVALID` (§3.1, §11.3), démarrage direct du chronomètre en
 face cachée sans son différé en lecture (§5.6). Révision 5, après les corrections du GATE 2 : P2 (RAZ totale), P3 (modes d'affichage face visible / face cachée), P3b (verdict immédiat),
 P5 (chronomètre global, qui continue pendant le verdict — P9), P6 (image facultative), P8 (génération IA, essai réel
@@ -63,7 +64,7 @@ réponses gagne. La manche se joue dans le temps du chronomètre global.
   "INTRUS_WRONG": ["i6"],                     // identifiants des intrus — SECRET (§8)
   "INTRUS_MODE": "TANT_QUE_JE_GAGNE",         // SOLO | CHACUN_SON_TOUR | TANT_QUE_JE_GAGNE ; absent = SOLO
   "INTRUS_DISPLAY": "HIDDEN",                 // VISIBLE (face visible) | HIDDEN (face cachée) ; absent = VISIBLE [GATE 2 P3]
-  "INTRUS_MEMORIZE_DURATION": 10,             // secondes de mémorisation, HIDDEN seulement : 3 à 120 ; ignoré en VISIBLE
+  "INTRUS_MEMORIZE_DURATION": 10,             // secondes de mémorisation, HIDDEN seulement : 0 (pas de mémorisation) ou 3 à 120 ; ignoré en VISIBLE
   "INTRUS_SUDDEN_DEATH": true,                // mort subite ; absent = false
   "INTRUS_RESET": false,                      // RAZ ; absent = false ; TANT_QUE_JE_GAGNE seulement (§6.4)
   "INTRUS_WRONG_PENALTY": -1                  // −100..0, 0 = aucune pénalité (défaut) ; type WrongPenalty réutilisé (#254)
@@ -91,7 +92,7 @@ jamais foi.
 | `INTRUS_WRONG` non vide, chaque ID existant, au moins une bonne réponse | `INTRUS_WRONG_COUNT` |
 | `INTRUS_MODE` dans les 3 valeurs, ou absent | `INTRUS_MODE_INVALID` |
 | `INTRUS_DISPLAY` dans `VISIBLE` / `HIDDEN`, ou absent | `INTRUS_DISPLAY_INVALID` |
-| En `HIDDEN` : `INTRUS_MEMORIZE_DURATION` entier de 3 à 120 (l'éditeur propose 10) | `INTRUS_MEMORIZE_INVALID` |
+| En `HIDDEN` : `INTRUS_MEMORIZE_DURATION` entier égal à **0** (pas de phase de mémorisation) **ou** de 3 à 120 (l'éditeur propose 10) ; 1, 2, négatif, > 120 ou non entier → refus **[rév. 7]** | `INTRUS_MEMORIZE_INVALID` |
 | Image d'une proposition : extension dans `defaultQuestionImageExts` (png, jpg, jpeg, gif, webp, svg), 2 Mo au plus par fichier **[planner]** ; un `IMAGE` conservé doit désigner un fichier de **cette** question (`/question/<id>/…`, sans `..`) | `INTRUS_IMAGE_INVALID` |
 | `TIME` : entier de 0 à 3600 ; une valeur invalide est lue comme 0 (sans chronomètre), sans erreur | — |
 | `INTRUS_WRONG_PENALTY` entier de −100 à 0 ; une valeur invalide est lue comme 0, sans erreur (même tolérance que `QCM_WRONG_PENALTY`) ; ignorée avec la RAZ (§6.4) **[GATE 2 P12]** | — |
@@ -173,7 +174,10 @@ les bonnes réponses de la série en cours (celles de la grille en jeu de l'équ
 - `VISIBLE` : `INTRUS_SUBPHASE = GRID` et démarrage du chronomètre global si `TIME > 0` (§5.6) ;
 - `HIDDEN` : `INTRUS_SUBPHASE = MEMORIZE` (toutes les faces montrées) pendant `INTRUS_MEMORIZE_DURATION` secondes,
   puis passage automatique en `GRID` (cards retournées) et démarrage du chronomètre de manche si `TIME > 0` (§5.6,
-  §5.7).
+  §5.7) ;
+- `HIDDEN` avec `INTRUS_MEMORIZE_DURATION = 0` **[rév. 7]** : **pas de sous-phase `MEMORIZE`** ni de minuterie de
+  mémorisation ; `INTRUS_SUBPHASE = GRID` dès le `STARTED`, cards **face cachée** (dos à coordonnées), et chronomètre
+  global démarré comme en `VISIBLE` (§5.6).
 
 ### 5.3 Sous-phases pendant `STARTED`
 
@@ -184,7 +188,7 @@ garde le rythme.
 
 | Depuis | Action | Émetteurs | Vers | Effet |
 |--------|--------|-----------|------|-------|
-| `MEMORIZE` | fin de la minuterie de mémorisation (serveur) | — | `GRID` | Cards retournées (dos), chronomètre de manche démarré si `TIME > 0`. Toute action INTRUS pendant `MEMORIZE` : `WRONG_SUBPHASE` |
+| `MEMORIZE` (absente si durée 0) | fin de la minuterie de mémorisation (serveur) | — | `GRID` | Cards retournées (dos), chronomètre de manche démarré si `TIME > 0`. Toute action INTRUS pendant `MEMORIZE` : `WRONG_SUBPHASE` |
 | `GRID` | `INTRUS_SELECT { ID }` | VPlayer **de l'équipe qui a la main** (non éliminée), anim, TV (aperçu régie) | `REVEAL` | `INTRUS_SELECTED = ID`, verdict via `INTRUS_WRONG` (`GOOD` / `WRONG`), points et série selon §6.2 / §6.4, élimination en mort subite (§6.5), `INTRUS_LAST_RESULT`, compteurs et séries mis à jour. Bruitage : `gagne` (bonne réponse) ou `perdu` (intrus). Si la désignation termine la manche (victoire d'équipe avec RAZ, §6.4), la fin est appliquée **sans attendre « Continuer »** |
 | `REVEAL` | `INTRUS_CONTINUE {}` | admin, anim | `GRID` ou fin de manche | Teste la fin de manche (§6.3) ; sinon passage de main (§6.1), RAZ éventuelle (§6.4), retour à `GRID` |
 | toute | `REVEAL` (action existante de la régie, « Terminer la manche ») | admin, anim (conduite existante) | `REVEALED` | `INTRUS_END_REASON = ADMIN` |
@@ -220,11 +224,11 @@ MEMOTION (à aligner par `dev-backend`, à documenter ici).
 
 ### 5.6 Chronomètre global de manche **[GATE 2 P5]**
 
-- `TIME > 0` : le chronomètre global démarre à l'entrée en `GRID` — au `STARTED` en `VISIBLE`, **à la fin de la
-  mémorisation** en `HIDDEN` **[planner]** (la mémorisation ne consomme pas le temps de jeu). Il passe par
+- `TIME > 0` : le chronomètre global démarre à l'entrée en `GRID` — au `STARTED` en `VISIBLE` et en `HIDDEN` avec
+  mémorisation 0 **[rév. 7]**, **à la fin de la mémorisation** en `HIDDEN` avec mémorisation > 0 **[planner]** (la mémorisation ne consomme pas le temps de jeu). Il passe par
   `maybeStartDeferredTimerUnsafe` (son de question à démarrage différé compris), s'affiche dans `zone-timer`
-  (composant `Timer` commun, `DECISIONS.md` « tv ») et déclenche le décompte sonore existant (#287). En `HIDDEN`, si
-  le son de question différé **n'est pas en lecture** à l'entrée en `GRID` (déjà terminé pendant la mémorisation, ou
+  (composant `Timer` commun, `DECISIONS.md` « tv ») et déclenche le décompte sonore existant (#287). En `HIDDEN` avec
+  mémorisation > 0, si le son de question différé **n'est pas en lecture** à l'entrée en `GRID` (déjà terminé pendant la mémorisation, ou
   absent), le chronomètre démarre **directement** (`startTimer`), sans attendre un `ReleaseDeferredTimer` déjà passé
   **[rév. 6]**. `TIME = 0` ou
   absent : aucun chronomètre, la manche ne finit que par §6.3 / §6.4 ou la régie **[planner]** (permis aussi avec la RAZ,
@@ -244,7 +248,7 @@ MEMOTION (à aligner par `dev-backend`, à documenter ici).
 
 | Sous-phase / état | `VISIBLE` (face visible) | `HIDDEN` (face cachée) |
 |-------------------|--------------------------|------------------------|
-| `MEMORIZE` | — (n'existe pas) | Toutes les faces (texte, image) ; TV : bandeau « Mémorisez ! » et minuterie de mémorisation dans `zone-timer` (patron MEMOTION) ; aucune card touchable |
+| `MEMORIZE` | — (n'existe pas) | Absente si durée 0 (les cards apparaissent directement de dos) **[rév. 7]**. Sinon : toutes les faces (texte, image) ; TV : bandeau « Mémorisez ! » et minuterie de mémorisation dans `zone-timer` (patron MEMOTION) ; aucune card touchable |
 | `UNPLAYED` en `GRID` | Face : texte (+ image) lisible, nature inconnue | **Dos** : coordonnées seulement (`A1`…`C4`, patron du mode Secret MEMOTION) |
 | Désignation → `GOOD` / `WRONG` (`REVEAL`) | La card prend aussitôt sa face de verdict **sur place**, message dans le bandeau haut | La card **se retourne sur place** et montre en même temps la proposition et son verdict, message dans le bandeau haut |
 | `GOOD` / `WRONG` (grille en jeu, après « Continuer ») | Face de verdict (couleur d'équipe / intrus hachuré) | Idem, face visible (une card jouée reste ouverte tant que la RAZ ne la referme pas) |
