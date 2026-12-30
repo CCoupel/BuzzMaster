@@ -1,0 +1,80 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { renderHook, act } from '@testing-library/react'
+import useWebSocket from './useWebSocket'
+import { buildIntrusCards, canSelectIntrusCard } from '../utils/intrusCardsView'
+
+// Cycle 3 (#332, KO B2) : le hook ne recopiait aucun champ INTRUS_* dans gameState → INTRUS_SUBPHASE restait
+// undefined → aucune card sélectionnable. Ces tests passent par le vrai hook (message serveur → état React → clic → trame).
+
+let ws = null
+const sent = []
+class MockWebSocket {
+  constructor(url) { ws = this; this.url = url; this.readyState = 0 }
+  send(m) { sent.push(JSON.parse(m)) }
+  close() { this.readyState = 3; this.onclose && this.onclose() }
+}
+MockWebSocket.OPEN = 1
+
+const ITEMS = [{ ID: 'i1', TEXT: 'Paris' }, { ID: 'i2', TEXT: 'Sydney' }]
+const GAME = {
+  PHASE: 'STARTED',
+  QUESTION: { TYPE: 'INTRUS', INTRUS_DISPLAY: 'VISIBLE', INTRUS_ITEMS: ITEMS },
+  INTRUS_SUBPHASE: 'GRID',
+  INTRUS_ORDER: ['i2', 'i1'],
+  INTRUS_SELECTED: '',
+  INTRUS_CARD_STATES: { i1: 'UNPLAYED', i2: 'UNPLAYED' },
+  INTRUS_CARD_TEAMS: {},
+  INTRUS_CURRENT_TEAM: 'Rouge',
+  INTRUS_CURRENT_TEAM_COLOR: [220, 38, 38],
+  INTRUS_PARTICIPATING_TEAMS: ['Rouge'],
+  INTRUS_ELIMINATED_TEAMS: [],
+  INTRUS_LAST_RESULT: { ID: '', TEAM: '', RESULT: '', POINTS: 0, SERIES_LOST: false },
+  INTRUS_COUNTS: { GOOD_FOUND: 0, GOOD_TOTAL: 1, WRONG_FOUND: 0, WRONG_TOTAL: 1 },
+  INTRUS_TEAM_SERIES: {},
+  INTRUS_WINNERS: [],
+  INTRUS_END_REASON: '',
+}
+const push = (game) => act(async () => { ws.onmessage({ data: JSON.stringify({ ACTION: 'UPDATE', MSG: { GAME: game } }) }) })
+
+describe('useWebSocket — champs INTRUS (#332, cycle 3)', () => {
+  beforeEach(() => { ws = null; sent.length = 0; vi.stubGlobal('WebSocket', MockWebSocket) })
+  afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks() })
+
+  it('état initial : valeurs zéro du contrat (jamais undefined)', () => {
+    const { result } = renderHook(() => useWebSocket('/ws/tv'))
+    const g = result.current.gameState
+    expect(g.INTRUS_SUBPHASE).toBe('')
+    expect(g.INTRUS_ORDER).toEqual([])
+    expect(g.INTRUS_CARD_STATES).toEqual({})
+    expect(g.INTRUS_COUNTS).toEqual({ GOOD_FOUND: 0, GOOD_TOTAL: 0, WRONG_FOUND: 0, WRONG_TOTAL: 0 })
+  })
+
+  it('UPDATE serveur : les 14 champs INTRUS_* arrivent dans gameState', async () => {
+    const { result } = renderHook(() => useWebSocket('/ws/tv'))
+    await push(GAME)
+    const g = result.current.gameState
+    for (const k of Object.keys(GAME).filter(k => k.startsWith('INTRUS_'))) expect(g[k]).toEqual(GAME[k])
+  })
+
+  it('un champ absent d\'un UPDATE garde sa valeur précédente', async () => {
+    const { result } = renderHook(() => useWebSocket('/ws/tv'))
+    await push(GAME)
+    await push({ PHASE: 'STARTED', QUESTION: GAME.QUESTION, INTRUS_SELECTED: 'i1' })
+    expect(result.current.gameState.INTRUS_SELECTED).toBe('i1')
+    expect(result.current.gameState.INTRUS_SUBPHASE).toBe('GRID')
+  })
+
+  it('bout en bout client : UPDATE → card sélectionnable → intrusSelect émet INTRUS_SELECT {ID}', async () => {
+    const { result } = renderHook(() => useWebSocket('/ws/tv'))
+    ws.readyState = 1
+    await push(GAME)
+    const gs = result.current.gameState
+    const cards = buildIntrusCards({ question: gs.question, gameState: gs, getTeamColor: () => '#f00' })
+    expect(cards.length).toBe(2)
+    const card = cards.find(c => c.id === 'i1')
+    expect(canSelectIntrusCard(card, { gameState: gs, isAdminPreview: true })).toBe(true)
+    expect(canSelectIntrusCard(card, { gameState: gs, playerTeam: 'Rouge' })).toBe(true)
+    act(() => result.current.intrusSelect(card.id))
+    expect(sent).toContainEqual({ ACTION: 'INTRUS_SELECT', MSG: { ID: 'i1' } })
+  })
+})
