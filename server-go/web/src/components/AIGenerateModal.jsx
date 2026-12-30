@@ -28,8 +28,8 @@ import './AIGenerateModal.css'
 // rafale-ai-generation.md §1.1. Le filtre `t.key !== 'RAFALE'` de
 // questionTypeMeta.js et son test restent inchangés.
 const TYPES = GENERABLE_TYPES
-const DEFAULT_DISTRIBUTION = { SPEEDY: 40, QCM: 40, MEMORY: 20, MEMOTION: 0, MEMOTION_PLUS: 0, ARDOISE: 0 }
-const DEFAULT_TYPE_ENABLED = { SPEEDY: true, QCM: true, MEMORY: true, MEMOTION: false, MEMOTION_PLUS: false, ARDOISE: false }
+const DEFAULT_DISTRIBUTION = { SPEEDY: 40, QCM: 40, MEMORY: 20, MEMOTION: 0, MEMOTION_PLUS: 0, ARDOISE: 0, INTRUS: 0 }
+const DEFAULT_TYPE_ENABLED = { SPEEDY: true, QCM: true, MEMORY: true, MEMOTION: false, MEMOTION_PLUS: false, ARDOISE: false, INTRUS: false }
 
 function activeTypeKeys(enabled) {
   return TYPES.map(t => t.key).filter(k => enabled[k])

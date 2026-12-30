@@ -83,7 +83,7 @@ export const QUESTION_TYPES = [
   // fait deviner le plus de mots possible, avec des passes). Ni imbriquable en carte MEMOTION ni générable par IA.
   { key: 'RAFALE_PICTO', label: 'Rafale Picto', icon: '🖍️', color: '#0891b2', nestable: false },
   // INTRUS (v14.0.0, #332, contrat intrus.md §3) — trouver les bonnes propositions sans tomber sur les intrus.
-  // Non imbriquable en carte MEMOTION ; pas encore générable par IA (ajouté à GENERABLE_TYPES au LOT-3).
+  // Non imbriquable en carte MEMOTION ; générable par IA depuis le LOT-3 (#334, intrus.md §11), 0 % et décoché par défaut.
   { key: 'INTRUS', label: 'Intrus', icon: '🕵️', color: '#0f766e', nestable: false },
 ]
 
@@ -127,7 +127,7 @@ export const GENERABLE_TYPES = (() => {
   // silencieusement dans AIGenerateModal.jsx dès son ajout à QUESTION_TYPES
   // ci-dessus — exactement le type de divergence que ce fichier existe pour
   // éliminer (#183).
-  const generableBase = QUESTION_TYPES.filter(t => t.key !== 'RAFALE' && t.key !== 'ENTRACTE' && t.key !== 'ROUE' && t.key !== 'PICTO' && t.key !== 'RAFALE_PICTO' && t.key !== 'INTRUS')
+  const generableBase = QUESTION_TYPES.filter(t => t.key !== 'RAFALE' && t.key !== 'ENTRACTE' && t.key !== 'ROUE' && t.key !== 'PICTO' && t.key !== 'RAFALE_PICTO')
   const memotionIndex = generableBase.findIndex(t => t.key === 'MEMOTION')
   const withMemotionPlus = [...generableBase]
   withMemotionPlus.splice(memotionIndex + 1, 0, {

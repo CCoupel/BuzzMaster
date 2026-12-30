@@ -31,6 +31,7 @@ const GAME = {
   INTRUS_COUNTS: { GOOD_FOUND: 0, GOOD_TOTAL: 1, WRONG_FOUND: 0, WRONG_TOTAL: 1 },
   INTRUS_TEAM_SERIES: {},
   INTRUS_WINNERS: [],
+  INTRUS_ROUND_POINTS: { Rouge: 0 },
   INTRUS_END_REASON: '',
 }
 const push = (game) => act(async () => { ws.onmessage({ data: JSON.stringify({ ACTION: 'UPDATE', MSG: { GAME: game } }) }) })
@@ -48,7 +49,7 @@ describe('useWebSocket — champs INTRUS (#332, cycle 3)', () => {
     expect(g.INTRUS_COUNTS).toEqual({ GOOD_FOUND: 0, GOOD_TOTAL: 0, WRONG_FOUND: 0, WRONG_TOTAL: 0 })
   })
 
-  it('UPDATE serveur : les 13 champs INTRUS_* arrivent dans gameState', async () => {
+  it('UPDATE serveur : les 14 champs INTRUS_* arrivent dans gameState', async () => {
     const { result } = renderHook(() => useWebSocket('/ws/tv'))
     await push(GAME)
     const g = result.current.gameState

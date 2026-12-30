@@ -162,3 +162,17 @@ describe('refusalRow — ligne fautive d\'un refus serveur', () => {
   ])('%s → %i', (msg, row) => expect(refusalRow(msg)).toBe(row))
   it.each([[null], [''], ['INTRUS_WRONG_COUNT: au moins un intrus']])('%j → null', (m) => expect(refusalRow(m)).toBeNull())
 })
+
+describe('question INTRUS générée par l\'IA (#334, intrus.md §11.4) : se recharge dans l\'éditeur sans modification', () => {
+  const generated = {
+    TYPE: 'INTRUS', QUESTION: 'Capitales d\'Europe', TIME: '90', POINTS: 2,
+    INTRUS_ITEMS: [{ ID: 'i1', TEXT: 'Paris' }, { ID: 'i2', TEXT: 'Sydney' }, { ID: 'i3', TEXT: 'Rome' }, { ID: 'i4', TEXT: 'Oslo' }],
+    INTRUS_WRONG: ['i2'],
+  }
+  it('réglages de jeu absents : SOLO, face visible, sans option ; prête à enregistrer', () => {
+    const f = loadIntrusFields(generated)
+    expect(f).toMatchObject({ intrusMode: 'SOLO', intrusDisplay: 'VISIBLE', intrusSuddenDeath: false, intrusReset: false })
+    expect(f.intrusItems.map(i => [i.text, i.wrong])).toEqual([['Paris', false], ['Sydney', true], ['Rome', false], ['Oslo', false]])
+    expect(isIntrusReady({ ...f, time: generated.TIME })).toBe(true)
+  })
+})

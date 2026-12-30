@@ -131,10 +131,11 @@ describe('GENERABLE_TYPES — pseudo-type MEMOTION_PLUS, séparé de QUESTION_TY
     expect(QUESTION_TYPES.some(t => t.key === 'MEMOTION_PLUS')).toBe(false)
   })
 
-  it('GENERABLE_TYPES contient exactement 6 entrées : les 5 types réels + MEMOTION_PLUS', () => {
+  it('GENERABLE_TYPES contient exactement 7 entrées : les 5 types réels + MEMOTION_PLUS + INTRUS (#334)', () => {
     const keys = GENERABLE_TYPES.map(t => t.key)
-    expect(keys).toHaveLength(6)
-    expect(new Set(keys).size).toBe(6)
+    expect(keys).toHaveLength(7)
+    expect(new Set(keys).size).toBe(7)
+    expect(keys).toContain('INTRUS')
     KNOWN_TYPES.forEach(type => expect(keys).toContain(type))
     expect(keys).toContain('MEMOTION_PLUS')
   })

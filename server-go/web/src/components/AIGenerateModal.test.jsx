@@ -196,15 +196,16 @@ describe('AIGenerateModal — formulaire (maquette §2, retour QUALIF v6.0.7)', 
 describe('AIGenerateModal — rebalance des sliders (maquette §3, normatif)', () => {
   afterEach(() => vi.clearAllMocks())
 
-  it('renders the default distribution 40/40/20/0/0/0 with MEMOTION, MEMOTION_PLUS and ARDOISE off', () => {
+  it('renders the default distribution 40/40/20/0/0/0/0 with MEMOTION, MEMOTION_PLUS, ARDOISE and INTRUS off', () => {
     const { container } = render(
       <MemoryRouter><AIGenerateModal onClose={vi.fn()} apiKeyConfigured categories={CATEGORIES} /></MemoryRouter>
     )
-    expect(distributionPercents(container)).toEqual(['40%', '40%', '20%', '0%', '0%', '0%'])
+    expect(distributionPercents(container)).toEqual(['40%', '40%', '20%', '0%', '0%', '0%', '0%'])
     const sliders = distributionSliders(container)
     expect(sliders[3]).toBeDisabled() // MEMOTION, OFF by default
     expect(sliders[4]).toBeDisabled() // MEMOTION_PLUS (#196), OFF by default
     expect(sliders[5]).toBeDisabled() // ARDOISE (T2.3), OFF by default
+    expect(sliders[6]).toBeDisabled() // INTRUS (#334), OFF by default, 0 %
   })
 
   it('proportional rebalance: moving SPEEDY to 100 drives QCM and MEMORY to 0', () => {
@@ -213,7 +214,7 @@ describe('AIGenerateModal — rebalance des sliders (maquette §3, normatif)', (
     )
     const [speedy] = distributionSliders(container)
     fireEvent.change(speedy, { target: { value: '100' } })
-    expect(distributionPercents(container)).toEqual(['100%', '0%', '0%', '0%', '0%', '0%'])
+    expect(distributionPercents(container)).toEqual(['100%', '0%', '0%', '0%', '0%', '0%', '0%'])
   })
 
   it('othersSum===0 branch: equal split when the two other active types are both at 0', () => {
@@ -223,11 +224,11 @@ describe('AIGenerateModal — rebalance des sliders (maquette §3, normatif)', (
     const [speedy] = distributionSliders(container)
     // Step 1 — drive QCM and MEMORY to 0 (proportional branch, remaining=0).
     fireEvent.change(speedy, { target: { value: '100' } })
-    expect(distributionPercents(container)).toEqual(['100%', '0%', '0%', '0%', '0%', '0%'])
+    expect(distributionPercents(container)).toEqual(['100%', '0%', '0%', '0%', '0%', '0%', '0%'])
     // Step 2 — now move SPEEDY down: others (QCM, MEMORY) are both at 0, so
     // remaining (50) must split EQUALLY between them (25/25), not stay at 0.
     fireEvent.change(speedy, { target: { value: '50' } })
-    expect(distributionPercents(container)).toEqual(['50%', '25%', '25%', '0%', '0%', '0%'])
+    expect(distributionPercents(container)).toEqual(['50%', '25%', '25%', '0%', '0%', '0%', '0%'])
   })
 
   it('sum of active types is always 100 after a slide', () => {
@@ -249,7 +250,7 @@ describe('AIGenerateModal — rebalance des sliders (maquette §3, normatif)', (
     fireEvent.click(screen.getByLabelText('Activer QCM'))
     // QCM's 40 splits proportionally between SPEEDY(40) and MEMORY(20):
     // SPEEDY += round(40*40/60)=27 -> 67 ; MEMORY (last) absorbs -> 100-67=33.
-    expect(distributionPercents(container)).toEqual(['67%', '0%', '33%', '0%', '0%', '0%'])
+    expect(distributionPercents(container)).toEqual(['67%', '0%', '33%', '0%', '0%', '0%', '0%'])
     expect(distributionSliders(container)[1]).toBeDisabled()
   })
 
@@ -261,7 +262,18 @@ describe('AIGenerateModal — rebalance des sliders (maquette §3, normatif)', (
     // remaining=80 shared proportionally among SPEEDY(40)/QCM(40)/MEMORY(20)
     // over their sum 100: SPEEDY+=32, QCM+=32, MEMORY(last)=80-64=16.
     // MEMOTION_PLUS/ARDOISE stay disabled at 0, untouched by this rebalance.
-    expect(distributionPercents(container)).toEqual(['32%', '32%', '16%', '20%', '0%', '0%'])
+    expect(distributionPercents(container)).toEqual(['32%', '32%', '16%', '20%', '0%', '0%', '0%'])
+  })
+
+  // #334 (LOT-3) — INTRUS : dernière ligne de la répartition, 0 % et décochée par défaut, activable comme MEMOTION
+  it('#334 — INTRUS : ligne « Intrus » décochée à 0 %, activation à 20 % avec rebalance', () => {
+    const { container } = render(
+      <MemoryRouter><AIGenerateModal onClose={vi.fn()} apiKeyConfigured categories={CATEGORIES} /></MemoryRouter>
+    )
+    expect(screen.getByLabelText('Activer Intrus').checked).toBe(false)
+    expect(distributionPercents(container)[6]).toBe('0%')
+    fireEvent.click(screen.getByLabelText('Activer Intrus'))
+    expect(distributionPercents(container)).toEqual(['32%', '32%', '16%', '0%', '0%', '0%', '20%'])
   })
 
   // #196 — MEMOTION_PLUS suit exactement le même traitement que MEMOTION
@@ -272,7 +284,7 @@ describe('AIGenerateModal — rebalance des sliders (maquette §3, normatif)', (
       <MemoryRouter><AIGenerateModal onClose={vi.fn()} apiKeyConfigured categories={CATEGORIES} /></MemoryRouter>
     )
     fireEvent.click(screen.getByLabelText('Activer MEMOTION+'))
-    expect(distributionPercents(container)).toEqual(['32%', '32%', '16%', '0%', '20%', '0%'])
+    expect(distributionPercents(container)).toEqual(['32%', '32%', '16%', '0%', '20%', '0%', '0%'])
     const total = distributionPercents(container).reduce((sum, p) => sum + parseInt(p, 10), 0)
     expect(total).toBe(100)
   })
@@ -283,7 +295,7 @@ describe('AIGenerateModal — rebalance des sliders (maquette §3, normatif)', (
     )
     fireEvent.click(screen.getByLabelText('Activer MEMOTION+')) // ON: 20%
     fireEvent.click(screen.getByLabelText('Activer MEMOTION+')) // OFF again
-    expect(distributionPercents(container)).toEqual(['40%', '40%', '20%', '0%', '0%', '0%'])
+    expect(distributionPercents(container)).toEqual(['40%', '40%', '20%', '0%', '0%', '0%', '0%'])
     expect(distributionSliders(container)[4]).toBeDisabled()
   })
 
@@ -293,7 +305,7 @@ describe('AIGenerateModal — rebalance des sliders (maquette §3, normatif)', (
     )
     fireEvent.click(screen.getByLabelText('Activer QCM'))
     fireEvent.click(screen.getByLabelText('Activer Memory'))
-    expect(distributionPercents(container)).toEqual(['100%', '0%', '0%', '0%', '0%', '0%'])
+    expect(distributionPercents(container)).toEqual(['100%', '0%', '0%', '0%', '0%', '0%', '0%'])
   })
 
   it('cas limite — disabling every type disables "✨ Générer" (maquette §3 fin)', () => {
@@ -329,7 +341,7 @@ describe('AIGenerateModal — payload envoyé (contrat §3)', () => {
       instructions: '',
       categories: ['ENTERTAINMENT'],
       volume: { mode: 'count', value: 20 },
-      distribution: { SPEEDY: 40, QCM: 40, MEMORY: 20, MEMOTION: 0, MEMOTION_PLUS: 0, ARDOISE: 0 },
+      distribution: { SPEEDY: 40, QCM: 40, MEMORY: 20, MEMOTION: 0, MEMOTION_PLUS: 0, ARDOISE: 0, INTRUS: 0 },
     })
   })
 

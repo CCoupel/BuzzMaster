@@ -13,7 +13,7 @@ describe('questionTypeMeta — INTRUS', () => {
     expect(QUESTION_TYPE_META.INTRUS.nestable).toBe(false)
   })
   it('pas générable par l\'IA au LOT-2 (ajouté au LOT-3)', () => {
-    expect(GENERABLE_TYPES.map(t => t.key ?? t)).not.toContain('INTRUS')
+    expect(GENERABLE_TYPES.map(t => t.key ?? t)).toContain('INTRUS') // LOT-3 (#334)
   })
   it('les types existants gardent leur définition', () => {
     ;['SPEEDY', 'QCM', 'MEMORY', 'MEMOTION', 'PICTO', 'RAFALE'].forEach(k => expect(QUESTION_TYPE_META[k]).toBeTruthy())
