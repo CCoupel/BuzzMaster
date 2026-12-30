@@ -64,19 +64,20 @@ func (s *spec) pick(id string) IntrusSelectResult {
 
 // intrusStep is what « Continuer » used to report. Rév. 8 (cycle 4): there is no Continue anymore — the pass of the
 // hand and the end of the round happen in the designation itself — so next() only reads the resulting state.
-type IntrusContinueResult struct {
+type intrusStepState struct {
 	Ended       bool
 	EndReason   string
 	TeamChanged bool
 	Team        string
 }
 
-func (s *spec) next() IntrusContinueResult {
+func (s *spec) next() intrusStepState {
 	s.t.Helper()
 	st := s.e.GetState()
-	return IntrusContinueResult{Ended: st.Phase == PhaseRevealed, EndReason: st.IntrusEndReason, Team: st.IntrusCurrentTeam}
+	return intrusStepState{Ended: st.Phase == PhaseRevealed, EndReason: st.IntrusEndReason, Team: st.IntrusCurrentTeam}
 }
-func (s *spec) hand() string       { return s.e.GetState().IntrusCurrentTeam }
+func (s *spec) hand() string { return s.e.GetState().IntrusCurrentTeam }
+
 // score is the round counter INTRUS_ROUND_POINTS (rév. 8): the engine credits nothing to the team score.
 func (s *spec) score(t string) int { return s.e.GetState().IntrusRoundPoints[t] }
 func (s *spec) wantHand(want string) {

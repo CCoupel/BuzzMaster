@@ -365,3 +365,5 @@
 | server-go/web/src/components/AnimMotionGrid.intrus.332.test.jsx | unit | anim | #332 M-3 AnimMotionGrid INTRUS : une seule marque ✗ / ✓ par card | feature | |
 | server-go/internal/game/intrus_fixture_332_test.go | unit | game-engine | #332 la fixture testdata/questions/intrus.json (round-trip) est un contenu valide pour ValidateIntrusContent | feature | |
 | server-go/internal/game/intrus_rename_332_test.go | unit | game-engine | #332 renommage / purge d'équipe : main, éliminée, séries / MAX, cards désignées, gagnantes, dernier verdict, couleur [] jamais nil | feature | |
+| server-go/internal/game/intrus_rev8_332_test.go | unit | game-engine | #332 rév. 8 : SEQ / STALE_SELECTION, ordre des refus, deux désignations de suite sans étape, compteur INTRUS_ROUND_POINTS (sans crédit au score, RAZ = MAX), fin dans la désignation, gagnante(s) = plus grand compteur > 0 | feature | critical |
+| server-go/web/src/utils/intrusCardsView.rev8.332.test.js | unit | tv, player, anim | #332 rév. 8 : verdict conservé 1,5 s (held) après RAZ, bandeau, plus de sous-phase REVEAL | feature | |

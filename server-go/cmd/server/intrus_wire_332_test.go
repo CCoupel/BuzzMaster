@@ -179,3 +179,38 @@ func TestIntrusWire332_LaunchLock_TabletExempt_AnimSuspended(t *testing.T) {
 		t.Fatal("la désignation de l'anim est suspendue")
 	}
 }
+
+// Rév. 8 : SEQ est obligatoire (absent → STALE_SELECTION, état intact) ; une désignation acceptée ne crédite aucun
+// score (compteur de manche INTRUS_ROUND_POINTS seulement, aucun SCORE_CHANGE ni TEAM_POINTS diffusé).
+func TestIntrusWire332_SeqMandatory_NoScoreCredit_CounterBroadcast(t *testing.T) {
+	w := newIntrusWire(t)
+	w.startRound(t)
+	sendAction(t, w.app, w.alice.conn, protocol.ActionIntrusSelect, map[string]interface{}{"ID": "g1"}) // SEQ absent
+	got := w.alice.waitAction(t, protocol.ActionActionRefused, 1, 3*time.Second)
+	if r := refusedReason(got[0]); r != game.IntrusRefStaleSelection {
+		t.Fatalf("STALE_SELECTION attendu sans SEQ, got %s", r)
+	}
+	if st := w.app.engine.GetState(); st.IntrusCardStates["g1"] != game.IntrusCardUnplayed {
+		t.Fatal("un refus laisse l'état intact")
+	}
+	sendAction(t, w.app, w.alice.conn, protocol.ActionIntrusSelect, map[string]interface{}{"ID": "g1", "SEQ": w.seq()})
+	waitGameField(t, w.admin, "INTRUS_CURRENT_TEAM", "TeamB", 3*time.Second)
+	time.Sleep(300 * time.Millisecond)
+	if w.app.engine.GetTeam("TeamA").Score != 0 {
+		t.Fatalf("aucun crédit au score par la désignation : %d", w.app.engine.GetTeam("TeamA").Score)
+	}
+	for _, c := range []*wireClient{w.admin, w.anim, w.tv, w.alice, w.carol} {
+		if len(c.of("SCORE_CHANGE")) != 0 || len(c.of("TEAM_POINTS_BATCH")) != 0 {
+			t.Errorf("%s : aucun SCORE_CHANGE / TEAM_POINTS ne doit être émis par INTRUS", c.name)
+		}
+	}
+	// le compteur de manche est public (TV, tablettes) et suit la désignation
+	for _, c := range []*wireClient{w.tv, w.alice, w.admin} {
+		if !c.containsAnywhere(`"INTRUS_ROUND_POINTS"`) {
+			t.Errorf("%s doit recevoir INTRUS_ROUND_POINTS", c.name)
+		}
+	}
+	if rp := w.app.engine.GetState().IntrusRoundPoints; rp["TeamA"] != 2 {
+		t.Fatalf("compteur TeamA = %v, attendu 2 (POINTS)", rp)
+	}
+}

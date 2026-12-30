@@ -36,3 +36,12 @@ func TestIntrusAllowlist332(t *testing.T) {
 		t.Error("type de client inconnu : refusé")
 	}
 }
+
+// Rév. 8 : INTRUS_CONTINUE est retirée (plus d'étape « Continuer ») : aucun client ne peut l'envoyer.
+func TestIntrusAllowlist332_ContinueRemoved(t *testing.T) {
+	for _, ct := range []ClientType{ClientTypeAdmin, ClientTypeTV, ClientTypeVPlayer, ClientTypeAnim, ClientTypeBuzzer} {
+		if IsActionAllowed("INTRUS_CONTINUE", ct) {
+			t.Errorf("INTRUS_CONTINUE ne doit plus être autorisée (client %v)", ct)
+		}
+	}
+}
