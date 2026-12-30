@@ -3628,3 +3628,12 @@ Le serveur refuse une question invalide et affiche le code de refus sur la ligne
 4. Le compteur de manche de chaque équipe s'affiche sur sa chip d'équipe sur la TV, l'aperçu régie et les tablettes ; sur l'anim et dans le panneau régie, c'est une ligne « N pts (manche) ».
 5. La manche finit : sans RAZ, quand il n'y a plus de bonne réponse à trouver ou plus d'intrus à trouver ; en mort subite, quand toutes les équipes sont éliminées (en SOLO, dès le premier intrus). Une équipe active seule en mort subite continue. Elle finit aussi au chronomètre, ou par « Terminer la manche » (régie). Avec RAZ, une équipe qui sélectionne toutes les bonnes réponses gagne immédiatement, et « plus d'intrus à trouver » ne termine pas la manche.
 6. **Attribution de fin de manche** : la gagnante est proposée (plus grand compteur de manche, ex æquo possibles) et son montant est pré-rempli. L'admin ou l'animateur confirme (il peut décocher, modifier), puis « Attribuer les points ». Rien n'est crédité avant cette confirmation.
+
+### Génération IA d'une question INTRUS (v14.0.0, #334)
+
+La modale de génération propose le type **Intrus** (icône 🕵️). Sa répartition est **0 % et décochée par défaut** : un job existant n'en génère pas sans que vous le demandiez.
+
+- **Ce qui est généré** : le thème, les propositions (4 à 12, 6 à 10 de préférence) avec leur clé (intrus ou non), le chronomètre de manche, la catégorie et la difficulté.
+- **Chronomètre** : entre **30 s** et **300 s** pour une question INTRUS (une manche de quelques secondes serait injouable). Une question générée a donc toujours un chronomètre ; mettez-le à 0 dans l'éditeur si vous n'en voulez pas.
+- **Ce qui n'est pas généré** : mode de jeu (SOLO), affichage (face visible), mémorisation, mort subite, RAZ, pénalité (0) et images. Ces réglages sont à régler **dans l'éditeur**, après la génération ; la question se recharge ensuite comme une question saisie à la main.
+- **Contrôles** : les mêmes que pour une question saisie (4 à 12 propositions, 40 caractères au plus, pas de doublon, au moins une bonne réponse et un intrus). Une question qui ne passe pas est écartée et le motif est indiqué (forme `INTRUS: <CODE>`) ; les autres questions du lot sont conservées.

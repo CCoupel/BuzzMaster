@@ -707,3 +707,10 @@ noms n'est implémenté — un client non redéployé doit être visible, pas si
 - Reprise/annulation d'une génération en cours (pas d'undo : la correction passe par
   l'édition/suppression existante de QuestionsPage, cf. spec).
 - Persistance du formulaire de génération (jamais persisté, cf. maquette §7).
+
+## Amendement v14.0.0 — type INTRUS (#334)
+
+Le type `INTRUS` est générable (`generableQuestionTypes`, variante de schéma, validation et mapping dédiés). Il est
+décrit par `contracts/intrus.md` §11 : schéma `INTRUS_ITEMS` (`TEXT`, `WRONG`), validation partagée avec l'upload, mapping
+en défauts de jeu (SOLO, face visible, sans option), chronomètre de génération borné à **30–300 s** au lieu de 5–300 s,
+répartition **0 % et décochée par défaut**.
