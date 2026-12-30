@@ -64,7 +64,7 @@
 | 2 | Sur `/vplayer` Rouge, toucher « Paris » (bonne) | Verdict immédiat : card « Paris » en face de verdict sur place (couleur Rouge), bandeau « ✓ Paris — Rouge +2 » ; compteur de Rouge = 2 **sans animation de gain** ; le **score d'équipe reste inchangé** ; bruitage `gagne` ; aucun bouton « Continuer » nulle part | | |
 | 3 | Aussitôt après (sans rien d'autre), toucher « Sydney » (intrus) | Accepté tout de suite : face intrus hachurée, compteur 2 − 1 = 1 (pénalité −1, peut devenir négatif), bruitage `perdu` ; la main reste à Rouge (SOLO) | | |
 | 4 | Retoucher « Paris » | Sans effet (`ITEM_ALREADY_PLAYED`) | | |
-| 5 | Désigner les 3 autres bonnes réponses d'affilée | À la dernière : **fin de manche immédiate** (`ALL_GOOD_FOUND`), grille dévoilée (« non trouvée » / « intrus non trouvé » pour les autres), bruitage `reveal` ; compteur final 5 × 2 − 1 = 9 ; score d'équipe toujours inchangé | | |
+| 5 | Désigner les 4 autres bonnes réponses d'affilée (Berlin, Madrid, Rome, Lisbonne) | À la dernière : **fin de manche immédiate** (`ALL_GOOD_FOUND`), grille dévoilée (« non trouvée » / « intrus non trouvé » pour les autres), bruitage `reveal` ; compteur final 5 × 2 − 1 = 9 ; score d'équipe toujours inchangé | | |
 | 6 | Régie `/admin` en `REVEALED` | Rouge **présélectionnée** avec le montant 9 ; l'animateur / l'admin peut modifier ; « Attribuer les points » → animation `TvPointsAward` sur la TV, score de Rouge +9 | | |
 | 7 | Relancer ; compteur ≤ 0 (ex. premier toucher = intrus) puis « Terminer la manche » | Aucune équipe présélectionnée (jamais un montant ≤ 0) | | |
 
@@ -86,7 +86,7 @@
 | 4 | Vert désigne « Berlin » | La main revient à Rouge en **sautant** Bleu | | |
 | 5 | Rouge désigne « Toronto » (intrus), Vert désigne « Pékin » (intrus) | Rouge puis Vert éliminées ; plus aucune équipe active : manche terminée (`ALL_ELIMINATED`) ; gagnante(s) proposée(s) = plus grand compteur > 0 | | |
 | 6 | Relancer ; en mode SOLO avec mort subite, Rouge désigne un intrus | Fin immédiate dès le premier intrus (`ALL_ELIMINATED`) | | |
-| 7 | Tant que je gagne + mort subite : Rouge bonne puis bonne ; puis Rouge intrus ; Bleu a la main | Rouge garde la main sur bonne réponse, la perd et est éliminée sur intrus ; Bleu joue ; Bleu seule active après élimination de Vert : elle continue seule | | |
+| 7 | Tant que je gagne + mort subite, équipes Rouge, Bleu, Vert : Rouge désigne une bonne puis une autre bonne, puis un intrus ; Bleu désigne ensuite un intrus ; Vert désigne une bonne puis une autre | Rouge garde la main sur bonne réponse ; son intrus l'élimine et donne la main à Bleu ; l'intrus de Bleu l'élimine à son tour et donne la main à Vert, seule équipe active : elle **continue seule** et garde la main de bonne réponse en bonne réponse | | |
 
 **Verdict** : [ ] PASS  [ ] FAIL
 
@@ -163,7 +163,7 @@
 |-------|--------|-----------------|----------------|------|
 | 1 | Pendant une manche, relever les trames WebSocket reçues par `/tv` et par un `/vplayer` (UPDATE, START, PAUSE, TIMER, reconnexion HELLO) ; recharger l'onglet en cours de manche | `INTRUS_WRONG` absent de chaque trame et de l'état initial après rechargement ; `INTRUS_CARD_STATES` ne contient `GOOD` / `WRONG` qu'après désignation | | |
 | 2 | Même relevé sur `/admin` et `/anim` | `INTRUS_WRONG` présent | | |
-| 3 | Depuis un `/vplayer` Bleu (pas la main) envoyer `INTRUS_SELECT` ; depuis un client quelconque `INTRUS_CONTINUE` et `INTRUS_SET_TEAMS` (non admin) | `NOT_YOUR_TURN` ; `INTRUS_CONTINUE` n'existe plus (ignorée) ; `INTRUS_SET_TEAMS` ignorée ; un appui sur un buzzer physique / virtuel est ignoré | | |
+| 3 | Depuis un `/vplayer` Bleu (pas la main) envoyer `INTRUS_SELECT` **avec le `SEQ` courant** (un `SEQ` périmé donnerait `STALE_SELECTION`, testé avant, étape 4) ; depuis un client quelconque `INTRUS_CONTINUE` et `INTRUS_SET_TEAMS` (non admin) | `NOT_YOUR_TURN` ; `INTRUS_CONTINUE` n'existe plus (ignorée) ; `INTRUS_SET_TEAMS` ignorée ; un appui sur un buzzer physique / virtuel est ignoré | | |
 | 4 | `INTRUS_SELECT` sans `SEQ`, puis avec un `SEQ` périmé | `STALE_SELECTION` dans les deux cas, état inchangé | | |
 | 5 | Deux touchers quasi simultanés (tablette + anim) pour la même équipe | Le premier est appliqué, le second reçoit `STALE_SELECTION` (jamais deux verdicts) | | |
 | 6 | `LAUNCH_LOCK` : pendant le verrou de lancement, `INTRUS_SELECT` d'un VPlayer, puis de l'anim | VPlayer : accepté ; anim : refusé (`LAUNCH_IN_PROGRESS`) | | |
