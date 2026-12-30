@@ -55,7 +55,7 @@ const (
 	// INTRUS actions (v14.0.0, #332 — contracts/intrus.md §7). All Client → Server: INTRUS_SET_TEAMS (admin),
 	// INTRUS_SELECT (tv, vplayer, anim — the VPlayer one is a bound player action).
 	ActionIntrusSetTeams = "INTRUS_SET_TEAMS" // Admin → Server: {TEAMS} choice and order of the teams
-	ActionIntrusSelect   = "INTRUS_SELECT"    // TV/VPlayer/Anim → Server: {ID} the proposition designated
+	ActionIntrusSelect   = "INTRUS_SELECT"    // TV/VPlayer/Anim → Server: {ID, SEQ} the proposition designated
 	ActionQCMHint        = "QCM_HINT"
 	// Virtual player enrollment actions
 	ActionShowQRCode            = "SHOW_QR_CODE"

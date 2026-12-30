@@ -1730,7 +1730,6 @@ func (a *App) handleWebMessage(incoming *protocol.IncomingMessage) {
 	case protocol.ActionIntrusSelect:
 		a.handleIntrusSelect(incoming.ClientID, clientType, msg)
 
-
 	case protocol.ActionRafaleValidate:
 		a.handleRafaleValidate(msg)
 

@@ -1206,7 +1206,7 @@ type GameState struct {
 
 	// INTRUS (v14.0.0, #332, contracts/intrus.md §4) — NO omitempty, never nil, reset by Ready() / InitGame() /
 	// NEW_GAME, never persisted, never sent to the buzzers. The odd ones out (QUESTION.INTRUS_WRONG) are secret.
-	IntrusSubPhase         string                      `json:"INTRUS_SUBPHASE"`    // "" | MEMORIZE | GRID | REVEAL
+	IntrusSubPhase         string                      `json:"INTRUS_SUBPHASE"`    // "" | MEMORIZE | GRID
 	IntrusOrder            []string                    `json:"INTRUS_ORDER"`       // display order of the IDs, shuffled at START
 	IntrusCardStates       map[string]string           `json:"INTRUS_CARD_STATES"` // ID → UNPLAYED | GOOD | WRONG (grid in play)
 	IntrusCardTeams        map[string]string           `json:"INTRUS_CARD_TEAMS"`  // ID → team that designated it ("" = unveiled at the end)
@@ -1216,9 +1216,9 @@ type GameState struct {
 	IntrusEliminated       []string                    `json:"INTRUS_ELIMINATED_TEAMS"`
 	IntrusLastResult       IntrusLastResult            `json:"INTRUS_LAST_RESULT"`
 	IntrusCounts           IntrusCounts                `json:"INTRUS_COUNTS"`
-	IntrusTeamSeries       map[string]IntrusTeamSeries `json:"INTRUS_TEAM_SERIES"` // with the reset only
+	IntrusTeamSeries       map[string]IntrusTeamSeries `json:"INTRUS_TEAM_SERIES"`  // with the reset only
 	IntrusRoundPoints      map[string]int              `json:"INTRUS_ROUND_POINTS"` // team → round counter (rév. 8): points / penalties (no reset) or MAX (reset); never credited to the score
-	IntrusWinners          []string                    `json:"INTRUS_WINNERS"`     // REVEALED with the reset
+	IntrusWinners          []string                    `json:"INTRUS_WINNERS"`      // REVEALED: proposed winner(s), greatest round counter > 0
 	IntrusEndReason        string                      `json:"INTRUS_END_REASON"`
 
 	// Question sound (v11.1, #219, contracts/sound.md §10) — NO omitempty
