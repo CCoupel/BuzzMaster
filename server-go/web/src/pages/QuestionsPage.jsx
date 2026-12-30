@@ -33,7 +33,7 @@ import EntracteFields from '../components/EntracteFields'
 import PictoEditor, { isPictoReady, PICTO_TIME_DEFAULT, PICTO_FIELDS, RAFALE_PICTO_FIELDS } from '../components/picto/PictoEditor'
 import { isPictoFamily, isRafalePicto } from '../utils/pictoFamily'
 import IntrusEditor from '../components/intrus/IntrusEditor'
-import { defaultIntrusFields, loadIntrusFields, appendIntrusFormData, isIntrusReady } from '../components/intrus/intrusForm'
+import { defaultIntrusFields, loadIntrusFields, appendIntrusFormData, intrusProblem } from '../components/intrus/intrusForm'
 import RoueEditor, { roueRefusalText, validVowelPrice } from '../components/roue/RoueEditor'
 import RoundGroup from '../components/RoundGroup'
 import RoundDeleteDialog from '../components/RoundDeleteDialog'
@@ -948,7 +948,7 @@ export default function QuestionsPage() {
 
                       {/* CA2 — le refus nomme sa cause (message serveur brut,
                           ValidateQuestionSound), jamais une étiquette générique. */}
-                      {soundError && !(isPictoFamily(formData.type) && /PICTO_/.test(soundError)) && !(formData.type === 'INTRUS' && /INTRUS_/.test(soundError)) && (
+                      {soundError && !(isPictoFamily(formData.type) && /PICTO_/.test(soundError)) && !(formData.type === 'INTRUS') && (
                         <p className="sound-error-message">✕ {soundError}</p>
                       )}
 
@@ -1771,7 +1771,10 @@ export default function QuestionsPage() {
       if (!formData.question || !isPictoReady(formData, isRafalePicto(formData.type) ? RAFALE_PICTO_FIELDS : PICTO_FIELDS)) return
     } else if (!formData.question) return
     // INTRUS (#332) — bornes contrôlées en amont ; le serveur fait foi (refus affiché sur la ligne fautive)
-    if (formData.type === 'INTRUS' && !isIntrusReady(formData)) return
+    if (formData.type === 'INTRUS') {
+      const problem = intrusProblem(formData)
+      if (problem) { setSoundError(problem); return } // message visible dans l'éditeur (plus de refus muet)
+    }
     if (formData.type === 'SPEEDY' && !formData.answer) return
     if (formData.type === 'ARDOISE' && !formData.answer) return
     if (formData.type === 'QCM' && (!formData.qcmCorrect || !formData.qcmAnswers[formData.qcmCorrect])) return
@@ -3824,7 +3827,7 @@ export default function QuestionsPage() {
                   <IntrusEditor
                     values={formData}
                     onChange={handleInputChange}
-                    error={/INTRUS_/.test(soundError || '') ? soundError : null}
+                    error={soundError || null}
                   />
                 )}
 

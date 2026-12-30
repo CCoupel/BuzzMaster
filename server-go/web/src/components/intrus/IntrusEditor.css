@@ -38,3 +38,4 @@
 .intrus-opt { display: flex; gap: 8px; align-items: flex-start; font-size: .85rem; margin: 8px 0; cursor: pointer; }
 .intrus-opt small { display: block; color: #5b6677; }
 .intrus-opt.dis { opacity: .45; cursor: default; }
+.intrus-general-err { margin: 0; padding: 6px 10px; border-radius: 6px; background: #fef2f2; border: 1px solid #dc2626; color: #991b1b; font-weight: 600; font-size: .85rem; }

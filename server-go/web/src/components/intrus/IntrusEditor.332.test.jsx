@@ -92,9 +92,15 @@ describe('IntrusEditor — refus du serveur sur la ligne', () => {
     setup(base({ intrusItems: [item('A'), item(''), item('C'), item('D', true)] }), { error: 'INTRUS_IMAGE_INVALID: proposition 2' })
     expect(screen.getByRole('alert').closest('.intrus-item-wrap').querySelector('input.intrus-item-text').getAttribute('aria-label')).toBe('Proposition 3') // 2ᵉ proposition remplie = ligne 3
   })
-  it('refus sans numéro : message général sous les compteurs', () => {
+  it('refus sans numéro : message général visible en tête de l\'éditeur (cycle 3, A3)', () => {
     const { container } = setup(base(), { error: 'INTRUS_WRONG_COUNT: au moins un intrus' })
-    expect(container.querySelector('.intrus-counts + .intrus-row-err').textContent).toContain('INTRUS_WRONG_COUNT')
+    const m = container.querySelector('.intrus-general-err')
+    expect(m.getAttribute('role')).toBe('alert')
+    expect(m.textContent).toContain('INTRUS_WRONG_COUNT')
+  })
+  it('refus du contrôle en amont (préfixe INTRUS_CLIENT) : message affiché sans le préfixe', () => {
+    const { container } = setup(base(), { error: 'INTRUS_CLIENT: il faut au moins une bonne réponse et un intrus.' })
+    expect(container.querySelector('.intrus-general-err').textContent).toBe('⚠ il faut au moins une bonne réponse et un intrus.')
   })
   it('doublon local : message « Doublon » sur les deux lignes', () => {
     setup(base({ intrusItems: [item('Paris'), item('PARIS'), item('C'), item('D', true)] }))
@@ -121,7 +127,17 @@ describe('IntrusEditor — options', () => {
     const { container } = setup(base({ intrusDisplay: 'HIDDEN', intrusMemorizeDuration: '2' }))
     const m = container.querySelector('#intrus-memorize')
     expect(m.getAttribute('aria-invalid')).toBe('true')
-    expect(screen.getByText(/Entier de 3 à 120/)).toBeTruthy()
+    expect(screen.getByText(/0 \(aucune mémorisation\) ou 3 à 120/)).toBeTruthy()
+  })
+  it('mémorisation 0 acceptée (pas de mémorisation, A4) ; 1-2 et 121 refusées', () => {
+    const { container, unmount } = setup(base({ intrusDisplay: 'HIDDEN', intrusMemorizeDuration: '0' }))
+    expect(container.querySelector('#intrus-memorize').getAttribute('aria-invalid')).not.toBe('true')
+    unmount()
+    for (const v of ['1', '2', '121']) {
+      const r = setup(base({ intrusDisplay: 'HIDDEN', intrusMemorizeDuration: v }))
+      expect(r.container.querySelector('#intrus-memorize').getAttribute('aria-invalid')).toBe('true')
+      r.unmount()
+    }
   })
 
   it('RAZ grisée hors « Tant que je gagne » ; active et cochable en Tant que je gagne', () => {

@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   defaultIntrusFields, loadIntrusFields, newIntrusItem, filledItems, duplicateKeys, intrusCounts,
-  validWrongPenalty, validIntrusTime, validMemorize, isIntrusReady, appendIntrusFormData, refusalRow,
+  validWrongPenalty, validIntrusTime, validMemorize, isIntrusReady, intrusProblem, appendIntrusFormData, refusalRow,
 } from './intrusForm'
 
 // #332 — règles et (dé)sérialisation du formulaire INTRUS (contrat intrus.md §3, §3.1–3.3).
@@ -62,7 +62,15 @@ describe('compteurs et doublons', () => {
 describe('validateurs de champs', () => {
   it.each([['0', true], ['-1', true], ['-100', true], ['-101', false], ['1', false], ['abc', false], ['', false], ['-1.5', false]])('pénalité %j → %s', (v, ok) => expect(validWrongPenalty(v)).toBe(ok))
   it.each([['0', true], ['3600', true], ['3601', false], ['-1', false], ['', false], ['12.5', false]])('chrono %j → %s', (v, ok) => expect(validIntrusTime(v)).toBe(ok))
-  it.each([['3', true], ['120', true], ['2', false], ['121', false], ['', false], ['x', false]])('mémorisation %j → %s', (v, ok) => expect(validMemorize(v)).toBe(ok))
+  it.each([['0', true], ['3', true], ['120', true], ['1', false], ['2', false], ['121', false], ['', false], ['x', false]])('mémorisation %j → %s', (v, ok) => expect(validMemorize(v)).toBe(ok))
+})
+
+describe('intrusProblem (A3 : message du refus en amont)', () => {
+  it('prêt → null ; sinon un message préfixé INTRUS_CLIENT', () => {
+    expect(intrusProblem(ready())).toBeNull()
+    expect(intrusProblem(ready({ intrusItems: [it_('A'), it_('B'), it_('C'), it_('D')] }))).toMatch(/^INTRUS_CLIENT: .*intrus/)
+    expect(intrusProblem(ready({ intrusDisplay: 'HIDDEN', intrusMemorizeDuration: '2' }))).toMatch(/^INTRUS_CLIENT: .*mémorisation/)
+  })
 })
 
 describe('isIntrusReady (contrôle en amont, le serveur fait foi)', () => {
@@ -126,6 +134,12 @@ describe('appendIntrusFormData — multipart de POST /questions (§3.2, §3.3)',
     expect(fd.get('intrus_memorize_duration')).toBe('15')
     expect(fd.get('intrus_item_image_1').name).toBe('a.png') // 2ᵉ ligne remplie (index 1)
     expect(fd.get('intrus_item_image_0')).toBeNull()
+  })
+
+  it('face cachée, durée 0 : envoyée telle quelle (pas de mémorisation), jamais remplacée par le défaut (A4)', () => {
+    const fd = new FormData()
+    appendIntrusFormData(fd, ready({ intrusDisplay: 'HIDDEN', intrusMemorizeDuration: '0' }))
+    expect(fd.get('intrus_memorize_duration')).toBe('0')
   })
 
   it('RAZ : envoyée seulement en Tant que je gagne, pénalité forcée à 0', () => {

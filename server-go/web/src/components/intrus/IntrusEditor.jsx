@@ -97,10 +97,12 @@ export default function IntrusEditor({ values, onChange, error = null, disabled 
     if (dups.has(it.key)) return 'Doublon : cette proposition existe déjà (sans tenir compte de la casse ni des accents).'
     return null
   }
-  const generalError = error && errKey === null ? String(error) : null
+  const generalError = error && errKey === null ? String(error).replace(/^INTRUS_CLIENT:\s*/, '') : null
 
   return (
     <div className="intrus-editor">
+      {/* Refus (serveur ou contrôle en amont) non rattaché à une ligne : en tête, toujours visible */}
+      {generalError && <p className="intrus-general-err" role="alert">⚠ {generalError}</p>}
       <div className="intrus-section">
         <h4>Propositions <small>(4 à 12 · au moins 1 bonne réponse et 1 intrus · {INTRUS_TEXT_MAX} caractères max · image facultative)</small></h4>
         <div className="intrus-items">
@@ -155,7 +157,6 @@ export default function IntrusEditor({ values, onChange, error = null, disabled 
           <span className={counts.total < INTRUS_MIN_ITEMS || counts.total > INTRUS_MAX_ITEMS ? 'bad' : ''}>{counts.total} / {INTRUS_MAX_ITEMS} propositions</span>
           <span>{counts.images} image{counts.images > 1 ? 's' : ''}</span>
         </div>
-        {generalError && <p className="intrus-row-err" role="alert">{generalError}</p>}
         <p className="intrus-note">
           🖼 Image facultative par proposition (png, jpg, webp, gif, svg — réduite à 1280 px avant l'envoi, 2 Mo max). Le texte reste
           obligatoire : il s'affiche sous l'image. Les images sont publiques (TV, tablettes) : elles ne doivent pas trahir le verdict.
@@ -199,12 +200,12 @@ export default function IntrusEditor({ values, onChange, error = null, disabled 
         </div>
         {hidden && (
           <div className="intrus-field">
-            <label htmlFor="intrus-memorize">Durée de mémorisation (face cachée, {INTRUS_MEMORIZE_MIN} à {INTRUS_MEMORIZE_MAX} s)</label>
-            <input id="intrus-memorize" type="number" min={INTRUS_MEMORIZE_MIN} max={INTRUS_MEMORIZE_MAX}
+            <label htmlFor="intrus-memorize">Durée de mémorisation (face cachée : 0 = aucune, ou {INTRUS_MEMORIZE_MIN} à {INTRUS_MEMORIZE_MAX} s)</label>
+            <input id="intrus-memorize" type="number" min={0} max={INTRUS_MEMORIZE_MAX}
               value={values.intrusMemorizeDuration}
               aria-invalid={!validMemorize(values.intrusMemorizeDuration)}
               onChange={(e) => onChange('intrusMemorizeDuration', e.target.value)} />
-            {!validMemorize(values.intrusMemorizeDuration) && <p className="intrus-row-err" role="alert">Entier de {INTRUS_MEMORIZE_MIN} à {INTRUS_MEMORIZE_MAX}.</p>}
+            {!validMemorize(values.intrusMemorizeDuration) && <p className="intrus-row-err" role="alert">0 (aucune mémorisation) ou {INTRUS_MEMORIZE_MIN} à {INTRUS_MEMORIZE_MAX}.</p>}
           </div>
         )}
 
