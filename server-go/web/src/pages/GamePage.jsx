@@ -71,7 +71,6 @@ export default function GamePage() {
     startGame,
     stopGame,
     intrusSetTeams,
-    intrusContinue,
     pauseGame,
     continueGame,
     revealAnswer,
@@ -1623,12 +1622,11 @@ export default function GamePage() {
             </div>
           )}
 
-          {/* INTRUS (v14.0.0, #332, maquette M1 B) — clé, états, séries / MAX, « Continuer » / « Terminer la manche » ;
+          {/* INTRUS (v14.0.0, #332, maquette M1 B) — clé, états, séries / MAX, « Terminer la manche » ;
               la désignation se fait depuis l'aperçu TV. « Terminer la manche » = STOP puis RÉPONSE (fin `ADMIN`). */}
           {gameState.question?.TYPE === 'INTRUS' && ['READY', 'COUNTDOWN', 'STARTED', 'PAUSED', 'STOPPED', 'REVEALED'].includes(gameState.phase) && (
             <IntrusPanel
               gameState={gameState}
-              onContinue={intrusContinue}
               onEnd={() => { if (gameState.phase === 'STARTED' || gameState.phase === 'PAUSED') stopGame(); revealAnswer() }}
             />
           )}

@@ -115,7 +115,7 @@ const makeIntrusMock = (over = {}, intrusSelect = vi.fn()) => ({
     INTRUS_CURRENT_TEAM_COLOR: [220, 38, 38],
     INTRUS_PARTICIPATING_TEAMS: ['Rouge'],
     INTRUS_ELIMINATED_TEAMS: [],
-    INTRUS_LAST_RESULT: { ID: '', TEAM: '', RESULT: '', POINTS: 0, SERIES_LOST: false },
+    INTRUS_LAST_RESULT: { SEQ: 0, ID: '', TEAM: '', RESULT: '', POINTS: 0, SERIES_LOST: false },
     INTRUS_COUNTS: { GOOD_FOUND: 0, GOOD_TOTAL: 3, WRONG_FOUND: 0, WRONG_TOTAL: 1 },
     INTRUS_TEAM_SERIES: {},
     INTRUS_WINNERS: [],
@@ -136,7 +136,7 @@ describe('PlayerDisplay — INTRUS : clic sur une card → INTRUS_SELECT', () =>
     useGame.mockReturnValue(makeIntrusMock({}, spy))
     const { getByText } = render(<PlayerDisplay isVPlayer teamName="Rouge" playerId="b1" />)
     fireEvent.click(getByText('Paris'))
-    expect(spy).toHaveBeenCalledWith('i1')
+    expect(spy).toHaveBeenCalledWith('i1', 0)
   })
 
   it('tablette d\'une autre équipe : aucun envoi', () => {
@@ -153,7 +153,7 @@ describe('PlayerDisplay — INTRUS : clic sur une card → INTRUS_SELECT', () =>
     useGame.mockReturnValue(makeIntrusMock({}, spy))
     const { getByText } = render(<PlayerDisplay />)
     fireEvent.click(getByText('Sydney'))
-    expect(spy).toHaveBeenCalledWith('i2')
+    expect(spy).toHaveBeenCalledWith('i2', 0)
   })
 
   it('TV publique (ni aperçu ni tablette) : aucun envoi', () => {
@@ -169,6 +169,22 @@ describe('PlayerDisplay — INTRUS : clic sur une card → INTRUS_SELECT', () =>
     useGame.mockReturnValue(makeIntrusMock({ INTRUS_CARD_STATES: {} }, spy))
     const { getByText } = render(<PlayerDisplay isVPlayer teamName="Rouge" playerId="b1" />)
     fireEvent.click(getByText('Rome'))
-    expect(spy).toHaveBeenCalledWith('i3')
+    expect(spy).toHaveBeenCalledWith('i3', 0)
+  })
+
+  it('2 sélections de suite sans pause (rév. 8) : la 2ᵉ part avec le SEQ du verdict de la 1ʳᵉ, verdict encore affiché', () => {
+    const spy = vi.fn()
+    useGame.mockReturnValue(makeIntrusMock({}, spy))
+    const { getByText, rerender } = render(<PlayerDisplay isVPlayer teamName="Rouge" playerId="b1" />)
+    fireEvent.click(getByText('Paris'))
+    expect(spy).toHaveBeenLastCalledWith('i1', 0)
+    // le serveur répond : verdict SEQ 1, Paris trouvée, la main reste à Rouge (aucun blocage entre deux sélections)
+    useGame.mockReturnValue(makeIntrusMock({
+      INTRUS_CARD_STATES: { i1: 'GOOD', i2: 'UNPLAYED', i3: 'UNPLAYED', i4: 'UNPLAYED' }, INTRUS_CARD_TEAMS: { i1: 'Rouge' },
+      INTRUS_LAST_RESULT: { SEQ: 1, ID: 'i1', TEAM: 'Rouge', RESULT: 'GOOD', POINTS: 1, SERIES_LOST: false },
+    }, spy))
+    rerender(<PlayerDisplay isVPlayer teamName="Rouge" playerId="b1" />)
+    fireEvent.click(getByText('Rome'))
+    expect(spy).toHaveBeenLastCalledWith('i3', 1)
   })
 })

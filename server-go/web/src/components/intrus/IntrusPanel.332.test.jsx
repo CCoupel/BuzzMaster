@@ -1,4 +1,4 @@
-// #332 — IntrusPanel (régie) : clé des intrus, Continuer actif seulement avec un verdict, Terminer, séries / MAX.
+// #332 — IntrusPanel (régie) : clé des intrus, Terminer, séries / MAX.
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import IntrusPanel from './IntrusPanel'
@@ -12,7 +12,7 @@ const gs = (over = {}) => ({
   ...over,
 })
 const mount = (g, h = {}) => {
-  const p = { onSelect: vi.fn(), onContinue: vi.fn(), onEnd: vi.fn(), ...h }
+  const p = { onSelect: vi.fn(), onEnd: vi.fn(), ...h }
   render(<IntrusPanel gameState={g} {...p} />)
   return p
 }
@@ -26,13 +26,10 @@ describe('IntrusPanel', () => {
     expect(rows[2].textContent).toContain('✗')
     expect(rows[2].textContent).toContain('Banane')
   })
-  it('Continuer : inactif en GRID, actif seulement quand un verdict attend ; déclenche onContinue', () => {
-    let p = mount(gs())
-    expect(screen.getByTestId('intrus-continue').disabled).toBe(true)
-    document.body.innerHTML = ''
-    p = mount(gs({ INTRUS_SUBPHASE: 'REVEAL', INTRUS_LAST_RESULT: { ID: 'a', RESULT: 'GOOD', TEAM: 'Rouge', POINTS: 1 } }))
-    fireEvent.click(screen.getByTestId('intrus-continue'))
-    expect(p.onContinue).toHaveBeenCalledTimes(1)
+  it('plus de bouton « Continuer » (rév. 8), même avec un verdict récent', () => {
+    mount(gs({ INTRUS_LAST_RESULT: { SEQ: 1, ID: 'a', RESULT: 'GOOD', TEAM: 'Rouge', POINTS: 1 } }))
+    expect(screen.queryByTestId('intrus-continue')).toBeNull()
+    expect(screen.queryByText('Continuer')).toBeNull()
   })
   it('Terminer la manche : actif en jeu et en pause, inactif une fois révélée', () => {
     let p = mount(gs())

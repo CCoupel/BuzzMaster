@@ -21,14 +21,13 @@ const GAME = {
   QUESTION: { TYPE: 'INTRUS', INTRUS_DISPLAY: 'VISIBLE', INTRUS_ITEMS: ITEMS },
   INTRUS_SUBPHASE: 'GRID',
   INTRUS_ORDER: ['i2', 'i1'],
-  INTRUS_SELECTED: '',
   INTRUS_CARD_STATES: { i1: 'UNPLAYED', i2: 'UNPLAYED' },
   INTRUS_CARD_TEAMS: {},
   INTRUS_CURRENT_TEAM: 'Rouge',
   INTRUS_CURRENT_TEAM_COLOR: [220, 38, 38],
   INTRUS_PARTICIPATING_TEAMS: ['Rouge'],
   INTRUS_ELIMINATED_TEAMS: [],
-  INTRUS_LAST_RESULT: { ID: '', TEAM: '', RESULT: '', POINTS: 0, SERIES_LOST: false },
+  INTRUS_LAST_RESULT: { SEQ: 4, ID: '', TEAM: '', RESULT: '', POINTS: 0, SERIES_LOST: false },
   INTRUS_COUNTS: { GOOD_FOUND: 0, GOOD_TOTAL: 1, WRONG_FOUND: 0, WRONG_TOTAL: 1 },
   INTRUS_TEAM_SERIES: {},
   INTRUS_WINNERS: [],
@@ -49,7 +48,7 @@ describe('useWebSocket — champs INTRUS (#332, cycle 3)', () => {
     expect(g.INTRUS_COUNTS).toEqual({ GOOD_FOUND: 0, GOOD_TOTAL: 0, WRONG_FOUND: 0, WRONG_TOTAL: 0 })
   })
 
-  it('UPDATE serveur : les 14 champs INTRUS_* arrivent dans gameState', async () => {
+  it('UPDATE serveur : les 13 champs INTRUS_* arrivent dans gameState', async () => {
     const { result } = renderHook(() => useWebSocket('/ws/tv'))
     await push(GAME)
     const g = result.current.gameState
@@ -59,8 +58,8 @@ describe('useWebSocket — champs INTRUS (#332, cycle 3)', () => {
   it('un champ absent d\'un UPDATE garde sa valeur précédente', async () => {
     const { result } = renderHook(() => useWebSocket('/ws/tv'))
     await push(GAME)
-    await push({ PHASE: 'STARTED', QUESTION: GAME.QUESTION, INTRUS_SELECTED: 'i1' })
-    expect(result.current.gameState.INTRUS_SELECTED).toBe('i1')
+    await push({ PHASE: 'STARTED', QUESTION: GAME.QUESTION, INTRUS_END_REASON: 'TIME_UP' })
+    expect(result.current.gameState.INTRUS_END_REASON).toBe('TIME_UP')
     expect(result.current.gameState.INTRUS_SUBPHASE).toBe('GRID')
   })
 
@@ -74,8 +73,8 @@ describe('useWebSocket — champs INTRUS (#332, cycle 3)', () => {
     const card = cards.find(c => c.id === 'i1')
     expect(canSelectIntrusCard(card, { gameState: gs, isAdminPreview: true })).toBe(true)
     expect(canSelectIntrusCard(card, { gameState: gs, playerTeam: 'Rouge' })).toBe(true)
-    act(() => result.current.intrusSelect(card.id))
-    expect(sent).toContainEqual({ ACTION: 'INTRUS_SELECT', MSG: { ID: 'i1' } })
+    act(() => result.current.intrusSelect(card.id, gs.INTRUS_LAST_RESULT.SEQ))
+    expect(sent).toContainEqual({ ACTION: 'INTRUS_SELECT', MSG: { ID: 'i1', SEQ: 4 } })
   })
 })
 
@@ -86,5 +85,13 @@ describe('INTRUS HIDDEN avec mémorisation 0 : directement en GRID, cards de dos
     expect(cards.every(c => c.face === 'back')).toBe(true)
     expect(canSelectIntrusCard(cards[0], { gameState: gs, isAdminPreview: true })).toBe(true)
     expect(intrusBanner(gs)).not.toMatch(/Mémorisez/)
+  })
+})
+
+describe('useWebSocket — rév. 8 : plus de INTRUS_CONTINUE ni INTRUS_SELECTED', () => {
+  it('le hook n\'expose plus intrusContinue ; l\'état n\'a plus INTRUS_SELECTED', () => {
+    const { result } = renderHook(() => useWebSocket('/ws/tv'))
+    expect(result.current.intrusContinue).toBeUndefined()
+    expect('INTRUS_SELECTED' in result.current.gameState).toBe(false)
   })
 })

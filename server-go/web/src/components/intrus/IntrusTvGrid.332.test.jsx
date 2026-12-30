@@ -8,7 +8,7 @@ const ITEMS = [{ ID: 'a', TEXT: 'Paris' }, { ID: 'b', TEXT: 'Lyon' }, { ID: 'c',
 const state = (over = {}) => ({
   phase: 'STARTED', question: { QUESTION: 'Les capitales', INTRUS_ITEMS: ITEMS, INTRUS_DISPLAY: 'VISIBLE' },
   INTRUS_SUBPHASE: 'GRID', INTRUS_ORDER: ['a', 'b', 'c', 'd'], INTRUS_CARD_STATES: {}, INTRUS_CARD_TEAMS: {},
-  INTRUS_SELECTED: '', INTRUS_LAST_RESULT: {}, INTRUS_CURRENT_TEAM: 'Rouge', INTRUS_ELIMINATED_TEAMS: [],
+  INTRUS_LAST_RESULT: {}, INTRUS_CURRENT_TEAM: 'Rouge', INTRUS_ELIMINATED_TEAMS: [],
   INTRUS_PARTICIPATING_TEAMS: ['Rouge', 'Bleu'], INTRUS_WINNERS: [], INTRUS_TEAM_SERIES: {},
   INTRUS_COUNTS: { GOOD_TOTAL: 3, WRONG_TOTAL: 1, GOOD_FOUND: 1, WRONG_FOUND: 0 }, ...over,
 })
@@ -34,12 +34,12 @@ describe('IntrusTvGrid — clic de désignation', () => {
       document.body.innerHTML = ''
     }
   })
-  it('équipe éliminée : aucun appel ; verdict affiché (REVEAL) : aucun appel même pour l\'aperçu régie', () => {
+  it('équipe éliminée : aucun appel ; mémorisation : aucun appel même pour l\'aperçu régie', () => {
     let onSelect = mount(state({ INTRUS_ELIMINATED_TEAMS: ['Rouge'] }), { playerTeam: 'Rouge' })
     click('Paris')
     expect(onSelect).not.toHaveBeenCalled()
     document.body.innerHTML = ''
-    onSelect = mount(state({ INTRUS_SUBPHASE: 'REVEAL' }), { isAdminPreview: true })
+    onSelect = mount(state({ INTRUS_SUBPHASE: 'MEMORIZE' }), { isAdminPreview: true })
     click('Rome')
     expect(onSelect).not.toHaveBeenCalled()
   })
@@ -63,8 +63,8 @@ describe('IntrusTvGrid — contenu public', () => {
     expect(screen.getAllByText('Rouge').length).toBeGreaterThan(0)
   })
   it('bandeau du verdict, gagnante en fin de manche', () => {
-    mount(state({ INTRUS_SUBPHASE: 'REVEAL', INTRUS_LAST_RESULT: { ID: 'a', RESULT: 'GOOD', TEAM: 'Rouge', POINTS: 2 } }))
-    expect(screen.getByText('✓ Paris — Rouge +2')).toBeTruthy()
+    mount(state({ INTRUS_SUBPHASE: 'GRID', INTRUS_LAST_RESULT: { SEQ: 0, ID: 'a', RESULT: 'GOOD', TEAM: 'Rouge', POINTS: 2 } }))
+    expect(screen.queryByText('✓ Paris — Rouge +2')).toBeNull() // SEQ déjà présent au montage : pas rejoué
     document.body.innerHTML = ''
     mount(state({ phase: 'REVEALED', INTRUS_WINNERS: ['Bleu'] }))
     expect(screen.getByText('Bleu gagne !')).toBeTruthy()

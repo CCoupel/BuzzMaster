@@ -71,19 +71,18 @@ function mapNetwork(net, legacyOnlyLocalhost, prev) {
   return prev ?? DEFAULT_NETWORK
 }
 
-// INTRUS (v14.0.0, #332, contracts/intrus.md §4): zero values of the 14 GameState fields
+// INTRUS (v14.0.0, #332, contracts/intrus.md §4): zero values of the 13 GameState fields (rév. 8: INTRUS_SELECTED removed)
 // (the UPDATE reducer reads each field explicitly; a field absent keeps its previous value, as for MEMOTION).
 export const INTRUS_STATE_DEFAULTS = {
   INTRUS_SUBPHASE: '',
   INTRUS_ORDER: [],
-  INTRUS_SELECTED: '',
   INTRUS_CARD_STATES: {},
   INTRUS_CARD_TEAMS: {},
   INTRUS_CURRENT_TEAM: '',
   INTRUS_CURRENT_TEAM_COLOR: [],
   INTRUS_PARTICIPATING_TEAMS: [],
   INTRUS_ELIMINATED_TEAMS: [],
-  INTRUS_LAST_RESULT: { ID: '', TEAM: '', RESULT: '', POINTS: 0, SERIES_LOST: false },
+  INTRUS_LAST_RESULT: { SEQ: 0, ID: '', TEAM: '', RESULT: '', POINTS: 0, SERIES_LOST: false },
   INTRUS_COUNTS: { GOOD_FOUND: 0, GOOD_TOTAL: 0, WRONG_FOUND: 0, WRONG_TOTAL: 0 },
   INTRUS_TEAM_SERIES: {},
   INTRUS_WINNERS: [],
@@ -616,7 +615,6 @@ export default function useWebSocket(endpoint = '/ws/admin') {
             // INTRUS fields (#332) — without this mapping the React state never saw INTRUS_SUBPHASE (cycle 3 KO B2)
             INTRUS_SUBPHASE: MSG.GAME.INTRUS_SUBPHASE ?? prev.INTRUS_SUBPHASE,
             INTRUS_ORDER: MSG.GAME.INTRUS_ORDER ?? prev.INTRUS_ORDER,
-            INTRUS_SELECTED: MSG.GAME.INTRUS_SELECTED ?? prev.INTRUS_SELECTED,
             INTRUS_CARD_STATES: MSG.GAME.INTRUS_CARD_STATES ?? prev.INTRUS_CARD_STATES,
             INTRUS_CARD_TEAMS: MSG.GAME.INTRUS_CARD_TEAMS ?? prev.INTRUS_CARD_TEAMS,
             INTRUS_CURRENT_TEAM: MSG.GAME.INTRUS_CURRENT_TEAM ?? prev.INTRUS_CURRENT_TEAM,
@@ -1482,15 +1480,12 @@ export default function useWebSocket(endpoint = '/ws/admin') {
   }, [sendMessage])
 
   // INTRUS (v14.0.0, #332, intrus.md §7.1) — équipes participantes (admin), désignation d'une proposition
-  // (TV aperçu / VPlayer / anim) et « Continuer » (admin, anim). Le serveur est seule autorité.
+  // (TV aperçu / VPlayer / anim, avec SEQ = INTRUS_LAST_RESULT.SEQ vu au toucher, rév. 8). Plus de « Continuer ». Le serveur est seule autorité.
   const intrusSetTeams = useCallback((teams) => {
     sendMessage('INTRUS_SET_TEAMS', { TEAMS: teams })
   }, [sendMessage])
-  const intrusSelect = useCallback((itemId) => {
-    sendMessage('INTRUS_SELECT', { ID: itemId })
-  }, [sendMessage])
-  const intrusContinue = useCallback(() => {
-    sendMessage('INTRUS_CONTINUE', {})
+  const intrusSelect = useCallback((itemId, seq = 0) => {
+    sendMessage('INTRUS_SELECT', { ID: itemId, SEQ: seq })
   }, [sendMessage])
 
   const doneMotionCard = useCallback((cardId, winnerTeam = '') => {
@@ -1835,7 +1830,6 @@ export default function useWebSocket(endpoint = '/ws/admin') {
     pictoPass,
     intrusSetTeams,
     intrusSelect,
-    intrusContinue,
     // New game / Quiz meta
     newGame,
     updateQuizMeta,

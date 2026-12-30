@@ -9,7 +9,7 @@ const ITEMS = [
 const question = (over = {}) => ({ INTRUS_ITEMS: ITEMS, INTRUS_DISPLAY: 'VISIBLE', ...over })
 const gs = (over = {}) => ({
   phase: 'STARTED', question: question(), INTRUS_SUBPHASE: 'GRID', INTRUS_ORDER: ['a', 'b', 'c', 'd', 'e'],
-  INTRUS_CARD_STATES: {}, INTRUS_CARD_TEAMS: {}, INTRUS_SELECTED: '', INTRUS_LAST_RESULT: {},
+  INTRUS_CARD_STATES: {}, INTRUS_CARD_TEAMS: {}, INTRUS_LAST_RESULT: {},
   INTRUS_CURRENT_TEAM: 'Rouge', INTRUS_ELIMINATED_TEAMS: [], INTRUS_PARTICIPATING_TEAMS: ['Rouge', 'Bleu'],
   INTRUS_COUNTS: { GOOD_TOTAL: 3, WRONG_TOTAL: 2, GOOD_FOUND: 0, WRONG_FOUND: 0 }, INTRUS_TEAM_SERIES: {}, INTRUS_WINNERS: [],
   ...over,
@@ -45,33 +45,26 @@ describe('buildIntrusCards — faces', () => {
     expect(c.d.teamColor).toBe('col-Bleu')
   })
 
-  it('le montant du dernier verdict n\'est affiché que sur la card désignée, pendant REVEAL', () => {
-    const g = gs({
-      INTRUS_SUBPHASE: 'REVEAL', INTRUS_SELECTED: 'a', INTRUS_LAST_RESULT: { ID: 'a', RESULT: 'GOOD', TEAM: 'Rouge', POINTS: 2 },
-      INTRUS_CARD_STATES: { a: 'GOOD', b: 'GOOD' }, INTRUS_CARD_TEAMS: { a: 'Rouge', b: 'Bleu' },
-    })
-    const c = byId(build(g))
+  it('le montant du dernier verdict n\'est affiché que sur la card désignée, pendant le verdict conservé (held)', () => {
+    const g = gs({ INTRUS_CARD_STATES: { a: 'GOOD', b: 'GOOD' }, INTRUS_CARD_TEAMS: { a: 'Rouge', b: 'Bleu' } })
+    const hb = (held) => byId(buildIntrusCards({ question: g.question, gameState: g, getTeamColor: () => '#f00', held }))
+    const c = hb({ SEQ: 1, ID: 'a', RESULT: 'GOOD', TEAM: 'Rouge', POINTS: 2 })
     expect(c.a.footer).toBe('Rouge +2')
     expect(c.b.footer).toBe('Bleu') // pas le dernier : pas de montant
-    const neg = byId(build(gs({
-      INTRUS_SUBPHASE: 'REVEAL', INTRUS_SELECTED: 'd', INTRUS_LAST_RESULT: { ID: 'd', RESULT: 'WRONG', TEAM: 'Rouge', POINTS: -5 },
-      INTRUS_CARD_STATES: { d: 'WRONG' }, INTRUS_CARD_TEAMS: { d: 'Rouge' },
-    })))
-    expect(neg.d.footer).toBe('INTRUS · Rouge −5')
-    // verdict à 0 point (RAZ) : aucun montant
-    const zero = byId(build(gs({
-      INTRUS_SUBPHASE: 'REVEAL', INTRUS_SELECTED: 'd', INTRUS_LAST_RESULT: { ID: 'd', RESULT: 'WRONG', TEAM: 'Rouge', POINTS: 0 },
-      INTRUS_CARD_STATES: { d: 'WRONG' }, INTRUS_CARD_TEAMS: { d: 'Rouge' },
-    })))
-    expect(zero.d.footer).toBe('INTRUS · Rouge')
-    // hors REVEAL : jamais de montant
-    const grid = byId(build(gs({
-      INTRUS_SELECTED: 'a', INTRUS_LAST_RESULT: { ID: 'a', RESULT: 'GOOD', TEAM: 'Rouge', POINTS: 2 },
-      INTRUS_CARD_STATES: { a: 'GOOD' }, INTRUS_CARD_TEAMS: { a: 'Rouge' },
-    })))
-    expect(grid.a.footer).toBe('Rouge')
+    const g2 = gs({ INTRUS_CARD_STATES: { d: 'WRONG' }, INTRUS_CARD_TEAMS: { d: 'Rouge' } })
+    const h2 = (held) => byId(buildIntrusCards({ question: g2.question, gameState: g2, getTeamColor: () => '#f00', held }))
+    expect(h2({ SEQ: 2, ID: 'd', RESULT: 'WRONG', TEAM: 'Rouge', POINTS: -5 }).d.footer).toBe('INTRUS · Rouge −5')
+    expect(h2({ SEQ: 2, ID: 'd', RESULT: 'WRONG', TEAM: 'Rouge', POINTS: 0 }).d.footer).toBe('INTRUS · Rouge')
+    expect(h2(null).d.footer).toBe('INTRUS · Rouge') // verdict plus conservé : jamais de montant
   })
-
+  it('RAZ : la card désignée, remise à UNPLAYED par le serveur, garde sa face de verdict tant que held (§5.7), restant sélectionnable', () => {
+    const g = gs({ INTRUS_CARD_STATES: { a: 'UNPLAYED' }, INTRUS_CARD_TEAMS: {} })
+    const c = byId(buildIntrusCards({ question: g.question, gameState: g, getTeamColor: () => '#f00', held: { SEQ: 3, ID: 'd', RESULT: 'WRONG', TEAM: 'Rouge', POINTS: -5, SERIES_LOST: true } }))
+    expect(c.d.face).toBe('wrong')
+    expect(c.d.state).toBe('UNPLAYED')
+    expect(canSelectIntrusCard(c.d, { gameState: g, isAdminPreview: true })).toBe(true)
+    expect(byId(buildIntrusCards({ question: g.question, gameState: g, getTeamColor: () => '#f00' })).d.face).not.toBe('wrong')
+  })
   it('dévoilement de fin de manche : une card jouée sans équipe = missgood / misswrong', () => {
     const c = byId(build(gs({
       phase: 'REVEALED', INTRUS_CARD_STATES: { a: 'GOOD', b: 'GOOD', d: 'WRONG', e: 'WRONG' }, INTRUS_CARD_TEAMS: { a: 'Rouge', d: 'Bleu' },
@@ -148,8 +141,8 @@ describe('canSelectIntrusCard — clic réservé à l\'équipe qui a la main (§
     expect(canSelectIntrusCard(played, { gameState: gs(), playerTeam: 'Rouge' })).toBe(false)
     expect(canSelectIntrusCard(played, { gameState: gs(), isAdminPreview: true })).toBe(false)
   })
-  it('hors STARTED / GRID (verdict affiché, mémorisation, pause, fin) : non, aperçu régie compris', () => {
-    for (const over of [{ INTRUS_SUBPHASE: 'REVEAL' }, { INTRUS_SUBPHASE: 'MEMORIZE' }, { phase: 'PAUSED' }, { phase: 'REVEALED' }, { phase: 'STOPPED' }, { phase: 'READY' }]) {
+  it('hors STARTED / GRID (mémorisation, pause, fin) : non, aperçu régie compris', () => {
+    for (const over of [{ INTRUS_SUBPHASE: 'MEMORIZE' }, { phase: 'PAUSED' }, { phase: 'REVEALED' }, { phase: 'STOPPED' }, { phase: 'READY' }]) {
       expect(canSelectIntrusCard(card, { gameState: gs(over), playerTeam: 'Rouge' })).toBe(false)
       expect(canSelectIntrusCard(card, { gameState: gs(over), isAdminPreview: true })).toBe(false)
     }
@@ -168,11 +161,11 @@ describe('intrusBanner', () => {
     expect(intrusBanner(gs({ INTRUS_SUBPHASE: 'MEMORIZE' }))).toBe('Mémorisez !')
     expect(intrusBanner(gs())).toBe('')
     expect(intrusBanner(null)).toBe('')
-    expect(intrusBanner(gs({ INTRUS_SUBPHASE: 'REVEAL', INTRUS_LAST_RESULT: { ID: 'a', RESULT: 'GOOD', TEAM: 'Rouge', POINTS: 2 } })))
+    expect(intrusBanner(gs(), { ID: 'a', RESULT: 'GOOD', TEAM: 'Rouge', POINTS: 2 }))
       .toBe('✓ Paris — Rouge +2')
-    expect(intrusBanner(gs({ INTRUS_SUBPHASE: 'REVEAL', INTRUS_LAST_RESULT: { ID: 'd', RESULT: 'WRONG', TEAM: 'Bleu', POINTS: -5 } })))
+    expect(intrusBanner(gs(), { ID: 'd', RESULT: 'WRONG', TEAM: 'Bleu', POINTS: -5 }))
       .toBe('✗ Banane — INTRUS · Bleu −5')
-    expect(intrusBanner(gs({ INTRUS_SUBPHASE: 'REVEAL', INTRUS_LAST_RESULT: { ID: 'd', RESULT: 'WRONG', TEAM: 'Bleu', POINTS: 0, SERIES_LOST: true } })))
+    expect(intrusBanner(gs(), { ID: 'd', RESULT: 'WRONG', TEAM: 'Bleu', POINTS: 0, SERIES_LOST: true }))
       .toBe('✗ Banane — INTRUS · Bleu · série perdue')
     expect(intrusBanner(gs({ phase: 'REVEALED', INTRUS_WINNERS: ['Rouge'] }))).toBe('Rouge gagne !')
     expect(intrusBanner(gs({ phase: 'REVEALED', INTRUS_WINNERS: ['Rouge', 'Bleu'] }))).toBe('Rouge et Bleu gagnent !')

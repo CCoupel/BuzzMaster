@@ -9,9 +9,10 @@
  * `INTRUS_WRONG` n'arrive jamais ici (TV et tablettes) : aucune clé.
  *
  * Props : gameState, teams, getTeamColor(name), isAdminPreview, playerTeam (équipe de la tablette liée),
- * onSelect(id) (intrusSelect), timerNode (Timer commun), readySlot (affichage READY, catégorie), showReady.
+ * onSelect(id) (le parent y joint SEQ = INTRUS_LAST_RESULT.SEQ), timerNode (Timer commun), readySlot (affichage READY, catégorie), showReady.
  */
 import { motion } from 'framer-motion'
+import useIntrusVerdictHold from '../../hooks/useIntrusVerdictHold'
 import MotionCardGrid from '../cards/MotionCardGrid'
 import { buildIntrusCards, canSelectIntrusCard, intrusBanner, intrusSeriesRows } from '../../utils/intrusCardsView'
 import './IntrusTvGrid.css'
@@ -20,6 +21,7 @@ export default function IntrusTvGrid({
   gameState, teams, getTeamColor, isAdminPreview = false, playerTeam = '', onSelect, timerNode, readySlot, showReady = false,
 }) {
   const question = gameState.question
+  const held = useIntrusVerdictHold(gameState.INTRUS_LAST_RESULT)
   const participating = gameState.INTRUS_PARTICIPATING_TEAMS || []
   const eliminated = gameState.INTRUS_ELIMINATED_TEAMS || []
   const winners = gameState.INTRUS_WINNERS || []
@@ -77,17 +79,17 @@ export default function IntrusTvGrid({
     )
   }
 
-  const cards = buildIntrusCards({ question, gameState, getTeamColor })
-  const banner = intrusBanner(gameState)
+  const cards = buildIntrusCards({ question, gameState, getTeamColor, held })
+  const banner = intrusBanner(gameState, held)
   const bannerTone = gameState.phase === 'REVEALED' ? 'win'
     : subphase === 'MEMORIZE' ? 'memorize'
-    : subphase === 'REVEAL' ? (gameState.INTRUS_LAST_RESULT?.RESULT === 'GOOD' ? 'good' : 'wrong') : ''
+    : held ? (held.RESULT === 'GOOD' ? 'good' : 'wrong') : ''
   const cur = series[current] || {}
 
   return (
     <MotionCardGrid
       cards={cards}
-      selectedId={subphase === 'REVEAL' ? gameState.INTRUS_SELECTED : null}
+      selectedId={held ? held.ID : null}
       isFullscreen={false}
       canSelect={card => canSelectIntrusCard(card, { gameState, isAdminPreview, playerTeam })}
       onSelect={onSelect}

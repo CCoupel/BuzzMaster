@@ -4,34 +4,35 @@
  * `AnimMotionGrid` paramétrée (cards normalisées + HUD) : textes et clé toujours visibles (✗ discret,
  * `INTRUS_WRONG` n'arrive qu'à l'admin et à l'anim), cards encore retournées sur la TV marquées 🂠,
  * verdict affiché sur la card et en bandeau, temps restant dans le HUD, séries et MAX par équipe (RAZ),
- * un seul bouton « Continuer ». Désigner une card = INTRUS_SELECT (l'anim peut désigner pour l'équipe qui a la main).
+ * plus d'étape « Continuer » (rév. 8). Désigner une card = INTRUS_SELECT (l'anim peut désigner pour l'équipe qui a la main).
  */
 import { useGame } from '../../hooks/GameContext'
+import useIntrusVerdictHold from '../../hooks/useIntrusVerdictHold'
 import AnimMotionGrid from '../AnimMotionGrid'
 import { getRgbColor } from '../../utils/colorUtils'
 import { buildIntrusCards, canSelectIntrusCard, intrusBanner, intrusHud, intrusSeriesRows } from '../../utils/intrusCardsView'
 import './AnimIntrus.css'
 
 export default function AnimIntrus() {
-  const { gameState, teams, intrusSelect, intrusContinue } = useGame()
+  const { gameState, teams, intrusSelect } = useGame()
+  const held = useIntrusVerdictHold(gameState.INTRUS_LAST_RESULT)
   const question = gameState.question
   const teamColor = (name) => {
     const t = Object.values(teams || {}).find(x => x.NAME === name)
     return t?.COLOR ? getRgbColor(t.COLOR) : null
   }
-  const cards = buildIntrusCards({ question, gameState, getTeamColor: teamColor, wrongIds: question?.INTRUS_WRONG || [] })
-  const banner = intrusBanner(gameState)
+  const cards = buildIntrusCards({ question, gameState, getTeamColor: teamColor, wrongIds: question?.INTRUS_WRONG || [], held })
+  const banner = intrusBanner(gameState, held)
   const rows = intrusSeriesRows(gameState)
-  const canContinue = gameState.phase === 'STARTED' && gameState.INTRUS_SUBPHASE === 'REVEAL'
-  const last = gameState.INTRUS_LAST_RESULT?.RESULT
+  const last = held?.RESULT
   return (
     <div className="anim-intrus-zone" data-testid="anim-intrus">
-      {banner && <div className={`anim-intrus-banner ${gameState.INTRUS_SUBPHASE === 'REVEAL' ? (last === 'GOOD' ? 'good' : 'wrong') : 'info'}`} role="status">{banner}</div>}
+      {banner && <div className={`anim-intrus-banner ${held ? (last === 'GOOD' ? 'good' : 'wrong') : 'info'}`} role="status">{banner}</div>}
       <AnimMotionGrid
         cards={cards}
         hud={intrusHud(gameState, cards)}
         canSelect={card => canSelectIntrusCard(card, { gameState, isAdminPreview: true })}
-        onSelect={intrusSelect}
+        onSelect={id => intrusSelect(id, gameState.INTRUS_LAST_RESULT?.SEQ ?? 0)}
       />
       {rows.length > 0 && (
         <div className="anim-intrus-series" data-testid="anim-intrus-series">
@@ -40,9 +41,6 @@ export default function AnimIntrus() {
           ))}
         </div>
       )}
-      <button type="button" className="anim-intrus-continue" data-testid="anim-intrus-continue" disabled={!canContinue} onClick={() => intrusContinue()}>
-        Continuer
-      </button>
     </div>
   )
 }

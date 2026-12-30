@@ -28,7 +28,7 @@ export function intrusOrderedItems(question, gameState) {
 
 const money = (n) => (n < 0 ? `−${Math.abs(n)}` : `+${n}`)
 
-export function buildIntrusCards({ question, gameState, getTeamColor, wrongIds = null }) {
+export function buildIntrusCards({ question, gameState, getTeamColor, wrongIds = null, held = null }) {
   const items = intrusOrderedItems(question, gameState)
   const cols = getMotionGridCols(items.length)
   const states = gameState?.INTRUS_CARD_STATES || {}
@@ -36,24 +36,26 @@ export function buildIntrusCards({ question, gameState, getTeamColor, wrongIds =
   const subphase = gameState?.INTRUS_SUBPHASE || ''
   const revealed = gameState?.phase === 'REVEALED'
   const hidden = question?.INTRUS_DISPLAY === 'HIDDEN'
-  const last = gameState?.INTRUS_LAST_RESULT || {}
   const wrongSet = Array.isArray(wrongIds) ? new Set(wrongIds) : null
 
   return items.map((it, index) => {
     const state = states[it.ID] || 'UNPLAYED'
-    const team = teams[it.ID] || ''
-    const played = state === 'GOOD' || state === 'WRONG'
-    const isLast = it.ID === gameState?.INTRUS_SELECTED && last.ID === it.ID
+    // Verdict conservé 1,5 s (§5.7) : card remise à UNPLAYED par la RAZ mais qui vient d'être désignée
+    const isHeld = !!held && held.ID === it.ID && (held.RESULT === 'GOOD' || held.RESULT === 'WRONG')
+    const holdOnly = isHeld && state === 'UNPLAYED'
+    const team = holdOnly ? (held.TEAM || '') : (teams[it.ID] || '')
+    const played = state === 'GOOD' || state === 'WRONG' || holdOnly
+    const verdict = holdOnly ? held.RESULT : state
     let face
     let footer = ''
     if (played && team) {
-      face = state === 'GOOD' ? 'good' : 'wrong'
-      const amount = isLast && subphase === 'REVEAL' && (last.POINTS || 0) !== 0 ? ` ${money(last.POINTS)}` : ''
-      footer = state === 'GOOD' ? `${team}${amount}` : `INTRUS · ${team}${amount}`
+      face = verdict === 'GOOD' ? 'good' : 'wrong'
+      const amount = isHeld && (held.POINTS || 0) !== 0 ? ` ${money(held.POINTS)}` : ''
+      footer = verdict === 'GOOD' ? `${team}${amount}` : `INTRUS · ${team}${amount}`
     } else if (played) {
       // Dévoilée en fin de manche sans avoir été désignée (équipe vide, §5.4)
-      face = state === 'GOOD' ? 'missgood' : 'misswrong'
-      footer = state === 'GOOD' ? 'non trouvée' : 'intrus non trouvé'
+      face = verdict === 'GOOD' ? 'missgood' : 'misswrong'
+      footer = verdict === 'GOOD' ? 'non trouvée' : 'intrus non trouvé'
     } else if (hidden && !revealed && subphase !== 'MEMORIZE') {
       face = 'back'
     } else {
@@ -64,7 +66,7 @@ export function buildIntrusCards({ question, gameState, getTeamColor, wrongIds =
       title: it.TEXT,
       image: it.IMAGE || '',
       footer,
-      state,
+      state: holdOnly ? 'UNPLAYED' : state,
       teamColor: team && getTeamColor ? getTeamColor(team) : null,
       teamLabel: team,
       coord: face === 'back' ? getMotionCardCoord(index, cols) : '',
@@ -91,7 +93,7 @@ export function canSelectIntrusCard(card, { gameState, isAdminPreview = false, p
 const joinTeams = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names[names.length - 1]}` : names[0])
 
 /** Message du bandeau haut (verdict immédiat, mémorisation, gagnante(s)). '' si rien à dire. */
-export function intrusBanner(gameState) {
+export function intrusBanner(gameState, held = null) {
   if (!gameState) return ''
   const subphase = gameState.INTRUS_SUBPHASE
   if (gameState.phase === 'REVEALED') {
@@ -100,8 +102,8 @@ export function intrusBanner(gameState) {
     return ''
   }
   if (subphase === 'MEMORIZE') return 'Mémorisez !'
-  if (subphase === 'REVEAL') {
-    const last = gameState.INTRUS_LAST_RESULT || {}
+  if (held && (held.RESULT === 'GOOD' || held.RESULT === 'WRONG')) {
+    const last = held
     const item = (gameState.question?.INTRUS_ITEMS || []).find(i => i.ID === last.ID)
     const name = item?.TEXT || ''
     const pts = last.POINTS ? ` ${money(last.POINTS)}` : ''

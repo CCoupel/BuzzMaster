@@ -3055,7 +3055,7 @@ export default function PlayerDisplay({ playerName = null, playerNameColor = nul
                 getTeamColor={getTeamColorByName}
                 isAdminPreview={isAdminPreview}
                 playerTeam={isVPlayer ? (teamName || '') : ''}
-                onSelect={intrusSelect}
+                onSelect={id => intrusSelect(id, gameState.INTRUS_LAST_RESULT?.SEQ ?? 0)}
                 showReady={showReady}
                 timerNode={(
                   <Timer
