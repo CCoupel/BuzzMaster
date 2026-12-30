@@ -1,0 +1,29 @@
+{
+  "questions": [
+    {
+      "TYPE": "INTRUS",
+      "CATEGORY": "GEOGRAPHY",
+      "QUESTION": "Capitales européennes",
+      "TIME": 90,
+      "DIFFICULTY": "Moyen",
+      "INTRUS_ITEMS": [
+        {
+          "TEXT": "Sydney",
+          "WRONG": true
+        },
+        {
+          "TEXT": "Toronto",
+          "WRONG": true
+        },
+        {
+          "TEXT": "Pékin",
+          "WRONG": true
+        },
+        {
+          "TEXT": "Oslo",
+          "WRONG": true
+        }
+      ]
+    }
+  ]
+}

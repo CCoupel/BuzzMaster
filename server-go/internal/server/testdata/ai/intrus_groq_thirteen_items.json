@@ -1,0 +1,65 @@
+{
+  "questions": [
+    {
+      "TYPE": "INTRUS",
+      "CATEGORY": "GEOGRAPHY",
+      "QUESTION": "Capitales européennes",
+      "TIME": 90,
+      "DIFFICULTY": "Moyen",
+      "INTRUS_ITEMS": [
+        {
+          "TEXT": "Ville 1",
+          "WRONG": false
+        },
+        {
+          "TEXT": "Ville 2",
+          "WRONG": false
+        },
+        {
+          "TEXT": "Ville 3",
+          "WRONG": false
+        },
+        {
+          "TEXT": "Ville 4",
+          "WRONG": false
+        },
+        {
+          "TEXT": "Ville 5",
+          "WRONG": false
+        },
+        {
+          "TEXT": "Ville 6",
+          "WRONG": false
+        },
+        {
+          "TEXT": "Ville 7",
+          "WRONG": false
+        },
+        {
+          "TEXT": "Ville 8",
+          "WRONG": false
+        },
+        {
+          "TEXT": "Ville 9",
+          "WRONG": false
+        },
+        {
+          "TEXT": "Ville 10",
+          "WRONG": false
+        },
+        {
+          "TEXT": "Ville 11",
+          "WRONG": false
+        },
+        {
+          "TEXT": "Ville 12",
+          "WRONG": false
+        },
+        {
+          "TEXT": "Sydney",
+          "WRONG": true
+        }
+      ]
+    }
+  ]
+}

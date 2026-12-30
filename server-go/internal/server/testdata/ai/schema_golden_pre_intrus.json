@@ -1,0 +1,2112 @@
+{
+ "ALL": {
+  "additionalProperties": false,
+  "properties": {
+   "questions": {
+    "items": {
+     "anyOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "ANSWER": {
+         "type": "string"
+        },
+        "CATEGORY": {
+         "enum": [
+          "GEOGRAPHY",
+          "ENTERTAINMENT"
+         ],
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "enum": [
+          "Facile",
+          "Moyen",
+          "Difficile",
+          "Expert"
+         ],
+         "type": "string"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "SPEEDY",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "ANSWER"
+       ],
+       "type": "object"
+      },
+      {
+       "additionalProperties": false,
+       "properties": {
+        "CATEGORY": {
+         "enum": [
+          "GEOGRAPHY",
+          "ENTERTAINMENT"
+         ],
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "enum": [
+          "Facile",
+          "Moyen",
+          "Difficile",
+          "Expert"
+         ],
+         "type": "string"
+        },
+        "QCM_ANSWERS": {
+         "additionalProperties": false,
+         "properties": {
+          "BLUE": {
+           "type": "string"
+          },
+          "GREEN": {
+           "type": "string"
+          },
+          "RED": {
+           "type": "string"
+          },
+          "YELLOW": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "RED",
+          "GREEN",
+          "YELLOW",
+          "BLUE"
+         ],
+         "type": "object"
+        },
+        "QCM_CORRECT": {
+         "enum": [
+          "RED",
+          "GREEN",
+          "YELLOW",
+          "BLUE"
+         ],
+         "type": "string"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "QCM",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "QCM_ANSWERS",
+        "QCM_CORRECT"
+       ],
+       "type": "object"
+      },
+      {
+       "additionalProperties": false,
+       "properties": {
+        "CATEGORY": {
+         "enum": [
+          "GEOGRAPHY",
+          "ENTERTAINMENT"
+         ],
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "enum": [
+          "Facile",
+          "Moyen",
+          "Difficile",
+          "Expert"
+         ],
+         "type": "string"
+        },
+        "MEMORY_PAIRS": {
+         "items": {
+          "additionalProperties": false,
+          "properties": {
+           "LEFT": {
+            "type": "string"
+           },
+           "RIGHT": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "LEFT",
+           "RIGHT"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "MEMORY",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "MEMORY_PAIRS"
+       ],
+       "type": "object"
+      },
+      {
+       "additionalProperties": false,
+       "properties": {
+        "CATEGORY": {
+         "enum": [
+          "GEOGRAPHY",
+          "ENTERTAINMENT"
+         ],
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "enum": [
+          "Facile",
+          "Moyen",
+          "Difficile",
+          "Expert"
+         ],
+         "type": "string"
+        },
+        "MOTION_CARDS": {
+         "items": {
+          "additionalProperties": false,
+          "properties": {
+           "ANSWER_TEXT": {
+            "type": "string"
+           },
+           "DIFFICULTY": {
+            "enum": [
+             1,
+             2,
+             3
+            ],
+            "type": "integer"
+           },
+           "QUESTION_TEXT": {
+            "type": "string"
+           },
+           "RECTO_THEME": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "RECTO_THEME",
+           "QUESTION_TEXT",
+           "ANSWER_TEXT",
+           "DIFFICULTY"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "MEMOTION",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "MOTION_CARDS"
+       ],
+       "type": "object"
+      },
+      {
+       "additionalProperties": false,
+       "properties": {
+        "CATEGORY": {
+         "enum": [
+          "GEOGRAPHY",
+          "ENTERTAINMENT"
+         ],
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "enum": [
+          "Facile",
+          "Moyen",
+          "Difficile",
+          "Expert"
+         ],
+         "type": "string"
+        },
+        "MOTION_CARDS": {
+         "items": {
+          "anyOf": [
+           {
+            "additionalProperties": false,
+            "properties": {
+             "ANSWER_TEXT": {
+              "type": "string"
+             },
+             "DIFFICULTY": {
+              "enum": [
+               1,
+               2,
+               3
+              ],
+              "type": "integer"
+             },
+             "QUESTION_TEXT": {
+              "type": "string"
+             },
+             "RECTO_THEME": {
+              "type": "string"
+             },
+             "TYPE": {
+              "const": "SPEEDY",
+              "type": "string"
+             }
+            },
+            "required": [
+             "TYPE",
+             "RECTO_THEME",
+             "QUESTION_TEXT",
+             "DIFFICULTY",
+             "ANSWER_TEXT"
+            ],
+            "type": "object"
+           },
+           {
+            "additionalProperties": false,
+            "properties": {
+             "DIFFICULTY": {
+              "enum": [
+               1,
+               2,
+               3
+              ],
+              "type": "integer"
+             },
+             "QCM_ANSWERS": {
+              "additionalProperties": false,
+              "properties": {
+               "BLUE": {
+                "type": "string"
+               },
+               "GREEN": {
+                "type": "string"
+               },
+               "RED": {
+                "type": "string"
+               },
+               "YELLOW": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "RED",
+               "GREEN",
+               "YELLOW",
+               "BLUE"
+              ],
+              "type": "object"
+             },
+             "QCM_CORRECT": {
+              "enum": [
+               "RED",
+               "GREEN",
+               "YELLOW",
+               "BLUE"
+              ],
+              "type": "string"
+             },
+             "QUESTION_TEXT": {
+              "type": "string"
+             },
+             "RECTO_THEME": {
+              "type": "string"
+             },
+             "TYPE": {
+              "const": "QCM",
+              "type": "string"
+             }
+            },
+            "required": [
+             "TYPE",
+             "RECTO_THEME",
+             "QUESTION_TEXT",
+             "DIFFICULTY",
+             "QCM_ANSWERS",
+             "QCM_CORRECT"
+            ],
+            "type": "object"
+           }
+          ]
+         },
+         "type": "array"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "MEMOTION_PLUS",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "MOTION_CARDS"
+       ],
+       "type": "object"
+      },
+      {
+       "additionalProperties": false,
+       "properties": {
+        "ANSWER": {
+         "type": "string"
+        },
+        "ARDOISE_KEYBOARD_TYPE": {
+         "enum": [
+          "AZERTY",
+          "NUMPAD"
+         ],
+         "type": "string"
+        },
+        "CATEGORY": {
+         "enum": [
+          "GEOGRAPHY",
+          "ENTERTAINMENT"
+         ],
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "enum": [
+          "Facile",
+          "Moyen",
+          "Difficile",
+          "Expert"
+         ],
+         "type": "string"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "ARDOISE",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "ANSWER",
+        "ARDOISE_KEYBOARD_TYPE"
+       ],
+       "type": "object"
+      }
+     ]
+    },
+    "type": "array"
+   }
+  },
+  "required": [
+   "questions"
+  ],
+  "type": "object"
+ },
+ "ARDOISE": {
+  "additionalProperties": false,
+  "properties": {
+   "questions": {
+    "items": {
+     "anyOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "ANSWER": {
+         "type": "string"
+        },
+        "ARDOISE_KEYBOARD_TYPE": {
+         "enum": [
+          "AZERTY",
+          "NUMPAD"
+         ],
+         "type": "string"
+        },
+        "CATEGORY": {
+         "enum": [
+          "GEOGRAPHY",
+          "ENTERTAINMENT"
+         ],
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "enum": [
+          "Facile",
+          "Moyen",
+          "Difficile",
+          "Expert"
+         ],
+         "type": "string"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "ARDOISE",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "ANSWER",
+        "ARDOISE_KEYBOARD_TYPE"
+       ],
+       "type": "object"
+      }
+     ]
+    },
+    "type": "array"
+   }
+  },
+  "required": [
+   "questions"
+  ],
+  "type": "object"
+ },
+ "MEMORY": {
+  "additionalProperties": false,
+  "properties": {
+   "questions": {
+    "items": {
+     "anyOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "CATEGORY": {
+         "enum": [
+          "GEOGRAPHY",
+          "ENTERTAINMENT"
+         ],
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "enum": [
+          "Facile",
+          "Moyen",
+          "Difficile",
+          "Expert"
+         ],
+         "type": "string"
+        },
+        "MEMORY_PAIRS": {
+         "items": {
+          "additionalProperties": false,
+          "properties": {
+           "LEFT": {
+            "type": "string"
+           },
+           "RIGHT": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "LEFT",
+           "RIGHT"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "MEMORY",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "MEMORY_PAIRS"
+       ],
+       "type": "object"
+      }
+     ]
+    },
+    "type": "array"
+   }
+  },
+  "required": [
+   "questions"
+  ],
+  "type": "object"
+ },
+ "MEMOTION": {
+  "additionalProperties": false,
+  "properties": {
+   "questions": {
+    "items": {
+     "anyOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "CATEGORY": {
+         "enum": [
+          "GEOGRAPHY",
+          "ENTERTAINMENT"
+         ],
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "enum": [
+          "Facile",
+          "Moyen",
+          "Difficile",
+          "Expert"
+         ],
+         "type": "string"
+        },
+        "MOTION_CARDS": {
+         "items": {
+          "additionalProperties": false,
+          "properties": {
+           "ANSWER_TEXT": {
+            "type": "string"
+           },
+           "DIFFICULTY": {
+            "enum": [
+             1,
+             2,
+             3
+            ],
+            "type": "integer"
+           },
+           "QUESTION_TEXT": {
+            "type": "string"
+           },
+           "RECTO_THEME": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "RECTO_THEME",
+           "QUESTION_TEXT",
+           "ANSWER_TEXT",
+           "DIFFICULTY"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "MEMOTION",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "MOTION_CARDS"
+       ],
+       "type": "object"
+      }
+     ]
+    },
+    "type": "array"
+   }
+  },
+  "required": [
+   "questions"
+  ],
+  "type": "object"
+ },
+ "MEMOTION_PLUS": {
+  "additionalProperties": false,
+  "properties": {
+   "questions": {
+    "items": {
+     "anyOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "CATEGORY": {
+         "enum": [
+          "GEOGRAPHY",
+          "ENTERTAINMENT"
+         ],
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "enum": [
+          "Facile",
+          "Moyen",
+          "Difficile",
+          "Expert"
+         ],
+         "type": "string"
+        },
+        "MOTION_CARDS": {
+         "items": {
+          "anyOf": [
+           {
+            "additionalProperties": false,
+            "properties": {
+             "ANSWER_TEXT": {
+              "type": "string"
+             },
+             "DIFFICULTY": {
+              "enum": [
+               1,
+               2,
+               3
+              ],
+              "type": "integer"
+             },
+             "QUESTION_TEXT": {
+              "type": "string"
+             },
+             "RECTO_THEME": {
+              "type": "string"
+             },
+             "TYPE": {
+              "const": "SPEEDY",
+              "type": "string"
+             }
+            },
+            "required": [
+             "TYPE",
+             "RECTO_THEME",
+             "QUESTION_TEXT",
+             "DIFFICULTY",
+             "ANSWER_TEXT"
+            ],
+            "type": "object"
+           },
+           {
+            "additionalProperties": false,
+            "properties": {
+             "DIFFICULTY": {
+              "enum": [
+               1,
+               2,
+               3
+              ],
+              "type": "integer"
+             },
+             "QCM_ANSWERS": {
+              "additionalProperties": false,
+              "properties": {
+               "BLUE": {
+                "type": "string"
+               },
+               "GREEN": {
+                "type": "string"
+               },
+               "RED": {
+                "type": "string"
+               },
+               "YELLOW": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "RED",
+               "GREEN",
+               "YELLOW",
+               "BLUE"
+              ],
+              "type": "object"
+             },
+             "QCM_CORRECT": {
+              "enum": [
+               "RED",
+               "GREEN",
+               "YELLOW",
+               "BLUE"
+              ],
+              "type": "string"
+             },
+             "QUESTION_TEXT": {
+              "type": "string"
+             },
+             "RECTO_THEME": {
+              "type": "string"
+             },
+             "TYPE": {
+              "const": "QCM",
+              "type": "string"
+             }
+            },
+            "required": [
+             "TYPE",
+             "RECTO_THEME",
+             "QUESTION_TEXT",
+             "DIFFICULTY",
+             "QCM_ANSWERS",
+             "QCM_CORRECT"
+            ],
+            "type": "object"
+           }
+          ]
+         },
+         "type": "array"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "MEMOTION_PLUS",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "MOTION_CARDS"
+       ],
+       "type": "object"
+      }
+     ]
+    },
+    "type": "array"
+   }
+  },
+  "required": [
+   "questions"
+  ],
+  "type": "object"
+ },
+ "QCM": {
+  "additionalProperties": false,
+  "properties": {
+   "questions": {
+    "items": {
+     "anyOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "CATEGORY": {
+         "enum": [
+          "GEOGRAPHY",
+          "ENTERTAINMENT"
+         ],
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "enum": [
+          "Facile",
+          "Moyen",
+          "Difficile",
+          "Expert"
+         ],
+         "type": "string"
+        },
+        "QCM_ANSWERS": {
+         "additionalProperties": false,
+         "properties": {
+          "BLUE": {
+           "type": "string"
+          },
+          "GREEN": {
+           "type": "string"
+          },
+          "RED": {
+           "type": "string"
+          },
+          "YELLOW": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "RED",
+          "GREEN",
+          "YELLOW",
+          "BLUE"
+         ],
+         "type": "object"
+        },
+        "QCM_CORRECT": {
+         "enum": [
+          "RED",
+          "GREEN",
+          "YELLOW",
+          "BLUE"
+         ],
+         "type": "string"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "QCM",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "QCM_ANSWERS",
+        "QCM_CORRECT"
+       ],
+       "type": "object"
+      }
+     ]
+    },
+    "type": "array"
+   }
+  },
+  "required": [
+   "questions"
+  ],
+  "type": "object"
+ },
+ "SPEEDY": {
+  "additionalProperties": false,
+  "properties": {
+   "questions": {
+    "items": {
+     "anyOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "ANSWER": {
+         "type": "string"
+        },
+        "CATEGORY": {
+         "enum": [
+          "GEOGRAPHY",
+          "ENTERTAINMENT"
+         ],
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "enum": [
+          "Facile",
+          "Moyen",
+          "Difficile",
+          "Expert"
+         ],
+         "type": "string"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "SPEEDY",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "ANSWER"
+       ],
+       "type": "object"
+      }
+     ]
+    },
+    "type": "array"
+   }
+  },
+  "required": [
+   "questions"
+  ],
+  "type": "object"
+ },
+ "SPEEDY+QCM": {
+  "additionalProperties": false,
+  "properties": {
+   "questions": {
+    "items": {
+     "anyOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "ANSWER": {
+         "type": "string"
+        },
+        "CATEGORY": {
+         "enum": [
+          "GEOGRAPHY",
+          "ENTERTAINMENT"
+         ],
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "enum": [
+          "Facile",
+          "Moyen",
+          "Difficile",
+          "Expert"
+         ],
+         "type": "string"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "SPEEDY",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "ANSWER"
+       ],
+       "type": "object"
+      },
+      {
+       "additionalProperties": false,
+       "properties": {
+        "CATEGORY": {
+         "enum": [
+          "GEOGRAPHY",
+          "ENTERTAINMENT"
+         ],
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "enum": [
+          "Facile",
+          "Moyen",
+          "Difficile",
+          "Expert"
+         ],
+         "type": "string"
+        },
+        "QCM_ANSWERS": {
+         "additionalProperties": false,
+         "properties": {
+          "BLUE": {
+           "type": "string"
+          },
+          "GREEN": {
+           "type": "string"
+          },
+          "RED": {
+           "type": "string"
+          },
+          "YELLOW": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "RED",
+          "GREEN",
+          "YELLOW",
+          "BLUE"
+         ],
+         "type": "object"
+        },
+        "QCM_CORRECT": {
+         "enum": [
+          "RED",
+          "GREEN",
+          "YELLOW",
+          "BLUE"
+         ],
+         "type": "string"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "QCM",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "QCM_ANSWERS",
+        "QCM_CORRECT"
+       ],
+       "type": "object"
+      }
+     ]
+    },
+    "type": "array"
+   }
+  },
+  "required": [
+   "questions"
+  ],
+  "type": "object"
+ },
+ "groq:ALL": {
+  "additionalProperties": false,
+  "properties": {
+   "questions": {
+    "items": {
+     "anyOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "ANSWER": {
+         "type": "string"
+        },
+        "CATEGORY": {
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "type": "string"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "SPEEDY",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "ANSWER"
+       ],
+       "type": "object"
+      },
+      {
+       "additionalProperties": false,
+       "properties": {
+        "CATEGORY": {
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "type": "string"
+        },
+        "QCM_ANSWERS": {
+         "additionalProperties": false,
+         "properties": {
+          "BLUE": {
+           "type": "string"
+          },
+          "GREEN": {
+           "type": "string"
+          },
+          "RED": {
+           "type": "string"
+          },
+          "YELLOW": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "RED",
+          "GREEN",
+          "YELLOW",
+          "BLUE"
+         ],
+         "type": "object"
+        },
+        "QCM_CORRECT": {
+         "enum": [
+          "RED",
+          "GREEN",
+          "YELLOW",
+          "BLUE"
+         ],
+         "type": "string"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "QCM",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "QCM_ANSWERS",
+        "QCM_CORRECT"
+       ],
+       "type": "object"
+      },
+      {
+       "additionalProperties": false,
+       "properties": {
+        "CATEGORY": {
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "type": "string"
+        },
+        "MEMORY_PAIRS": {
+         "items": {
+          "additionalProperties": false,
+          "properties": {
+           "LEFT": {
+            "type": "string"
+           },
+           "RIGHT": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "LEFT",
+           "RIGHT"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "MEMORY",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "MEMORY_PAIRS"
+       ],
+       "type": "object"
+      },
+      {
+       "additionalProperties": false,
+       "properties": {
+        "CATEGORY": {
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "type": "string"
+        },
+        "MOTION_CARDS": {
+         "items": {
+          "additionalProperties": false,
+          "properties": {
+           "ANSWER_TEXT": {
+            "type": "string"
+           },
+           "DIFFICULTY": {
+            "enum": [
+             1,
+             2,
+             3
+            ],
+            "type": "integer"
+           },
+           "QUESTION_TEXT": {
+            "type": "string"
+           },
+           "RECTO_THEME": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "RECTO_THEME",
+           "QUESTION_TEXT",
+           "ANSWER_TEXT",
+           "DIFFICULTY"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "MEMOTION",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "MOTION_CARDS"
+       ],
+       "type": "object"
+      },
+      {
+       "additionalProperties": false,
+       "properties": {
+        "CATEGORY": {
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "type": "string"
+        },
+        "MOTION_CARDS": {
+         "items": {
+          "anyOf": [
+           {
+            "additionalProperties": false,
+            "properties": {
+             "ANSWER_TEXT": {
+              "type": "string"
+             },
+             "DIFFICULTY": {
+              "type": "integer"
+             },
+             "QUESTION_TEXT": {
+              "type": "string"
+             },
+             "RECTO_THEME": {
+              "type": "string"
+             },
+             "TYPE": {
+              "const": "SPEEDY",
+              "type": "string"
+             }
+            },
+            "required": [
+             "TYPE",
+             "RECTO_THEME",
+             "QUESTION_TEXT",
+             "DIFFICULTY",
+             "ANSWER_TEXT"
+            ],
+            "type": "object"
+           },
+           {
+            "additionalProperties": false,
+            "properties": {
+             "DIFFICULTY": {
+              "type": "integer"
+             },
+             "QCM_ANSWERS": {
+              "additionalProperties": false,
+              "properties": {
+               "BLUE": {
+                "type": "string"
+               },
+               "GREEN": {
+                "type": "string"
+               },
+               "RED": {
+                "type": "string"
+               },
+               "YELLOW": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "RED",
+               "GREEN",
+               "YELLOW",
+               "BLUE"
+              ],
+              "type": "object"
+             },
+             "QCM_CORRECT": {
+              "enum": [
+               "RED",
+               "GREEN",
+               "YELLOW",
+               "BLUE"
+              ],
+              "type": "string"
+             },
+             "QUESTION_TEXT": {
+              "type": "string"
+             },
+             "RECTO_THEME": {
+              "type": "string"
+             },
+             "TYPE": {
+              "const": "QCM",
+              "type": "string"
+             }
+            },
+            "required": [
+             "TYPE",
+             "RECTO_THEME",
+             "QUESTION_TEXT",
+             "DIFFICULTY",
+             "QCM_ANSWERS",
+             "QCM_CORRECT"
+            ],
+            "type": "object"
+           }
+          ]
+         },
+         "type": "array"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "MEMOTION_PLUS",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "MOTION_CARDS"
+       ],
+       "type": "object"
+      },
+      {
+       "additionalProperties": false,
+       "properties": {
+        "ANSWER": {
+         "type": "string"
+        },
+        "ARDOISE_KEYBOARD_TYPE": {
+         "enum": [
+          "AZERTY",
+          "NUMPAD"
+         ],
+         "type": "string"
+        },
+        "CATEGORY": {
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "type": "string"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "ARDOISE",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "ANSWER",
+        "ARDOISE_KEYBOARD_TYPE"
+       ],
+       "type": "object"
+      }
+     ]
+    },
+    "type": "array"
+   }
+  },
+  "required": [
+   "questions"
+  ],
+  "type": "object"
+ },
+ "groq:ARDOISE": {
+  "additionalProperties": false,
+  "properties": {
+   "questions": {
+    "items": {
+     "anyOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "ANSWER": {
+         "type": "string"
+        },
+        "ARDOISE_KEYBOARD_TYPE": {
+         "enum": [
+          "AZERTY",
+          "NUMPAD"
+         ],
+         "type": "string"
+        },
+        "CATEGORY": {
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "type": "string"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "ARDOISE",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "ANSWER",
+        "ARDOISE_KEYBOARD_TYPE"
+       ],
+       "type": "object"
+      }
+     ]
+    },
+    "type": "array"
+   }
+  },
+  "required": [
+   "questions"
+  ],
+  "type": "object"
+ },
+ "groq:MEMORY": {
+  "additionalProperties": false,
+  "properties": {
+   "questions": {
+    "items": {
+     "anyOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "CATEGORY": {
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "type": "string"
+        },
+        "MEMORY_PAIRS": {
+         "items": {
+          "additionalProperties": false,
+          "properties": {
+           "LEFT": {
+            "type": "string"
+           },
+           "RIGHT": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "LEFT",
+           "RIGHT"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "MEMORY",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "MEMORY_PAIRS"
+       ],
+       "type": "object"
+      }
+     ]
+    },
+    "type": "array"
+   }
+  },
+  "required": [
+   "questions"
+  ],
+  "type": "object"
+ },
+ "groq:MEMOTION": {
+  "additionalProperties": false,
+  "properties": {
+   "questions": {
+    "items": {
+     "anyOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "CATEGORY": {
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "type": "string"
+        },
+        "MOTION_CARDS": {
+         "items": {
+          "additionalProperties": false,
+          "properties": {
+           "ANSWER_TEXT": {
+            "type": "string"
+           },
+           "DIFFICULTY": {
+            "enum": [
+             1,
+             2,
+             3
+            ],
+            "type": "integer"
+           },
+           "QUESTION_TEXT": {
+            "type": "string"
+           },
+           "RECTO_THEME": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "RECTO_THEME",
+           "QUESTION_TEXT",
+           "ANSWER_TEXT",
+           "DIFFICULTY"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "MEMOTION",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "MOTION_CARDS"
+       ],
+       "type": "object"
+      }
+     ]
+    },
+    "type": "array"
+   }
+  },
+  "required": [
+   "questions"
+  ],
+  "type": "object"
+ },
+ "groq:MEMOTION_PLUS": {
+  "additionalProperties": false,
+  "properties": {
+   "questions": {
+    "items": {
+     "anyOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "CATEGORY": {
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "type": "string"
+        },
+        "MOTION_CARDS": {
+         "items": {
+          "anyOf": [
+           {
+            "additionalProperties": false,
+            "properties": {
+             "ANSWER_TEXT": {
+              "type": "string"
+             },
+             "DIFFICULTY": {
+              "type": "integer"
+             },
+             "QUESTION_TEXT": {
+              "type": "string"
+             },
+             "RECTO_THEME": {
+              "type": "string"
+             },
+             "TYPE": {
+              "const": "SPEEDY",
+              "type": "string"
+             }
+            },
+            "required": [
+             "TYPE",
+             "RECTO_THEME",
+             "QUESTION_TEXT",
+             "DIFFICULTY",
+             "ANSWER_TEXT"
+            ],
+            "type": "object"
+           },
+           {
+            "additionalProperties": false,
+            "properties": {
+             "DIFFICULTY": {
+              "type": "integer"
+             },
+             "QCM_ANSWERS": {
+              "additionalProperties": false,
+              "properties": {
+               "BLUE": {
+                "type": "string"
+               },
+               "GREEN": {
+                "type": "string"
+               },
+               "RED": {
+                "type": "string"
+               },
+               "YELLOW": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "RED",
+               "GREEN",
+               "YELLOW",
+               "BLUE"
+              ],
+              "type": "object"
+             },
+             "QCM_CORRECT": {
+              "enum": [
+               "RED",
+               "GREEN",
+               "YELLOW",
+               "BLUE"
+              ],
+              "type": "string"
+             },
+             "QUESTION_TEXT": {
+              "type": "string"
+             },
+             "RECTO_THEME": {
+              "type": "string"
+             },
+             "TYPE": {
+              "const": "QCM",
+              "type": "string"
+             }
+            },
+            "required": [
+             "TYPE",
+             "RECTO_THEME",
+             "QUESTION_TEXT",
+             "DIFFICULTY",
+             "QCM_ANSWERS",
+             "QCM_CORRECT"
+            ],
+            "type": "object"
+           }
+          ]
+         },
+         "type": "array"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "MEMOTION_PLUS",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "MOTION_CARDS"
+       ],
+       "type": "object"
+      }
+     ]
+    },
+    "type": "array"
+   }
+  },
+  "required": [
+   "questions"
+  ],
+  "type": "object"
+ },
+ "groq:QCM": {
+  "additionalProperties": false,
+  "properties": {
+   "questions": {
+    "items": {
+     "anyOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "CATEGORY": {
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "type": "string"
+        },
+        "QCM_ANSWERS": {
+         "additionalProperties": false,
+         "properties": {
+          "BLUE": {
+           "type": "string"
+          },
+          "GREEN": {
+           "type": "string"
+          },
+          "RED": {
+           "type": "string"
+          },
+          "YELLOW": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "RED",
+          "GREEN",
+          "YELLOW",
+          "BLUE"
+         ],
+         "type": "object"
+        },
+        "QCM_CORRECT": {
+         "enum": [
+          "RED",
+          "GREEN",
+          "YELLOW",
+          "BLUE"
+         ],
+         "type": "string"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "QCM",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "QCM_ANSWERS",
+        "QCM_CORRECT"
+       ],
+       "type": "object"
+      }
+     ]
+    },
+    "type": "array"
+   }
+  },
+  "required": [
+   "questions"
+  ],
+  "type": "object"
+ },
+ "groq:SPEEDY": {
+  "additionalProperties": false,
+  "properties": {
+   "questions": {
+    "items": {
+     "anyOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "ANSWER": {
+         "type": "string"
+        },
+        "CATEGORY": {
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "type": "string"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "SPEEDY",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "ANSWER"
+       ],
+       "type": "object"
+      }
+     ]
+    },
+    "type": "array"
+   }
+  },
+  "required": [
+   "questions"
+  ],
+  "type": "object"
+ },
+ "groq:SPEEDY+QCM": {
+  "additionalProperties": false,
+  "properties": {
+   "questions": {
+    "items": {
+     "anyOf": [
+      {
+       "additionalProperties": false,
+       "properties": {
+        "ANSWER": {
+         "type": "string"
+        },
+        "CATEGORY": {
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "type": "string"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "SPEEDY",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "ANSWER"
+       ],
+       "type": "object"
+      },
+      {
+       "additionalProperties": false,
+       "properties": {
+        "CATEGORY": {
+         "type": "string"
+        },
+        "DIFFICULTY": {
+         "type": "string"
+        },
+        "QCM_ANSWERS": {
+         "additionalProperties": false,
+         "properties": {
+          "BLUE": {
+           "type": "string"
+          },
+          "GREEN": {
+           "type": "string"
+          },
+          "RED": {
+           "type": "string"
+          },
+          "YELLOW": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "RED",
+          "GREEN",
+          "YELLOW",
+          "BLUE"
+         ],
+         "type": "object"
+        },
+        "QCM_CORRECT": {
+         "enum": [
+          "RED",
+          "GREEN",
+          "YELLOW",
+          "BLUE"
+         ],
+         "type": "string"
+        },
+        "QUESTION": {
+         "type": "string"
+        },
+        "TIME": {
+         "type": "integer"
+        },
+        "TYPE": {
+         "const": "QCM",
+         "type": "string"
+        }
+       },
+       "required": [
+        "TYPE",
+        "CATEGORY",
+        "QUESTION",
+        "TIME",
+        "DIFFICULTY",
+        "QCM_ANSWERS",
+        "QCM_CORRECT"
+       ],
+       "type": "object"
+      }
+     ]
+    },
+    "type": "array"
+   }
+  },
+  "required": [
+   "questions"
+  ],
+  "type": "object"
+ }
+}

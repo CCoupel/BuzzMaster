@@ -1,0 +1,70 @@
+{
+  "questions": [
+    {
+      "TYPE": "SPEEDY",
+      "CATEGORY": "GEOGRAPHY",
+      "QUESTION": "Capitale de l'Italie ?",
+      "ANSWER": "Rome",
+      "TIME": 20,
+      "DIFFICULTY": "Facile"
+    },
+    {
+      "TYPE": "INTRUS",
+      "CATEGORY": "GEOGRAPHY",
+      "QUESTION": "Capitales européennes",
+      "TIME": 90,
+      "DIFFICULTY": "Moyen",
+      "INTRUS_ITEMS": [
+        {
+          "TEXT": "Paris",
+          "WRONG": false
+        },
+        {
+          "TEXT": "Berlin",
+          "WRONG": false
+        },
+        {
+          "TEXT": "Madrid",
+          "WRONG": false
+        },
+        {
+          "TEXT": "Rome",
+          "WRONG": false
+        },
+        {
+          "TEXT": "Lisbonne",
+          "WRONG": false
+        },
+        {
+          "TEXT": "Sydney",
+          "WRONG": true
+        },
+        {
+          "TEXT": "Toronto",
+          "WRONG": true
+        }
+      ]
+    },
+    {
+      "TYPE": "INTRUS",
+      "CATEGORY": "GEOGRAPHY",
+      "QUESTION": "Capitales européennes",
+      "TIME": 90,
+      "DIFFICULTY": "Moyen",
+      "INTRUS_ITEMS": [
+        {
+          "TEXT": "Paris",
+          "WRONG": false
+        },
+        {
+          "TEXT": "Berlin",
+          "WRONG": false
+        },
+        {
+          "TEXT": "Sydney",
+          "WRONG": true
+        }
+      ]
+    }
+  ]
+}
