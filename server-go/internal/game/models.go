@@ -1217,6 +1217,7 @@ type GameState struct {
 	IntrusLastResult       IntrusLastResult            `json:"INTRUS_LAST_RESULT"`
 	IntrusCounts           IntrusCounts                `json:"INTRUS_COUNTS"`
 	IntrusTeamSeries       map[string]IntrusTeamSeries `json:"INTRUS_TEAM_SERIES"` // with the reset only
+	IntrusRoundPoints      map[string]int              `json:"INTRUS_ROUND_POINTS"` // team → round counter (rév. 8): points / penalties (no reset) or MAX (reset); never credited to the score
 	IntrusWinners          []string                    `json:"INTRUS_WINNERS"`     // REVEALED with the reset
 	IntrusEndReason        string                      `json:"INTRUS_END_REASON"`
 

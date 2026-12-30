@@ -77,7 +77,8 @@ func (s *spec) next() IntrusContinueResult {
 	return IntrusContinueResult{Ended: st.Phase == PhaseRevealed, EndReason: st.IntrusEndReason, Team: st.IntrusCurrentTeam}
 }
 func (s *spec) hand() string       { return s.e.GetState().IntrusCurrentTeam }
-func (s *spec) score(t string) int { return s.e.GetTeam(t).Score }
+// score is the round counter INTRUS_ROUND_POINTS (rév. 8): the engine credits nothing to the team score.
+func (s *spec) score(t string) int { return s.e.GetState().IntrusRoundPoints[t] }
 func (s *spec) wantHand(want string) {
 	s.t.Helper()
 	if got := s.hand(); got != want {

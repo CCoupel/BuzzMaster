@@ -65,7 +65,8 @@ func (r *intrusRig) sel(id string) IntrusSelectResult {
 
 func (r *intrusRig) hand() string { return r.e.GetState().IntrusCurrentTeam }
 
-func (r *intrusRig) score(team string) int { return r.e.GetTeam(team).Score }
+// score is the round counter INTRUS_ROUND_POINTS (rév. 8): nothing is credited to the team score by the engine.
+func (r *intrusRig) score(team string) int { return r.e.GetState().IntrusRoundPoints[team] }
 
 func wantIntrusRef(t *testing.T, err error, reason string) {
 	t.Helper()
@@ -538,45 +539,78 @@ func TestIntrus_StaleSelection(t *testing.T) {
 	}
 }
 
-// Rév. 8, §6.2 / §5.4 : SCORE_CHANGE DISPLAY=false à chaque réponse, un seul marqueur DISPLAY=true en fin de manche
-// pour la gagnante (U1 sans RAZ : plus grand gain net > 0), sans toucher aux scores.
-func TestIntrus_ScoreChangeSilentThenEndMarkerForWinner(t *testing.T) {
+// Rév. 8 (U1, flux habituel) : le moteur ne crédite rien et n'émet aucun SCORE_CHANGE ; le compteur de manche
+// INTRUS_ROUND_POINTS monte seul, INTRUS_WINNERS propose la gagnante (plus grand compteur > 0).
+func TestIntrus_NoCreditNoScoreChange_CounterAndProposedWinner(t *testing.T) {
 	r := newIntrusRig(t, func(q *Question) { q.IntrusMode = "CHACUN_SON_TOUR"; q.IntrusWrongPenalty = -1 }, "red", "blue")
 	r.start()
-	r.sel("i1") // red +2
-	if sc := r.e.GetState().ScoreChange; sc.Display || len(sc.Gains) != 1 || sc.Gains[0].Points != 2 {
-		t.Fatalf("par réponse: DISPLAY=false: %+v", sc)
-	}
-	r.sel("i4") // blue −1
-	if sc := r.e.GetState().ScoreChange; sc.Display || sc.Gains[0].Points != -1 {
-		t.Fatalf("la pénalité aussi est silencieuse: %+v", sc)
-	}
-	r.sel("i2")        // red +2 (red: 4)
-	end := r.sel("i3") // blue +2 (blue: 1) — last good answer
+	seq0 := r.e.GetState().ScoreChange.Seq
+	r.sel("i1")        // red +2
+	r.sel("i4")        // blue −1
+	r.sel("i2")        // red +2 → 4
+	end := r.sel("i3") // blue +2 → 1, last good answer
 	if !end.Ended || end.EndReason != IntrusEndAllGoodFound {
 		t.Fatalf("fin: %+v", end)
 	}
 	st := r.e.GetState()
+	if st.IntrusRoundPoints["red"] != 4 || st.IntrusRoundPoints["blue"] != 1 {
+		t.Fatalf("compteurs: %v", st.IntrusRoundPoints)
+	}
+	if st.ScoreChange.Seq != seq0 || r.e.GetTeam("red").Score != 0 || r.e.GetTeam("blue").Score != 0 {
+		t.Fatalf("aucun crédit, aucun SCORE_CHANGE: seq=%d red=%d blue=%d", st.ScoreChange.Seq, r.e.GetTeam("red").Score, r.e.GetTeam("blue").Score)
+	}
 	if !slices.Equal(st.IntrusWinners, []string{"red"}) {
-		t.Fatalf("U1: red (gain net 4) gagne, WINNERS rempli sans RAZ: %v", st.IntrusWinners)
-	}
-	if sc := st.ScoreChange; !sc.Display || !slices.Equal(sc.Teams, []string{"red"}) || len(sc.Gains) != 1 || sc.Gains[0].Points != 4 {
-		t.Fatalf("marqueur de fin DISPLAY=true pour red, gain net 4: %+v", sc)
-	}
-	if r.score("red") != 4 || r.score("blue") != 1 {
-		t.Fatalf("le marqueur ne modifie aucun score: red=%d blue=%d", r.score("red"), r.score("blue"))
+		t.Fatalf("gagnante proposée: %v", st.IntrusWinners)
 	}
 }
 
-func TestIntrus_NoWinnerNoMarkerWhenNoPositiveGain(t *testing.T) {
-	r := newIntrusRig(t, func(q *Question) { q.IntrusWrongPenalty = -1 }, "red")
+func TestIntrus_CounterCanGoNegative_NoWinner(t *testing.T) {
+	r := newIntrusRig(t, func(q *Question) { q.IntrusWrongPenalty = -3 }, "red")
 	r.start()
 	r.sel("i4")
-	seq := r.e.GetState().ScoreChange.Seq
+	if r.score("red") != -3 {
+		t.Fatalf("pénalité au compteur: %d", r.score("red"))
+	}
 	r.e.Stop()
 	r.e.Reveal()
-	st := r.e.GetState()
-	if len(st.IntrusWinners) != 0 || st.ScoreChange.Seq != seq || st.ScoreChange.Display {
-		t.Fatalf("aucun gain positif: ni gagnante ni marqueur: %v %+v", st.IntrusWinners, st.ScoreChange)
+	if w := r.e.GetState().IntrusWinners; len(w) != 0 {
+		t.Fatalf("aucun compteur > 0: pas de gagnante: %v", w)
+	}
+}
+
+func TestIntrus_WinnersTieAndSolo(t *testing.T) {
+	r := newIntrusRig(t, func(q *Question) { q.IntrusMode = "CHACUN_SON_TOUR" }, "red", "blue")
+	r.start()
+	r.sel("i1")
+	r.sel("i2")
+	r.e.Stop()
+	r.e.Reveal()
+	if w := r.e.GetState().IntrusWinners; !slices.Equal(w, []string{"red", "blue"}) {
+		t.Fatalf("ex æquo: %v", w)
+	}
+	solo := newIntrusRig(t, nil, "red")
+	solo.start()
+	solo.sel("i1")
+	solo.e.Stop()
+	solo.e.Reveal()
+	if w := solo.e.GetState().IntrusWinners; !slices.Equal(w, []string{"red"}) {
+		t.Fatalf("SOLO: %v", w)
+	}
+}
+
+func TestIntrus_RoundPointsFollowRenameAndPurge(t *testing.T) {
+	r := newIntrusRig(t, func(q *Question) { q.IntrusMode = "TANT_QUE_JE_GAGNE" }, "red", "blue")
+	if rp := r.e.GetState().IntrusRoundPoints; len(rp) != 2 || rp["red"] != 0 || rp["blue"] != 0 {
+		t.Fatalf("compteurs à 0 dès INTRUS_SET_TEAMS: %v", rp)
+	}
+	r.start()
+	r.sel("i1")
+	r.e.RenameTeamState("red", "rouge")
+	if rp := r.e.GetState().IntrusRoundPoints; rp["rouge"] != 2 || len(rp) != 2 {
+		t.Fatalf("clé renommée: %v", rp)
+	}
+	r.e.PurgeTeamState("rouge")
+	if rp := r.e.GetState().IntrusRoundPoints; len(rp) != 1 || rp["blue"] != 0 {
+		t.Fatalf("entrée purgée: %v", rp)
 	}
 }

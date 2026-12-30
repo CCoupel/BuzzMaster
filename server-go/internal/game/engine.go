@@ -266,7 +266,6 @@ type Engine struct {
 	// unveiled grid) and, with the reset, the good answers of the series in progress.
 	intrusFound      map[string]intrusFoundEntry
 	intrusSeriesGood map[string]bool
-	intrusRoundGain  map[string]int // points really credited per team during the round (rév. 8, end-of-round animation)
 
 	// motionCardRoundClosed (#187 cycle 4, B3) — true once the ACTIVE
 	// MEMOTION card's own timer round has ended (natural expiry via
@@ -567,7 +566,7 @@ func NewEngine() *Engine {
 			// INTRUS (v14.0.0, #332): never nil, same discipline.
 			IntrusOrder: []string{}, IntrusCardStates: map[string]string{}, IntrusCardTeams: map[string]string{},
 			IntrusCurrentTeamColor: []int{}, IntrusParticipating: []string{}, IntrusEliminated: []string{},
-			IntrusTeamSeries: map[string]IntrusTeamSeries{}, IntrusWinners: []string{},
+			IntrusTeamSeries: map[string]IntrusTeamSeries{}, IntrusRoundPoints: map[string]int{}, IntrusWinners: []string{},
 			// Quiz metadata multi-values (v6.1.0, #137 Batch 2b): initialize
 			// empty (not nil) so JSON serializes [] (not null) before the
 			// first UPDATE_QUIZ_META (contract game-state.md §"Aucun omitempty").

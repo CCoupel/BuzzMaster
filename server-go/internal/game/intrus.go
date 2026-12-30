@@ -119,8 +119,7 @@ type IntrusSelectResult struct {
 	EndReason  string
 	Phase      GamePhase // STARTED, or REVEALED when the round ended
 	NextTeam   string    // the team that has the hand afterwards (rév. 8: the hand passes in the same action)
-	Winners    []string  // on an end of round: the winning team(s)
-	WinnerGain map[string]int
+	Winners    []string  // on an end of round: the proposed winning team(s) (nothing is credited)
 }
 
 func (e *Engine) isIntrusQuestionUnsafe() bool {
@@ -170,7 +169,7 @@ func (e *Engine) resetIntrusStateUnsafe() {
 	st.IntrusEndReason = ""
 	e.intrusFound = nil
 	e.intrusSeriesGood = nil
-	e.intrusRoundGain = nil
+	st.IntrusRoundPoints = map[string]int{}
 }
 
 // SetIntrusParticipatingTeams — INTRUS_SET_TEAMS: choice and order of the teams, during PREPARE or READY. The first
@@ -200,6 +199,10 @@ func (e *Engine) SetIntrusParticipatingTeams(teams []string) error {
 		}
 	}
 	e.state.IntrusParticipating = list
+	e.state.IntrusRoundPoints = make(map[string]int, len(list))
+	for _, t := range list {
+		e.state.IntrusRoundPoints[t] = 0
+	}
 	if len(list) > 0 {
 		e.intrusSetCurrentTeamUnsafe(list[0])
 	} else {
@@ -307,7 +310,10 @@ func (e *Engine) startIntrusRoundUnsafe() (memorize int) {
 	st.IntrusCounts = total
 	e.intrusFound = map[string]intrusFoundEntry{}
 	e.intrusSeriesGood = map[string]bool{}
-	e.intrusRoundGain = map[string]int{}
+	st.IntrusRoundPoints = map[string]int{}
+	for _, t := range st.IntrusParticipating {
+		st.IntrusRoundPoints[t] = 0
+	}
 	st.IntrusTeamSeries = map[string]IntrusTeamSeries{}
 	if e.intrusResetEnabledUnsafe() {
 		for _, t := range st.IntrusParticipating {
@@ -472,45 +478,6 @@ func (e *Engine) processIntrusMemorizeTick(ticker *time.Ticker) intrusMemorizeTi
 	return intrusMemorizeTickResult{expired: true, callback: e.OnStateChange}
 }
 
-// intrusCreditTeamUnsafe credits (or debits) a team at team level, same path as TEAM_POINTS: team score, SCORE_CHANGE
-// (so TvPointsAward animates it, a negative amount included) and — for a positive credit only, like MEMOTION and the
-// palmarès — a POINTS_AWARDED history event with the question's category.
-func (e *Engine) intrusCreditTeamUnsafe(name string, points int) bool {
-	if points == 0 {
-		return false
-	}
-	team, ok := e.data.Teams[name]
-	if !ok || team == nil {
-		return false
-	}
-	team.TeamPoints += points
-	e.recalculateTeamScoreUnsafe(name)
-	if e.intrusRoundGain == nil {
-		e.intrusRoundGain = map[string]int{}
-	}
-	e.intrusRoundGain[name] += points
-	if points > 0 {
-		q := e.state.Question
-		var meta CategoryMeta
-		if e.RoueCategoryMeta != nil && q != nil {
-			meta = e.RoueCategoryMeta(string(q.Category))
-		}
-		ev := GameEvent{
-			Timestamp: time.Now().UnixMicro(), EventType: "POINTS_AWARDED",
-			CategoryDisplayName: meta.Name, CategoryImageURL: meta.ImageURL, CategoryColor: meta.Color,
-			WinnerID: name, WinnerName: name, WinnerType: "TEAM", TeamName: name, TeamColor: team.Color, Points: points,
-		}
-		if q != nil {
-			ev.QuestionID, ev.QuestionText, ev.QuestionCategory = q.ID, q.Question, string(q.Category)
-		}
-		e.history = append(e.history, ev)
-	}
-	// DISPLAY=false (rév. 8, §6.2): the counter moves, no « +X pts » animation per answer; the animation is the
-	// end-of-round marker emitted by intrusEnterRevealedUnsafe.
-	e.recordScoreChangeUnsafe(false, []string{name}, nil, []TeamGain{{Team: name, Points: points}})
-	return true
-}
-
 // IntrusSelect — INTRUS_SELECT: the team that has the hand designates a proposition and EVERYTHING is applied in
 // this one action (rév. 8, §5.3): verdict, points / penalty, series and MAX, elimination, end of the round, then the
 // pass of the hand and the reset grid. The next designation is possible at once. byPlayer = the request comes from a
@@ -527,12 +494,6 @@ func (e *Engine) IntrusSelect(itemID string, byPlayer bool, team string, seq int
 	e.mu.Unlock()
 	if err != nil {
 		return IntrusSelectResult{}, err
-	}
-	if res.Points != 0 {
-		safeGo("SaveTeams", e.SaveTeams)
-		if res.Points > 0 {
-			safeGo("SaveHistory", e.SaveHistory)
-		}
 	}
 	if callback != nil {
 		callback(PhaseRevealed)
@@ -625,8 +586,13 @@ func (e *Engine) intrusSelectUnsafe(itemID string, byPlayer bool, team string, s
 	} else {
 		credited = q.IntrusPenalty()
 	}
-	if credited != 0 && cur != "" && !e.intrusCreditTeamUnsafe(cur, credited) {
-		credited = 0
+	// Rév. 8 (U1, flux habituel): nothing is credited to the team score here. The round counter only moves; the
+	// admin / anim confirm and credit the proposed winner(s) with the usual TEAM_POINTS_BATCH.
+	if credited != 0 && cur != "" {
+		if st.IntrusRoundPoints == nil {
+			st.IntrusRoundPoints = map[string]int{}
+		}
+		st.IntrusRoundPoints[cur] += credited
 	}
 	res.Points = credited
 
@@ -653,7 +619,6 @@ func (e *Engine) intrusSelectUnsafe(itemID string, byPlayer bool, team string, s
 		e.intrusFinishRoundUnsafe(end)
 		res.Ended, res.EndReason, res.Phase = true, end, PhaseRevealed
 		res.Winners = append([]string{}, st.IntrusWinners...)
-		res.WinnerGain = e.intrusWinnerGainsUnsafe()
 		res.NextTeam = st.IntrusCurrentTeam
 		log.Printf("[Engine] INTRUS Select: item=%s team=%s verdict=%s pts=%d ended=%s", itemID, cur, verdict, credited, end)
 		return res, nil
@@ -690,25 +655,6 @@ func (e *Engine) intrusSelectUnsafe(itemID string, byPlayer bool, team string, s
 	return res, nil
 }
 
-// intrusWinnerGainsUnsafe: the net gain of the round of every winning team (strictly positive ones only).
-func (e *Engine) intrusWinnerGainsUnsafe() map[string]int {
-	out := map[string]int{}
-	for _, t := range e.state.IntrusWinners {
-		if g := e.intrusRoundGain[t]; g > 0 {
-			out[t] = g
-		}
-	}
-	return out
-}
-
-// IntrusWinnerGains is the thread-safe view of intrusWinnerGainsUnsafe, for the application layer (LED / ambiance
-// celebration of the end of the round).
-func (e *Engine) IntrusWinnerGains() (winners []string, gains map[string]int) {
-	e.mu.Lock()
-	defer e.mu.Unlock()
-	return append([]string{}, e.state.IntrusWinners...), e.intrusWinnerGainsUnsafe()
-}
-
 // intrusFinishRoundUnsafe ends the round the same way PICTO_FOUND does: STARTED → STOPPED → REVEALED in ONE action
 // under the held lock, so two concurrent actions create a single end (the second finds the round no longer
 // STARTED and is refused NOT_STARTED).
@@ -732,27 +678,11 @@ func (e *Engine) intrusEnterRevealedUnsafe() {
 		st.IntrusSubPhase = IntrusSubPhaseGrid // the memorisation is over
 	}
 	reset := e.intrusResetEnabledUnsafe()
-	if reset && len(st.IntrusWinners) == 0 {
+	if len(st.IntrusWinners) == 0 {
+		// Proposed winner(s), with or without the reset (rév. 8): the greatest round counter, strictly positive, ties
+		// all winning. Nothing is credited: the régie confirms and gives the points with the usual flow.
 		top := 0
-		for _, s := range st.IntrusTeamSeries {
-			if s.Max > top {
-				top = s.Max
-			}
-		}
-		winners := []string{}
-		if top > 0 {
-			for _, t := range st.IntrusParticipating {
-				if st.IntrusTeamSeries[t].Max == top {
-					winners = append(winners, t)
-				}
-			}
-		}
-		st.IntrusWinners = winners
-	}
-	if !reset && len(st.IntrusWinners) == 0 {
-		// Without the reset (rév. 8, U1): the team(s) with the greatest net gain of the round, if strictly positive.
-		top := 0
-		for _, g := range e.intrusRoundGain {
+		for _, g := range st.IntrusRoundPoints {
 			if g > top {
 				top = g
 			}
@@ -760,25 +690,12 @@ func (e *Engine) intrusEnterRevealedUnsafe() {
 		winners := []string{}
 		if top > 0 {
 			for _, t := range st.IntrusParticipating {
-				if e.intrusRoundGain[t] == top {
+				if st.IntrusRoundPoints[t] == top {
 					winners = append(winners, t)
 				}
 			}
 		}
 		st.IntrusWinners = winners
-	}
-	// End-of-round animation (§5.4): ONE SCORE_CHANGE marker, DISPLAY=true, for the winner(s) and their net gain of
-	// the round. The scores are already credited: this marker changes none.
-	if gains := e.intrusWinnerGainsUnsafe(); len(gains) > 0 {
-		var teams []string
-		var tg []TeamGain
-		for _, t := range st.IntrusWinners {
-			if g, ok := gains[t]; ok {
-				teams = append(teams, t)
-				tg = append(tg, TeamGain{Team: t, Points: g})
-			}
-		}
-		e.recordScoreChangeUnsafe(true, teams, nil, tg)
 	}
 	wrong := q.IntrusWrongSet()
 	states := make(map[string]string, len(st.IntrusCardStates))
@@ -822,9 +739,7 @@ func (e *Engine) intrusRenameTeamUnsafe(oldName, newName string) (moved bool) {
 			moved = true
 		}
 	}
-	if g, ok := e.intrusRoundGain[oldName]; ok {
-		e.intrusRoundGain[newName] += g
-		delete(e.intrusRoundGain, oldName)
+	if moveKey(st.IntrusRoundPoints, oldName, newName) {
 		moved = true
 	}
 	if replaceInList(st.IntrusParticipating, oldName, newName) {
@@ -873,7 +788,7 @@ func (e *Engine) intrusPurgeTeamUnsafe(name string) {
 		}
 		return out
 	}
-	delete(e.intrusRoundGain, name)
+	delete(st.IntrusRoundPoints, name)
 	st.IntrusParticipating = drop(st.IntrusParticipating)
 	st.IntrusEliminated = drop(st.IntrusEliminated)
 	st.IntrusWinners = drop(st.IntrusWinners)

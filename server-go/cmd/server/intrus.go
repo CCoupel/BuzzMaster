@@ -5,7 +5,6 @@ import (
 
 	"buzzcontrol/internal/audio"
 	"buzzcontrol/internal/game"
-	"buzzcontrol/internal/lighting"
 	"buzzcontrol/internal/protocol"
 	"buzzcontrol/internal/server"
 )
@@ -79,7 +78,7 @@ func (a *App) handleIntrusSelect(clientID string, clientType server.ClientType, 
 	server.LogInfo(game.LogComponentEngine, "INTRUS_SELECT: item=%s team=%s verdict=%s pts=%d", res.ItemID, res.Team, res.Result, res.Points)
 
 	// Verdict sound: existing bruitages only (gagne / perdu) [U2]. No gain animation per answer (rév. 8): the score
-	// counter moves alone (SCORE_CHANGE DISPLAY=false); the animation is the end-of-round marker for the winner(s).
+	// round counter (INTRUS_ROUND_POINTS) moves alone; nothing is credited, the régie confirms the proposed winner(s).
 	if res.Result == game.IntrusCardGood {
 		a.notifySound(audio.CueGagne)
 	} else {
@@ -99,7 +98,6 @@ func (a *App) handleIntrusSelect(clientID string, clientType server.ClientType, 
 // countdown sound end, the REVEAL broadcast (LED, ambiance, `reveal` bruitage), the next question may now differ.
 // After TIME_UP the `temps-ecoule` of OnTimeUp is enough: REVEAL goes out without the `reveal` bruitage (§5.4).
 func (a *App) intrusAfterEnd(reason string) {
-	a.intrusCelebrateWinners()
 	a.questionSound().Stop()
 	a.countdownSound().Stop()
 	if reason == game.IntrusEndTimeUp {
@@ -123,17 +121,4 @@ func (a *App) onIntrusTimeUp() {
 		return
 	}
 	a.intrusAfterEnd(game.IntrusEndTimeUp)
-}
-
-// intrusCelebrateWinners: LED comet, ambiance pulse and score flash for the winner(s) of the round, with their net gain
-// (rév. 8: the only celebration of an INTRUS round; the on-screen « +N » is the end-of-round SCORE_CHANGE marker).
-func (a *App) intrusCelebrateWinners() {
-	winners, gains := a.engine.IntrusWinnerGains()
-	for _, t := range winners {
-		if g, ok := gains[t]; ok && g > 0 {
-			a.sendLEDSetComet(t)
-			a.ambiance().NotifyPulse(lighting.KindScore, []string{t}, g, lighting.ScorePulseDuration)
-			a.startScoreFlash(t, g)
-		}
-	}
 }
