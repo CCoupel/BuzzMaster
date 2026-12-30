@@ -53,10 +53,9 @@ const (
 	ActionMotionDone      = "MEMOTION_DONE"       // Admin → Server: mark card played + optional winner team
 	ActionMotionSetTeams  = "MEMOTION_SET_TEAMS"  // Admin → Server: set participating teams
 	// INTRUS actions (v14.0.0, #332 — contracts/intrus.md §7). All Client → Server: INTRUS_SET_TEAMS (admin),
-	// INTRUS_SELECT (tv, vplayer, anim — the VPlayer one is a bound player action), INTRUS_CONTINUE (admin, anim).
+	// INTRUS_SELECT (tv, vplayer, anim — the VPlayer one is a bound player action).
 	ActionIntrusSetTeams = "INTRUS_SET_TEAMS" // Admin → Server: {TEAMS} choice and order of the teams
 	ActionIntrusSelect   = "INTRUS_SELECT"    // TV/VPlayer/Anim → Server: {ID} the proposition designated
-	ActionIntrusContinue = "INTRUS_CONTINUE"  // Admin/Anim → Server: leave the verdict face
 	ActionQCMHint        = "QCM_HINT"
 	// Virtual player enrollment actions
 	ActionShowQRCode            = "SHOW_QR_CODE"
@@ -618,7 +617,8 @@ type IntrusSetTeamsPayload = MemorySetTeamsPayload
 // IntrusSelectPayload for INTRUS_SELECT: ID is the identifier of a PROPOSITION (never a bumper: the team of a
 // VPlayer is the bound player's, not a payload value).
 type IntrusSelectPayload struct {
-	ID string `json:"ID"`
+	ID  string `json:"ID"`
+	Seq *int   `json:"SEQ"` // mandatory (rév. 8): INTRUS_LAST_RESULT.SEQ displayed by the client; absent = STALE_SELECTION
 }
 
 // QCMHintPayload for QCM_HINT action

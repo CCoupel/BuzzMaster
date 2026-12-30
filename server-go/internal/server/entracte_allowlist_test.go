@@ -107,7 +107,6 @@ var entracteExpectedAllowed = map[string]bool{
 	// INTRUS (v14.0.0, #332, contracts/intrus.md §7.1): refused during an entracte, like the MEMOTION actions.
 	protocol.ActionIntrusSetTeams: false,
 	protocol.ActionIntrusSelect:   false,
-	protocol.ActionIntrusContinue: false,
 	// QUESTION_SOUND (v11.1, #219, contracts/sound.md §10.2) — same
 	// "conduite en direct" bucket as REVEAL/BUMPER_POINTS/RAFALE_VALIDATE
 	// above: a question's attached sound is part of an active round, and

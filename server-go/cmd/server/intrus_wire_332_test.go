@@ -62,6 +62,9 @@ func newIntrusWire(t *testing.T) *intrusWire {
 	return w
 }
 
+// seq is the INTRUS_LAST_RESULT.SEQ a client displays right now (mandatory in INTRUS_SELECT, rév. 8).
+func (w *intrusWire) seq() int { return w.app.engine.GetState().IntrusLastResult.Seq }
+
 func (w *intrusWire) startRound(t *testing.T) {
 	t.Helper()
 	sendAction(t, w.app, w.admin.conn, protocol.ActionIntrusSetTeams, map[string]interface{}{"TEAMS": []string{"TeamA", "TeamB"}})
@@ -86,10 +89,8 @@ func refusedReason(f string) string {
 func TestIntrusWire332_WrongNeverReachesTVOrTablet_AdminAnimKeepIt(t *testing.T) {
 	w := newIntrusWire(t)
 	w.startRound(t)
-	sendAction(t, w.app, w.alice.conn, protocol.ActionIntrusSelect, map[string]interface{}{"ID": "g1"})
-	waitGameField(t, w.admin, "INTRUS_SUBPHASE", "REVEAL", 3*time.Second)
-	sendAction(t, w.app, w.admin.conn, protocol.ActionIntrusContinue, struct{}{})
-	waitGameField(t, w.admin, "INTRUS_CURRENT_TEAM", "TeamB", 3*time.Second)
+	sendAction(t, w.app, w.alice.conn, protocol.ActionIntrusSelect, map[string]interface{}{"ID": "g1", "SEQ": w.seq()})
+	waitGameField(t, w.admin, "INTRUS_CURRENT_TEAM", "TeamB", 3*time.Second) // rév. 8: la main passe dans la désignation
 	sendAction(t, w.app, w.admin.conn, protocol.ActionPause, struct{}{})
 	waitGameField(t, w.admin, "PHASE", "PAUSED", 3*time.Second)
 	sendAction(t, w.app, w.admin.conn, protocol.ActionContinue, struct{}{})
@@ -117,7 +118,7 @@ func TestIntrusWire332_WrongNeverReachesTVOrTablet_AdminAnimKeepIt(t *testing.T)
 func TestIntrusWire332_TabletSelect_TeamFromConnection_RefusalToEmitterOnly(t *testing.T) {
 	w := newIntrusWire(t)
 	w.startRound(t)
-	sendAction(t, w.app, w.carol.conn, protocol.ActionIntrusSelect, map[string]interface{}{"ID": "g1"}) // TeamB n'a pas la main
+	sendAction(t, w.app, w.carol.conn, protocol.ActionIntrusSelect, map[string]interface{}{"ID": "g1", "SEQ": w.seq()}) // TeamB n'a pas la main
 	got := w.carol.waitAction(t, protocol.ActionActionRefused, 1, 3*time.Second)
 	if r := refusedReason(got[0]); r != game.IntrusRefNotYourTurn || !strings.Contains(got[0], `"INTRUS_SELECT"`) {
 		t.Errorf("NOT_YOUR_TURN attendu avec ACTION=INTRUS_SELECT, got %s", got[0])
@@ -131,54 +132,50 @@ func TestIntrusWire332_TabletSelect_TeamFromConnection_RefusalToEmitterOnly(t *t
 	if st := w.app.engine.GetState(); st.IntrusCardStates["g1"] != game.IntrusCardUnplayed {
 		t.Fatal("un refus laisse l'état intact")
 	}
-	// Alice (TeamA, la main) désigne un intrus en se faisant passer pour Carol : l'identité du payload est ignorée.
-	sendAction(t, w.app, w.alice.conn, protocol.ActionIntrusSelect, map[string]interface{}{"ID": intrusWireSecret, "TEAM": "TeamB"})
-	waitGameField(t, w.admin, "INTRUS_SUBPHASE", "REVEAL", 3*time.Second)
-	if st := w.app.engine.GetState(); st.IntrusCardTeams[intrusWireSecret] != "TeamA" {
-		t.Fatalf("équipe du verdict = %q, attendu TeamA (connexion)", st.IntrusCardTeams[intrusWireSecret])
+	// Alice (TeamA, la main) désigne en se faisant passer pour Carol : l'identité du payload est ignorée.
+	sendAction(t, w.app, w.alice.conn, protocol.ActionIntrusSelect, map[string]interface{}{"ID": "g1", "TEAM": "TeamB", "SEQ": w.seq()})
+	waitGameField(t, w.admin, "INTRUS_CURRENT_TEAM", "TeamB", 3*time.Second)
+	if st := w.app.engine.GetState(); st.IntrusCardTeams["g1"] != "TeamA" {
+		t.Fatalf("équipe du verdict = %q, attendu TeamA (connexion)", st.IntrusCardTeams["g1"])
 	}
-	// seconde désignation pendant l'affichage du verdict
-	sendAction(t, w.app, w.alice.conn, protocol.ActionIntrusSelect, map[string]interface{}{"ID": "g1"})
+	// Alice n'a plus la main (Chacun son tour) ; avec un SEQ périmé c'est d'abord STALE_SELECTION
+	sendAction(t, w.app, w.alice.conn, protocol.ActionIntrusSelect, map[string]interface{}{"ID": "g1", "SEQ": 0})
 	got = w.alice.waitAction(t, protocol.ActionActionRefused, 1, 3*time.Second)
-	if r := refusedReason(got[0]); r != game.IntrusRefWrongSubPhase {
-		t.Errorf("WRONG_SUBPHASE attendu, got %s", r)
+	if r := refusedReason(got[0]); r != game.IntrusRefStaleSelection {
+		t.Errorf("STALE_SELECTION attendu, got %s", r)
 	}
 }
 
-// Les tablettes et la TV n'ont aucun droit sur la conduite (liste blanche) : INTRUS_CONTINUE / SET_TEAMS ignorés.
-func TestIntrusWire332_TabletCannotContinueNorSetTeams(t *testing.T) {
+// Les tablettes, la TV et l'anim n'ont aucun droit sur le choix des équipes (liste blanche) : SET_TEAMS ignoré.
+func TestIntrusWire332_TabletTVAnimCannotSetTeams(t *testing.T) {
 	w := newIntrusWire(t)
 	w.startRound(t)
-	sendAction(t, w.app, w.alice.conn, protocol.ActionIntrusSelect, map[string]interface{}{"ID": "g1"})
-	waitGameField(t, w.admin, "INTRUS_SUBPHASE", "REVEAL", 3*time.Second)
-	sendAction(t, w.app, w.alice.conn, protocol.ActionIntrusContinue, struct{}{})
-	sendAction(t, w.app, w.tv.conn, protocol.ActionIntrusContinue, struct{}{})
-	sendAction(t, w.app, w.anim.conn, protocol.ActionIntrusSetTeams, map[string]interface{}{"TEAMS": []string{"TeamB"}})
-	time.Sleep(300 * time.Millisecond)
-	if st := w.app.engine.GetState(); st.IntrusSubPhase != game.IntrusSubPhaseReveal || len(st.IntrusParticipating) != 2 {
-		t.Fatalf("aucune de ces actions n'est permise : %s %v", st.IntrusSubPhase, st.IntrusParticipating)
+	for _, c := range []*wireClient{w.alice, w.tv, w.anim} {
+		sendAction(t, w.app, c.conn, protocol.ActionIntrusSetTeams, map[string]interface{}{"TEAMS": []string{"TeamB"}})
 	}
-	sendAction(t, w.app, w.anim.conn, protocol.ActionIntrusContinue, struct{}{}) // l'animateur, lui, peut
-	waitGameField(t, w.admin, "INTRUS_SUBPHASE", "GRID", 3*time.Second)
+	time.Sleep(300 * time.Millisecond)
+	if st := w.app.engine.GetState(); len(st.IntrusParticipating) != 2 {
+		t.Fatalf("aucune de ces actions n'est permise : %v", st.IntrusParticipating)
+	}
 }
 
-// LAUNCH_LOCK : la conduite (INTRUS_CONTINUE) est suspendue, la désignation d'une tablette reste permise.
-func TestIntrusWire332_LaunchLock_TabletExempt_ConductSuspended(t *testing.T) {
+// LAUNCH_LOCK : la désignation d'une tablette reste permise (action de joueur), celle de l'anim est suspendue (conduite).
+func TestIntrusWire332_LaunchLock_TabletExempt_AnimSuspended(t *testing.T) {
 	w := newIntrusWire(t)
 	w.startRound(t)
 	sendAction(t, w.app, w.admin.conn, protocol.ActionLaunchLock, protocol.LaunchLockPayload{State: "OPEN"})
 	time.Sleep(200 * time.Millisecond)
-	sendAction(t, w.app, w.alice.conn, protocol.ActionIntrusSelect, map[string]interface{}{"ID": "g1"})
-	waitGameField(t, w.admin, "INTRUS_SUBPHASE", "REVEAL", 3*time.Second)
+	sendAction(t, w.app, w.alice.conn, protocol.ActionIntrusSelect, map[string]interface{}{"ID": "g1", "SEQ": w.seq()})
+	waitGameField(t, w.admin, "INTRUS_CURRENT_TEAM", "TeamB", 3*time.Second)
 	if len(w.alice.of(protocol.ActionActionRefused)) != 0 {
 		t.Error("la désignation d'une tablette est exemptée du verrou de lancement")
 	}
-	sendAction(t, w.app, w.anim.conn, protocol.ActionIntrusContinue, struct{}{})
+	sendAction(t, w.app, w.anim.conn, protocol.ActionIntrusSelect, map[string]interface{}{"ID": intrusWireSecret, "SEQ": w.seq()})
 	got := w.anim.waitAction(t, protocol.ActionActionRefused, 1, 3*time.Second)
 	if !strings.Contains(got[0], "LAUNCH_IN_PROGRESS") {
 		t.Errorf("LAUNCH_IN_PROGRESS attendu, got %s", got[0])
 	}
-	if st := w.app.engine.GetState(); st.IntrusSubPhase != game.IntrusSubPhaseReveal {
-		t.Fatal("Continuer suspendu : le verdict reste affiché")
+	if st := w.app.engine.GetState(); st.IntrusCardStates[intrusWireSecret] != game.IntrusCardUnplayed {
+		t.Fatal("la désignation de l'anim est suspendue")
 	}
 }

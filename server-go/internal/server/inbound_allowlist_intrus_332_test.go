@@ -14,7 +14,6 @@ func TestIntrusAllowlist332(t *testing.T) {
 	}{
 		{protocol.ActionIntrusSetTeams, []ClientType{ClientTypeAdmin}},
 		{protocol.ActionIntrusSelect, []ClientType{ClientTypeTV, ClientTypeVPlayer, ClientTypeAnim}},
-		{protocol.ActionIntrusContinue, []ClientType{ClientTypeAdmin, ClientTypeAnim}},
 	}
 	all := []ClientType{ClientTypeAdmin, ClientTypeTV, ClientTypeVPlayer, ClientTypeAnim, ClientTypeBuzzer}
 	for _, c := range cases {

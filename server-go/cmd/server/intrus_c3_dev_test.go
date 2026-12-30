@@ -26,13 +26,11 @@ func TestIntrusWire332_RealQuestionFile_AnimThenTabletSelect_MutatesAndBroadcast
 	if st := w.app.engine.GetState(); st.IntrusSubPhase != game.IntrusSubPhaseGrid || st.IntrusCurrentTeam != "TeamA" {
 		t.Fatalf("manche non démarrée : sub=%q cur=%q", st.IntrusSubPhase, st.IntrusCurrentTeam)
 	}
-	sendAction(t, w.app, w.anim.conn, protocol.ActionIntrusSelect, map[string]interface{}{"ID": "i1"})
-	waitGameField(t, w.tv, "INTRUS_SUBPHASE", "REVEAL", 3*time.Second) // diffusé à la TV
+	sendAction(t, w.app, w.anim.conn, protocol.ActionIntrusSelect, map[string]interface{}{"ID": "i1", "SEQ": w.seq()})
+	waitGameField(t, w.tv, "INTRUS_CURRENT_TEAM", "TeamB", 3*time.Second) // verdict + main passée, diffusés à la TV
 	if st := w.app.engine.GetState(); st.IntrusCardStates["i1"] != game.IntrusCardGood {
 		t.Fatalf("i1 devait être GOOD : %v", st.IntrusCardStates)
 	}
-	sendAction(t, w.app, w.anim.conn, protocol.ActionIntrusContinue, struct{}{})
-	waitGameField(t, w.tv, "INTRUS_SUBPHASE", "GRID", 3*time.Second)
-	sendAction(t, w.app, w.carol.conn, protocol.ActionIntrusSelect, map[string]interface{}{"ID": "i2"})
-	waitGameField(t, w.carol, "INTRUS_SUBPHASE", "REVEAL", 3*time.Second) // diffusé à la tablette
+	sendAction(t, w.app, w.carol.conn, protocol.ActionIntrusSelect, map[string]interface{}{"ID": "i2", "SEQ": w.seq()})
+	waitGameField(t, w.carol, "INTRUS_CURRENT_TEAM", "TeamA", 3*time.Second) // diffusé à la tablette
 }

@@ -25,7 +25,6 @@ type IntrusItem struct {
 const (
 	IntrusSubPhaseMemorize = "MEMORIZE" // HIDDEN only: every face shown, nothing touchable
 	IntrusSubPhaseGrid     = "GRID"     // waiting for a designation
-	IntrusSubPhaseReveal   = "REVEAL"   // verdict displayed, waiting for INTRUS_CONTINUE
 )
 
 // INTRUS card states (GameState.IntrusCardStates) and verdicts (IntrusLastResult.Result).
@@ -53,6 +52,7 @@ const (
 
 // IntrusLastResult is GameState.INTRUS_LAST_RESULT: the last verdict, for the verdict face and the animator.
 type IntrusLastResult struct {
+	Seq        int    `json:"SEQ"` // +1 per accepted designation, 0 at START / Ready (rév. 8: concurrency control of INTRUS_SELECT)
 	ID         string `json:"ID"`
 	Team       string `json:"TEAM"`
 	Result     string `json:"RESULT"` // GOOD | WRONG | ""
@@ -93,6 +93,7 @@ func (e *IntrusError) Error() string { return e.Reason }
 const (
 	IntrusRefNotStarted     = "NOT_STARTED"
 	IntrusRefWrongSubPhase  = "WRONG_SUBPHASE"
+	IntrusRefStaleSelection = "STALE_SELECTION"
 	IntrusRefItemNotFound   = "ITEM_NOT_FOUND"
 	IntrusRefItemPlayed     = "ITEM_ALREADY_PLAYED"
 	IntrusRefNotYourTurn    = "NOT_YOUR_TURN"
@@ -117,15 +118,9 @@ type IntrusSelectResult struct {
 	Ended      bool
 	EndReason  string
 	Phase      GamePhase // STARTED, or REVEALED when the round ended
-}
-
-// IntrusContinueResult is what INTRUS_CONTINUE did.
-type IntrusContinueResult struct {
-	Ended       bool
-	EndReason   string
-	Phase       GamePhase
-	TeamChanged bool
-	Team        string // the team that has the hand afterwards
+	NextTeam   string    // the team that has the hand afterwards (rév. 8: the hand passes in the same action)
+	Winners    []string  // on an end of round: the winning team(s)
+	WinnerGain map[string]int
 }
 
 func (e *Engine) isIntrusQuestionUnsafe() bool {
@@ -162,7 +157,6 @@ func (e *Engine) resetIntrusStateUnsafe() {
 	st := &e.state
 	st.IntrusSubPhase = ""
 	st.IntrusOrder = []string{}
-	st.IntrusSelected = ""
 	st.IntrusCardStates = map[string]string{}
 	st.IntrusCardTeams = map[string]string{}
 	st.IntrusCurrentTeam = ""
@@ -176,6 +170,7 @@ func (e *Engine) resetIntrusStateUnsafe() {
 	st.IntrusEndReason = ""
 	e.intrusFound = nil
 	e.intrusSeriesGood = nil
+	e.intrusRoundGain = nil
 }
 
 // SetIntrusParticipatingTeams — INTRUS_SET_TEAMS: choice and order of the teams, during PREPARE or READY. The first
@@ -296,7 +291,6 @@ func (e *Engine) startIntrusRoundUnsafe() (memorize int) {
 		st.IntrusCardStates[id] = IntrusCardUnplayed
 	}
 	st.IntrusCardTeams = map[string]string{}
-	st.IntrusSelected = ""
 	st.IntrusEliminated = []string{}
 	st.IntrusLastResult = IntrusLastResult{}
 	st.IntrusWinners = []string{}
@@ -313,6 +307,7 @@ func (e *Engine) startIntrusRoundUnsafe() (memorize int) {
 	st.IntrusCounts = total
 	e.intrusFound = map[string]intrusFoundEntry{}
 	e.intrusSeriesGood = map[string]bool{}
+	e.intrusRoundGain = map[string]int{}
 	st.IntrusTeamSeries = map[string]IntrusTeamSeries{}
 	if e.intrusResetEnabledUnsafe() {
 		for _, t := range st.IntrusParticipating {
@@ -490,6 +485,10 @@ func (e *Engine) intrusCreditTeamUnsafe(name string, points int) bool {
 	}
 	team.TeamPoints += points
 	e.recalculateTeamScoreUnsafe(name)
+	if e.intrusRoundGain == nil {
+		e.intrusRoundGain = map[string]int{}
+	}
+	e.intrusRoundGain[name] += points
 	if points > 0 {
 		q := e.state.Question
 		var meta CategoryMeta
@@ -506,16 +505,21 @@ func (e *Engine) intrusCreditTeamUnsafe(name string, points int) bool {
 		}
 		e.history = append(e.history, ev)
 	}
-	e.recordScoreChangeUnsafe(true, []string{name}, nil, []TeamGain{{Team: name, Points: points}})
+	// DISPLAY=false (rév. 8, §6.2): the counter moves, no « +X pts » animation per answer; the animation is the
+	// end-of-round marker emitted by intrusEnterRevealedUnsafe.
+	e.recordScoreChangeUnsafe(false, []string{name}, nil, []TeamGain{{Team: name, Points: points}})
 	return true
 }
 
-// IntrusSelect — INTRUS_SELECT: the team that has the hand designates a proposition and the verdict falls at once
-// (§5.3). byPlayer = the request comes from a VPlayer, bound to team; anim / TV (byPlayer false) play for the team
-// that has the hand. Refusals leave the state untouched.
-func (e *Engine) IntrusSelect(itemID string, byPlayer bool, team string) (IntrusSelectResult, error) {
+// IntrusSelect — INTRUS_SELECT: the team that has the hand designates a proposition and EVERYTHING is applied in
+// this one action (rév. 8, §5.3): verdict, points / penalty, series and MAX, elimination, end of the round, then the
+// pass of the hand and the reset grid. The next designation is possible at once. byPlayer = the request comes from a
+// VPlayer, bound to team; anim / TV (byPlayer false) play for the team that has the hand. seq is the
+// INTRUS_LAST_RESULT.SEQ the client displayed (-1 = absent): a different one is refused STALE_SELECTION. Refusals
+// leave the state untouched.
+func (e *Engine) IntrusSelect(itemID string, byPlayer bool, team string, seq int) (IntrusSelectResult, error) {
 	e.mu.Lock()
-	res, err := e.intrusSelectUnsafe(itemID, byPlayer, team)
+	res, err := e.intrusSelectUnsafe(itemID, byPlayer, team, seq)
 	var callback func(GamePhase)
 	if err == nil && res.Ended {
 		callback = e.OnStateChange
@@ -536,7 +540,7 @@ func (e *Engine) IntrusSelect(itemID string, byPlayer bool, team string) (Intrus
 	return res, nil
 }
 
-func (e *Engine) intrusSelectUnsafe(itemID string, byPlayer bool, team string) (IntrusSelectResult, error) {
+func (e *Engine) intrusSelectUnsafe(itemID string, byPlayer bool, team string, seq int) (IntrusSelectResult, error) {
 	st := &e.state
 	if st.Phase != PhaseStarted || !e.isIntrusQuestionUnsafe() {
 		return IntrusSelectResult{}, &IntrusError{Reason: IntrusRefNotStarted}
@@ -544,20 +548,27 @@ func (e *Engine) intrusSelectUnsafe(itemID string, byPlayer bool, team string) (
 	if st.IntrusSubPhase != IntrusSubPhaseGrid {
 		return IntrusSelectResult{}, &IntrusError{Reason: IntrusRefWrongSubPhase}
 	}
+	if seq != st.IntrusLastResult.Seq {
+		return IntrusSelectResult{}, &IntrusError{Reason: IntrusRefStaleSelection}
+	}
+	state, known := st.IntrusCardStates[itemID]
+	if !known {
+		return IntrusSelectResult{}, &IntrusError{Reason: IntrusRefItemNotFound}
+	}
 	cur := st.IntrusCurrentTeam
+	acting := cur
 	if byPlayer {
+		// §6.5: the VPlayer of an eliminated team receives TEAM_ELIMINATED (it never holds the hand again).
 		if team != "" && e.intrusEliminatedUnsafe(team) {
 			return IntrusSelectResult{}, &IntrusError{Reason: IntrusRefTeamEliminated}
 		}
 		if team == "" || cur == "" || team != cur {
 			return IntrusSelectResult{}, &IntrusError{Reason: IntrusRefNotYourTurn}
 		}
-	} else if cur != "" && e.intrusEliminatedUnsafe(cur) {
-		return IntrusSelectResult{}, &IntrusError{Reason: IntrusRefTeamEliminated}
+		acting = team
 	}
-	state, known := st.IntrusCardStates[itemID]
-	if !known {
-		return IntrusSelectResult{}, &IntrusError{Reason: IntrusRefItemNotFound}
+	if acting != "" && e.intrusEliminatedUnsafe(acting) {
+		return IntrusSelectResult{}, &IntrusError{Reason: IntrusRefTeamEliminated}
 	}
 	if state != IntrusCardUnplayed {
 		return IntrusSelectResult{}, &IntrusError{Reason: IntrusRefItemPlayed}
@@ -571,8 +582,6 @@ func (e *Engine) intrusSelectUnsafe(itemID string, byPlayer bool, team string) (
 	}
 	st.IntrusCardStates[itemID] = verdict
 	st.IntrusCardTeams[itemID] = cur
-	st.IntrusSelected = itemID
-	st.IntrusSubPhase = IntrusSubPhaseReveal
 
 	// First designation of this proposition, all teams together: base of the counters (§4).
 	if _, seen := e.intrusFound[itemID]; !seen {
@@ -625,39 +634,14 @@ func (e *Engine) intrusSelectUnsafe(itemID string, byPlayer bool, team string) (
 		st.IntrusEliminated = append(st.IntrusEliminated, cur)
 		res.Eliminated = true
 	}
-	st.IntrusLastResult = IntrusLastResult{ID: itemID, Team: cur, Result: verdict, Points: credited, SeriesLost: res.SeriesLost}
+	st.IntrusLastResult = IntrusLastResult{Seq: st.IntrusLastResult.Seq + 1, ID: itemID, Team: cur, Result: verdict, Points: credited, SeriesLost: res.SeriesLost}
 
-	// With the reset, a team that selects every good answer in one series wins at once, without waiting for
-	// « Continuer » (§5.3, §6.4).
-	if reset && verdict == IntrusCardGood && st.IntrusTeamSeries[cur].Good >= st.IntrusCounts.GoodTotal && st.IntrusCounts.GoodTotal > 0 {
-		st.IntrusWinners = []string{cur}
-		e.intrusFinishRoundUnsafe(IntrusEndTeamCompleted)
-		res.Ended, res.EndReason, res.Phase = true, IntrusEndTeamCompleted, PhaseRevealed
-	}
-	log.Printf("[Engine] INTRUS Select: item=%s team=%s verdict=%s pts=%d ended=%v", itemID, cur, verdict, credited, res.Ended)
-	return res, nil
-}
-
-// IntrusContinue — INTRUS_CONTINUE (admin, anim): leaves the verdict face (§5.3). Tests the end of the round
-// (§6.3 without the reset, ALL_ELIMINATED with it), otherwise passes the hand (§6.1), re-closes the grid with the
-// reset (§6.4) and goes back to GRID.
-func (e *Engine) IntrusContinue() (IntrusContinueResult, error) {
-	e.mu.Lock()
-	st := &e.state
-	if st.Phase != PhaseStarted || !e.isIntrusQuestionUnsafe() {
-		e.mu.Unlock()
-		return IntrusContinueResult{}, &IntrusError{Reason: IntrusRefNotStarted}
-	}
-	if st.IntrusSubPhase != IntrusSubPhaseReveal {
-		e.mu.Unlock()
-		return IntrusContinueResult{}, &IntrusError{Reason: IntrusRefWrongSubPhase}
-	}
-	q := st.Question
-	reset := e.intrusResetEnabledUnsafe()
-	res := IntrusContinueResult{Phase: PhaseStarted}
-
+	// End of the round, tested right after the verdict (§6.3, §6.4).
 	end := ""
 	switch {
+	case reset && verdict == IntrusCardGood && st.IntrusCounts.GoodTotal > 0 && st.IntrusTeamSeries[cur].Good >= st.IntrusCounts.GoodTotal:
+		end = IntrusEndTeamCompleted
+		st.IntrusWinners = []string{cur}
 	case !e.intrusAnyActiveTeamUnsafe() && len(st.IntrusParticipating) > 0:
 		end = IntrusEndAllEliminated
 	case !reset && st.IntrusCounts.GoodTotal > 0 && st.IntrusCounts.GoodFound >= st.IntrusCounts.GoodTotal:
@@ -668,31 +652,29 @@ func (e *Engine) IntrusContinue() (IntrusContinueResult, error) {
 	if end != "" {
 		e.intrusFinishRoundUnsafe(end)
 		res.Ended, res.EndReason, res.Phase = true, end, PhaseRevealed
-		callback := e.OnStateChange
-		e.mu.Unlock()
-		if callback != nil {
-			callback(PhaseRevealed)
-		}
+		res.Winners = append([]string{}, st.IntrusWinners...)
+		res.WinnerGain = e.intrusWinnerGainsUnsafe()
+		res.NextTeam = st.IntrusCurrentTeam
+		log.Printf("[Engine] INTRUS Select: item=%s team=%s verdict=%s pts=%d ended=%s", itemID, cur, verdict, credited, end)
 		return res, nil
 	}
 
-	// Pass of the hand (§6.1).
-	prev := st.IntrusCurrentTeam
+	// Pass of the hand (§6.1), in the same action.
 	mode := q.IntrusEffectiveMode()
-	keep := mode == string(MemoryModeSolo) || (mode == string(MemoryModeTantQueJeGagne) && st.IntrusLastResult.Result == IntrusCardGood)
-	next := prev
-	if !keep || e.intrusEliminatedUnsafe(prev) {
-		if n := nextActiveTeam(st.IntrusParticipating, st.IntrusEliminated, prev); n != "" {
+	keep := mode == string(MemoryModeSolo) || (mode == string(MemoryModeTantQueJeGagne) && verdict == IntrusCardGood)
+	next := cur
+	if !keep || e.intrusEliminatedUnsafe(cur) {
+		if n := nextActiveTeam(st.IntrusParticipating, st.IntrusEliminated, cur); n != "" {
 			next = n
 		}
 	}
-	if next != prev {
+	teamChanged := next != cur
+	if teamChanged {
 		e.intrusSetCurrentTeamUnsafe(next)
-		res.TeamChanged = true
 	}
-	res.Team = next
-	// With the reset the whole grid is put back in play at every change of team (and when a series ended).
-	if reset && (res.TeamChanged || st.IntrusLastResult.Result == IntrusCardWrong) {
+	res.NextTeam = next
+	// With the reset the whole grid is put back in play at every change of team (and when a series ended), §6.4.
+	if reset && (teamChanged || verdict == IntrusCardWrong) {
 		for id := range st.IntrusCardStates {
 			st.IntrusCardStates[id] = IntrusCardUnplayed
 		}
@@ -704,11 +686,27 @@ func (e *Engine) IntrusContinue() (IntrusContinueResult, error) {
 			st.IntrusTeamSeries[t] = s
 		}
 	}
-	st.IntrusSelected = ""
-	st.IntrusSubPhase = IntrusSubPhaseGrid
-	log.Printf("[Engine] INTRUS Continue: hand %s → %s", prev, next)
-	e.mu.Unlock()
+	log.Printf("[Engine] INTRUS Select: item=%s team=%s verdict=%s pts=%d hand=%s", itemID, cur, verdict, credited, next)
 	return res, nil
+}
+
+// intrusWinnerGainsUnsafe: the net gain of the round of every winning team (strictly positive ones only).
+func (e *Engine) intrusWinnerGainsUnsafe() map[string]int {
+	out := map[string]int{}
+	for _, t := range e.state.IntrusWinners {
+		if g := e.intrusRoundGain[t]; g > 0 {
+			out[t] = g
+		}
+	}
+	return out
+}
+
+// IntrusWinnerGains is the thread-safe view of intrusWinnerGainsUnsafe, for the application layer (LED / ambiance
+// celebration of the end of the round).
+func (e *Engine) IntrusWinnerGains() (winners []string, gains map[string]int) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return append([]string{}, e.state.IntrusWinners...), e.intrusWinnerGainsUnsafe()
 }
 
 // intrusFinishRoundUnsafe ends the round the same way PICTO_FOUND does: STARTED → STOPPED → REVEALED in ONE action
@@ -751,6 +749,37 @@ func (e *Engine) intrusEnterRevealedUnsafe() {
 		}
 		st.IntrusWinners = winners
 	}
+	if !reset && len(st.IntrusWinners) == 0 {
+		// Without the reset (rév. 8, U1): the team(s) with the greatest net gain of the round, if strictly positive.
+		top := 0
+		for _, g := range e.intrusRoundGain {
+			if g > top {
+				top = g
+			}
+		}
+		winners := []string{}
+		if top > 0 {
+			for _, t := range st.IntrusParticipating {
+				if e.intrusRoundGain[t] == top {
+					winners = append(winners, t)
+				}
+			}
+		}
+		st.IntrusWinners = winners
+	}
+	// End-of-round animation (§5.4): ONE SCORE_CHANGE marker, DISPLAY=true, for the winner(s) and their net gain of
+	// the round. The scores are already credited: this marker changes none.
+	if gains := e.intrusWinnerGainsUnsafe(); len(gains) > 0 {
+		var teams []string
+		var tg []TeamGain
+		for _, t := range st.IntrusWinners {
+			if g, ok := gains[t]; ok {
+				teams = append(teams, t)
+				tg = append(tg, TeamGain{Team: t, Points: g})
+			}
+		}
+		e.recordScoreChangeUnsafe(true, teams, nil, tg)
+	}
 	wrong := q.IntrusWrongSet()
 	states := make(map[string]string, len(st.IntrusCardStates))
 	teams := make(map[string]string, len(st.IntrusCardStates))
@@ -792,6 +821,11 @@ func (e *Engine) intrusRenameTeamUnsafe(oldName, newName string) (moved bool) {
 			e.intrusFound[id] = f
 			moved = true
 		}
+	}
+	if g, ok := e.intrusRoundGain[oldName]; ok {
+		e.intrusRoundGain[newName] += g
+		delete(e.intrusRoundGain, oldName)
+		moved = true
 	}
 	if replaceInList(st.IntrusParticipating, oldName, newName) {
 		moved = true
@@ -839,6 +873,7 @@ func (e *Engine) intrusPurgeTeamUnsafe(name string) {
 		}
 		return out
 	}
+	delete(e.intrusRoundGain, name)
 	st.IntrusParticipating = drop(st.IntrusParticipating)
 	st.IntrusEliminated = drop(st.IntrusEliminated)
 	st.IntrusWinners = drop(st.IntrusWinners)

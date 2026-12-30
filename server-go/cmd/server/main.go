@@ -1730,8 +1730,6 @@ func (a *App) handleWebMessage(incoming *protocol.IncomingMessage) {
 	case protocol.ActionIntrusSelect:
 		a.handleIntrusSelect(incoming.ClientID, clientType, msg)
 
-	case protocol.ActionIntrusContinue:
-		a.handleIntrusContinue(incoming.ClientID, msg)
 
 	case protocol.ActionRafaleValidate:
 		a.handleRafaleValidate(msg)
@@ -4624,7 +4622,7 @@ var suspendedDuringLaunch = map[string]bool{
 	protocol.ActionRoueNext: true, protocol.ActionRouePass: true, protocol.ActionRoueReveal: true,
 	protocol.ActionPictoSetTeam: true, protocol.ActionPictoSetDrawer: true, protocol.ActionPictoDrawDrawer: true,
 	protocol.ActionPictoFound: true, protocol.ActionPictoPass: true,
-	protocol.ActionIntrusSetTeams: true, protocol.ActionIntrusSelect: true, protocol.ActionIntrusContinue: true,
+	protocol.ActionIntrusSetTeams: true, protocol.ActionIntrusSelect: true,
 	// points
 	protocol.ActionTeamPoints: true, protocol.ActionBumperPoints: true, protocol.ActionTeamPointsBatch: true,
 	protocol.ActionBumperPointsBatch: true, protocol.ActionSetCreditPoints: true,

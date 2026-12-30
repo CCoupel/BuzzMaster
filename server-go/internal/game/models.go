@@ -1208,7 +1208,6 @@ type GameState struct {
 	// NEW_GAME, never persisted, never sent to the buzzers. The odd ones out (QUESTION.INTRUS_WRONG) are secret.
 	IntrusSubPhase         string                      `json:"INTRUS_SUBPHASE"`    // "" | MEMORIZE | GRID | REVEAL
 	IntrusOrder            []string                    `json:"INTRUS_ORDER"`       // display order of the IDs, shuffled at START
-	IntrusSelected         string                      `json:"INTRUS_SELECTED"`    // last designation (REVEAL), "" otherwise
 	IntrusCardStates       map[string]string           `json:"INTRUS_CARD_STATES"` // ID → UNPLAYED | GOOD | WRONG (grid in play)
 	IntrusCardTeams        map[string]string           `json:"INTRUS_CARD_TEAMS"`  // ID → team that designated it ("" = unveiled at the end)
 	IntrusCurrentTeam      string                      `json:"INTRUS_CURRENT_TEAM"`

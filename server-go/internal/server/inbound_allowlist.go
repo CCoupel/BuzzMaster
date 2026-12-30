@@ -242,7 +242,6 @@ var inboundActionAllowlist = map[string][]ClientType{
 	// and the tablettes (a bound player action, like FLIP_MEMORY_CARD). Nothing else is widened.
 	protocol.ActionIntrusSetTeams: {ClientTypeAdmin},
 	protocol.ActionIntrusSelect:   {ClientTypeTV, ClientTypeVPlayer, ClientTypeAnim},
-	protocol.ActionIntrusContinue: {ClientTypeAdmin, ClientTypeAnim},
 
 	protocol.ActionMotionSelect:    {ClientTypeTV, ClientTypeAnim},
 	protocol.ActionMotionFlip:      {ClientTypeAdmin, ClientTypeAnim},

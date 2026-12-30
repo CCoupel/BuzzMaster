@@ -55,19 +55,26 @@ func newSpec(t *testing.T, mutate func(q *Question), teams ...string) *spec {
 
 func (s *spec) pick(id string) IntrusSelectResult {
 	s.t.Helper()
-	r, err := s.e.IntrusSelect(id, false, "")
+	r, err := s.e.IntrusSelect(id, false, "", s.e.GetState().IntrusLastResult.Seq)
 	if err != nil {
 		s.t.Fatalf("select %s: %v", id, err)
 	}
 	return r
 }
+
+// intrusStep is what « Continuer » used to report. Rév. 8 (cycle 4): there is no Continue anymore — the pass of the
+// hand and the end of the round happen in the designation itself — so next() only reads the resulting state.
+type IntrusContinueResult struct {
+	Ended       bool
+	EndReason   string
+	TeamChanged bool
+	Team        string
+}
+
 func (s *spec) next() IntrusContinueResult {
 	s.t.Helper()
-	r, err := s.e.IntrusContinue()
-	if err != nil {
-		s.t.Fatalf("continue: %v", err)
-	}
-	return r
+	st := s.e.GetState()
+	return IntrusContinueResult{Ended: st.Phase == PhaseRevealed, EndReason: st.IntrusEndReason, Team: st.IntrusCurrentTeam}
 }
 func (s *spec) hand() string       { return s.e.GetState().IntrusCurrentTeam }
 func (s *spec) score(t string) int { return s.e.GetTeam(t).Score }
@@ -209,22 +216,6 @@ func TestIntrusSpec_EndsWithoutReset(t *testing.T) {
 		if c := s.next(); !c.Ended || c.EndReason != IntrusEndAllGoodFound {
 			t.Fatalf("ALL_GOOD_FOUND attendu : %+v", c)
 		}
-	})
-	t.Run("la fin n'est testée qu'à Continuer (pas à la désignation)", func(t *testing.T) {
-		s := newSpec(t, nil, "red")
-		s.pick("i1")
-		s.next()
-		s.pick("i2")
-		s.next()
-		r := s.pick("i3") // dernière bonne
-		if r.Ended || s.e.GetPhase() != PhaseStarted {
-			t.Fatalf("sans RAZ le verdict reste à l'écran jusqu'à « Continuer » : %+v", r)
-		}
-	})
-	t.Run("Continuer sans verdict affiché est refusé", func(t *testing.T) {
-		s := newSpec(t, nil, "red")
-		_, err := s.e.IntrusContinue()
-		refusal(t, err, IntrusRefWrongSubPhase)
 	})
 }
 
@@ -392,22 +383,19 @@ func TestIntrusSpec_ResetOnlyHonouredWithTantQueJeGagne(t *testing.T) {
 
 func TestIntrusSpec_Refusals(t *testing.T) {
 	s := newSpec(t, both(chacun, sudden), "red", "blue", "green")
-	_, err := s.e.IntrusSelect("i1", true, "blue")
+	_, err := s.e.IntrusSelect("i1", true, "blue", s.e.GetState().IntrusLastResult.Seq)
 	refusal(t, err, IntrusRefNotYourTurn)
-	_, err = s.e.IntrusSelect("i1", true, "")
+	_, err = s.e.IntrusSelect("i1", true, "", s.e.GetState().IntrusLastResult.Seq)
 	refusal(t, err, IntrusRefNotYourTurn) // joueur non lié
-	_, err = s.e.IntrusSelect("zz", true, "red")
+	_, err = s.e.IntrusSelect("zz", true, "red", s.e.GetState().IntrusLastResult.Seq)
 	refusal(t, err, IntrusRefItemNotFound)
-	if r, err := s.e.IntrusSelect("i4", true, "red"); err != nil || !r.Eliminated {
+	if r, err := s.e.IntrusSelect("i4", true, "red", s.e.GetState().IntrusLastResult.Seq); err != nil || !r.Eliminated {
 		t.Fatalf("red désigne un intrus : %+v %v", r, err)
 	}
-	_, err = s.e.IntrusSelect("i1", true, "blue")
-	refusal(t, err, IntrusRefWrongSubPhase) // le verdict est encore affiché
-	s.next()
-	s.wantHand("blue")
-	_, err = s.e.IntrusSelect("i4", true, "blue")
+	s.wantHand("blue") // rév. 8: la main est passée dans la même action que le verdict
+	_, err = s.e.IntrusSelect("i4", true, "blue", s.e.GetState().IntrusLastResult.Seq)
 	refusal(t, err, IntrusRefItemPlayed)
-	_, err = s.e.IntrusSelect("i1", true, "red")
+	_, err = s.e.IntrusSelect("i1", true, "red", s.e.GetState().IntrusLastResult.Seq)
 	refusal(t, err, IntrusRefTeamEliminated)
 	if st := s.e.GetState(); st.IntrusCardStates["i1"] != IntrusCardUnplayed {
 		t.Fatal("un refus laisse l'état intact")
@@ -417,14 +405,12 @@ func TestIntrusSpec_Refusals(t *testing.T) {
 func TestIntrusSpec_NotStartedOutsideStartedAndWhilePaused(t *testing.T) {
 	s := newSpec(t, nil, "red")
 	s.e.Pause()
-	_, err := s.e.IntrusSelect("i1", false, "")
-	refusal(t, err, IntrusRefNotStarted)
-	_, err = s.e.IntrusContinue()
+	_, err := s.e.IntrusSelect("i1", false, "", s.e.GetState().IntrusLastResult.Seq)
 	refusal(t, err, IntrusRefNotStarted)
 	s.e.Continue()
 	s.pick("i1")
 	s.e.Stop()
-	_, err = s.e.IntrusSelect("i2", false, "")
+	_, err = s.e.IntrusSelect("i2", false, "", s.e.GetState().IntrusLastResult.Seq)
 	refusal(t, err, IntrusRefNotStarted)
 }
 
@@ -449,11 +435,12 @@ func TestIntrusSpec_SimultaneousDesignationsFirstWins(t *testing.T) {
 		var wg sync.WaitGroup
 		var ok, refused int32
 		var reasons sync.Map
+		seq := s.e.GetState().IntrusLastResult.Seq // all the clients display the same verdict number
 		for _, id := range []string{"i1", "i2", "i3", "i4"} {
 			wg.Add(1)
 			go func(id string) {
 				defer wg.Done()
-				if _, err := s.e.IntrusSelect(id, false, ""); err != nil {
+				if _, err := s.e.IntrusSelect(id, false, "", seq); err != nil {
 					atomic.AddInt32(&refused, 1)
 					reasons.Store(err.(*IntrusError).Reason, true)
 				} else {
@@ -466,8 +453,8 @@ func TestIntrusSpec_SimultaneousDesignationsFirstWins(t *testing.T) {
 			t.Fatalf("une seule désignation l'emporte : ok=%d refusées=%d", ok, refused)
 		}
 		reasons.Range(func(k, _ any) bool {
-			if k != IntrusRefWrongSubPhase {
-				t.Fatalf("la seconde reçoit WRONG_SUBPHASE, obtenu %v", k)
+			if k != IntrusRefStaleSelection {
+				t.Fatalf("les suivantes reçoivent STALE_SELECTION (rév. 8), obtenu %v", k)
 			}
 			return true
 		})
@@ -490,7 +477,7 @@ func TestIntrusSpec_StateFieldsAlwaysSerializedNeverOmitted(t *testing.T) {
 		}
 		var m map[string]json.RawMessage
 		json.Unmarshal(raw, &m)
-		for _, f := range []string{"INTRUS_SUBPHASE", "INTRUS_ORDER", "INTRUS_SELECTED", "INTRUS_CARD_STATES", "INTRUS_CARD_TEAMS", "INTRUS_CURRENT_TEAM",
+		for _, f := range []string{"INTRUS_SUBPHASE", "INTRUS_ORDER", "INTRUS_CARD_STATES", "INTRUS_CARD_TEAMS", "INTRUS_CURRENT_TEAM",
 			"INTRUS_CURRENT_TEAM_COLOR", "INTRUS_PARTICIPATING_TEAMS", "INTRUS_ELIMINATED_TEAMS", "INTRUS_LAST_RESULT", "INTRUS_COUNTS",
 			"INTRUS_TEAM_SERIES", "INTRUS_WINNERS", "INTRUS_END_REASON"} {
 			v, ok := m[f]

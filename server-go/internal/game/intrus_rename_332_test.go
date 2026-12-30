@@ -10,8 +10,8 @@ import (
 // Matrice : équipe en main, éliminée, séries (RAZ), cards désignées par équipe, gagnantes, dernier verdict.
 
 func TestIntrusRename332_HandTeam_FollowsEverywhere_AndPlayContinues(t *testing.T) {
-	s := newSpec(t, chacun, "red", "blue", "green")
-	s.pick("i1") // red désigne i1 (carte jouée par red, dernier verdict)
+	s := newSpec(t, tqjg, "red", "blue", "green") // rév. 8: en Tant que je gagne, red garde la main après une bonne réponse
+	s.pick("i1")                                  // red désigne i1 (carte jouée par red, dernier verdict)
 	s.e.RenameTeamState("red", "rouge")
 	st := s.e.GetState()
 	if st.IntrusCurrentTeam != "rouge" || !slices.Equal(st.IntrusParticipating, []string{"rouge", "blue", "green"}) {
@@ -23,16 +23,11 @@ func TestIntrusRename332_HandTeam_FollowsEverywhere_AndPlayContinues(t *testing.
 	if len(st.IntrusCurrentTeamColor) != 3 {
 		t.Fatalf("la couleur de la main reste renseignée : %v", st.IntrusCurrentTeamColor)
 	}
-	// la manche continue sous le nouveau nom : la rotation reprend après « rouge »
-	if c := s.next(); c.Ended || c.Team != "blue" {
-		t.Fatalf("la main passe à blue : %+v", c)
-	}
+	// la manche continue sous le nouveau nom : « rouge » garde la main après sa bonne réponse, puis la rotation
+	// reprend après « rouge » à son intrus (rév. 8 : tout dans la désignation)
+	s.wantHand("rouge")
+	s.pick("i4")
 	s.wantHand("blue")
-	s.pick("i2")
-	s.next()
-	s.pick("i4") // green (un intrus : sans mort subite, la manche continue)
-	s.next()
-	s.wantHand("rouge") // retour à l'équipe renommée
 }
 
 func TestIntrusRename332_EliminatedTeamKeepsItsElimination(t *testing.T) {
@@ -50,7 +45,7 @@ func TestIntrusRename332_EliminatedTeamKeepsItsElimination(t *testing.T) {
 	s.pick("i2")
 	s.next()
 	s.wantHand("blue")
-	if _, err := s.e.IntrusSelect("i3", true, "rouge"); err == nil {
+	if _, err := s.e.IntrusSelect("i3", true, "rouge", s.e.GetState().IntrusLastResult.Seq); err == nil {
 		t.Fatal("l'équipe éliminée renommée reste refusée")
 	} else if ie, ok := err.(*IntrusError); !ok || (ie.Reason != IntrusRefTeamEliminated && ie.Reason != IntrusRefNotYourTurn) {
 		t.Fatalf("refus attendu, obtenu %v", err)
@@ -116,7 +111,7 @@ func TestIntrusPurge332_NonHandTeam_LeavesHandAndSeriesOfOthers(t *testing.T) {
 }
 
 func TestIntrusPurge332_HandTeam_HandLostAndColorEmptyNotNil(t *testing.T) {
-	s := newSpec(t, chacun, "red", "blue")
+	s := newSpec(t, tqjg, "red", "blue")
 	s.pick("i1") // red désigne
 	s.e.PurgeTeamState("red")
 	st := s.e.GetState()

@@ -266,6 +266,7 @@ type Engine struct {
 	// unveiled grid) and, with the reset, the good answers of the series in progress.
 	intrusFound      map[string]intrusFoundEntry
 	intrusSeriesGood map[string]bool
+	intrusRoundGain  map[string]int // points really credited per team during the round (rév. 8, end-of-round animation)
 
 	// motionCardRoundClosed (#187 cycle 4, B3) — true once the ACTIVE
 	// MEMOTION card's own timer round has ended (natural expiry via

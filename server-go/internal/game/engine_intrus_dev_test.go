@@ -51,23 +51,19 @@ func (r *intrusRig) start() {
 	r.e.StartImmediate(0)
 }
 
+// seq is the INTRUS_LAST_RESULT.SEQ a client would display right now.
+func (r *intrusRig) seq() int { return r.e.GetState().IntrusLastResult.Seq }
+
 func (r *intrusRig) sel(id string) IntrusSelectResult {
 	r.t.Helper()
-	res, err := r.e.IntrusSelect(id, false, "")
+	res, err := r.e.IntrusSelect(id, false, "", r.seq())
 	if err != nil {
 		r.t.Fatalf("select %s: %v", id, err)
 	}
 	return res
 }
 
-func (r *intrusRig) cont() IntrusContinueResult {
-	r.t.Helper()
-	res, err := r.e.IntrusContinue()
-	if err != nil {
-		r.t.Fatalf("continue: %v", err)
-	}
-	return res
-}
+func (r *intrusRig) hand() string { return r.e.GetState().IntrusCurrentTeam }
 
 func (r *intrusRig) score(team string) int { return r.e.GetTeam(team).Score }
 
@@ -141,33 +137,23 @@ func TestIntrus_SoloVerdictPointsAndEnd(t *testing.T) {
 	if res := r.sel("i1"); res.Result != IntrusCardGood || res.Points != 2 || r.score("red") != 2 {
 		t.Fatalf("bonne réponse: %+v score=%d", res, r.score("red"))
 	}
-	if st := r.e.GetState(); st.IntrusSubPhase != IntrusSubPhaseReveal || st.IntrusSelected != "i1" || st.IntrusLastResult.Result != IntrusCardGood {
-		t.Fatalf("après select: %+v", st.IntrusLastResult)
-	}
-	if _, err := r.e.IntrusSelect("i2", false, ""); err == nil {
-		t.Fatal("deuxième désignation pendant REVEAL")
-	} else {
-		wantIntrusRef(t, err, IntrusRefWrongSubPhase)
-	}
-	if c := r.cont(); c.Ended || c.Team != "red" {
-		t.Fatalf("continue: %+v", c)
+	if st := r.e.GetState(); st.IntrusSubPhase != IntrusSubPhaseGrid || st.IntrusLastResult.Result != IntrusCardGood || st.IntrusLastResult.Seq != 1 {
+		t.Fatalf("après select, la grille reste ouverte (rév. 8): %+v sub=%s", st.IntrusLastResult, st.IntrusSubPhase)
 	}
 	if res := r.sel("i4"); res.Result != IntrusCardWrong || res.Points != -1 || r.score("red") != 1 {
 		t.Fatalf("intrus: %+v score=%d (le score peut descendre, pénalité -1)", res, r.score("red"))
 	}
-	if c := r.cont(); c.Ended {
-		t.Fatalf("SOLO sans mort subite: pas de fin à l'intrus: %+v", c)
+	if r.e.GetState().Phase != PhaseStarted {
+		t.Fatal("SOLO sans mort subite: pas de fin à l'intrus")
 	}
-	_, err := r.e.IntrusSelect("i1", false, "")
+	_, err := r.e.IntrusSelect("i1", false, "", r.seq())
 	wantIntrusRef(t, err, IntrusRefItemPlayed)
-	_, err = r.e.IntrusSelect("zz", false, "")
+	_, err = r.e.IntrusSelect("zz", false, "", r.seq())
 	wantIntrusRef(t, err, IntrusRefItemNotFound)
 	r.sel("i2")
-	r.cont()
-	r.sel("i3")
-	c := r.cont()
+	c := r.sel("i3")
 	if !c.Ended || c.EndReason != IntrusEndAllGoodFound {
-		t.Fatalf("toutes les bonnes trouvées: %+v", c)
+		t.Fatalf("toutes les bonnes trouvées: fin à la désignation fatale: %+v", c)
 	}
 	st := r.e.GetState()
 	if st.Phase != PhaseRevealed || st.IntrusEndReason != IntrusEndAllGoodFound {
@@ -176,7 +162,7 @@ func TestIntrus_SoloVerdictPointsAndEnd(t *testing.T) {
 	if st.IntrusCardStates["i4"] != IntrusCardWrong || st.IntrusCardTeams["i4"] != "red" {
 		t.Errorf("grille dévoilée: %v %v", st.IntrusCardStates, st.IntrusCardTeams)
 	}
-	if _, err := r.e.IntrusSelect("i1", false, ""); err == nil {
+	if _, err := r.e.IntrusSelect("i1", false, "", r.seq()); err == nil {
 		t.Fatal("après la fin: NOT_STARTED attendu")
 	}
 }
@@ -205,8 +191,8 @@ func TestIntrus_SuddenDeathSolo(t *testing.T) {
 	if res := r.sel("i4"); !res.Eliminated {
 		t.Fatalf("éliminée: %+v", res)
 	}
-	if c := r.cont(); !c.Ended || c.EndReason != IntrusEndAllEliminated {
-		t.Fatalf("SOLO mort subite: fin dès le premier intrus: %+v", c)
+	if st := r.e.GetState(); st.Phase != PhaseRevealed || st.IntrusEndReason != IntrusEndAllEliminated {
+		t.Fatalf("SOLO mort subite: fin dès le premier intrus: %s %s", st.Phase, st.IntrusEndReason)
 	}
 }
 
@@ -217,29 +203,29 @@ func TestIntrus_ChacunSonTourRotationAndSuddenDeathLoneTeam(t *testing.T) {
 	}, "red", "blue", "green")
 	r.start()
 	r.sel("i1")
-	if c := r.cont(); c.Team != "blue" || !c.TeamChanged {
-		t.Fatalf("bonne réponse: la main passe en Chacun son tour: %+v", c)
+	if r.hand() != "blue" {
+		t.Fatalf("bonne réponse: la main passe aussitôt en Chacun son tour: %s", r.hand())
 	}
 	r.sel("i4") // blue eliminated
-	if c := r.cont(); c.Team != "green" {
-		t.Fatalf("après l'intrus de blue: green attendu: %+v", c)
+	if r.hand() != "green" {
+		t.Fatalf("après l'intrus de blue: green attendu: %s", r.hand())
 	}
 	r.sel("i2")
-	if c := r.cont(); c.Team != "red" {
-		t.Fatalf("blue éliminée sautée: red attendu: %+v", c)
+	if r.hand() != "red" {
+		t.Fatalf("blue éliminée sautée: red attendu: %s", r.hand())
 	}
 	st := r.e.GetState()
 	if !slices.Equal(st.IntrusEliminated, []string{"blue"}) {
 		t.Errorf("éliminées = %v", st.IntrusEliminated)
 	}
 	// blue's VPlayer: TEAM_ELIMINATED, green's: NOT_YOUR_TURN.
-	_, err := r.e.IntrusSelect("i3", true, "blue")
+	_, err := r.e.IntrusSelect("i3", true, "blue", r.seq())
 	wantIntrusRef(t, err, IntrusRefTeamEliminated)
-	_, err = r.e.IntrusSelect("i3", true, "green")
+	_, err = r.e.IntrusSelect("i3", true, "green", r.seq())
 	wantIntrusRef(t, err, IntrusRefNotYourTurn)
-	_, err = r.e.IntrusSelect("i3", true, "")
+	_, err = r.e.IntrusSelect("i3", true, "", r.seq())
 	wantIntrusRef(t, err, IntrusRefNotYourTurn)
-	if _, err := r.e.IntrusSelect("i3", true, "red"); err != nil {
+	if _, err := r.e.IntrusSelect("i3", true, "red", r.seq()); err != nil {
 		t.Fatalf("red a la main: %v", err)
 	}
 }
@@ -248,12 +234,12 @@ func TestIntrus_TantQueJeGagne(t *testing.T) {
 	r := newIntrusRig(t, func(q *Question) { q.IntrusMode = "TANT_QUE_JE_GAGNE" }, "red", "blue")
 	r.start()
 	r.sel("i1")
-	if c := r.cont(); c.Team != "red" || c.TeamChanged {
-		t.Fatalf("bonne réponse: garde la main: %+v", c)
+	if r.hand() != "red" {
+		t.Fatalf("bonne réponse: garde la main: %s", r.hand())
 	}
 	r.sel("i4")
-	if c := r.cont(); c.Team != "blue" {
-		t.Fatalf("intrus: équipe suivante: %+v", c)
+	if r.hand() != "blue" {
+		t.Fatalf("intrus: équipe suivante: %s", r.hand())
 	}
 }
 
@@ -268,11 +254,9 @@ func TestIntrus_ResetSeriesMaxAndWinner(t *testing.T) {
 	if res := r.sel("i1"); res.Points != 2 || !res.NewMax {
 		t.Fatalf("1re: %+v", res)
 	}
-	r.cont()
 	if res := r.sel("i2"); res.Points != 2 || !res.NewMax {
 		t.Fatalf("2e: %+v", res)
 	}
-	r.cont()
 	res := r.sel("i4")
 	if res.Points != 0 || !res.SeriesLost {
 		t.Fatalf("intrus avec RAZ: ni pénalité ni retrait, série perdue: %+v", res)
@@ -284,9 +268,8 @@ func TestIntrus_ResetSeriesMaxAndWinner(t *testing.T) {
 	if s := st.IntrusTeamSeries["red"]; s.Good != 0 || s.Points != 0 || s.Max != 4 {
 		t.Fatalf("série red = %+v", s)
 	}
-	c := r.cont()
-	if c.Team != "blue" || !c.TeamChanged {
-		t.Fatalf("la main passe à blue: %+v", c)
+	if r.hand() != "blue" {
+		t.Fatalf("la main passe à blue dans la même action: %s", r.hand())
 	}
 	st = r.e.GetState()
 	for id, s := range st.IntrusCardStates {
@@ -304,7 +287,6 @@ func TestIntrus_ResetSeriesMaxAndWinner(t *testing.T) {
 			if res.Ended {
 				t.Fatalf("fin prématurée à %s", id)
 			}
-			r.cont()
 		} else if !res.Ended || res.EndReason != IntrusEndTeamCompleted {
 			t.Fatalf("fin immédiate attendue: %+v", res)
 		}
@@ -325,13 +307,9 @@ func TestIntrus_ResetTieWinnersAtAdminEnd(t *testing.T) {
 	}, "red", "blue")
 	r.start()
 	r.sel("i1")
-	r.cont()
 	r.sel("i4") // red: MAX 2, lost
-	r.cont()
 	r.sel("i1") // blue: MAX 2
-	r.cont()
 	r.sel("i4")
-	r.cont()
 	r.e.Stop()
 	r.e.Reveal()
 	if w := r.e.GetState().IntrusWinners; !slices.Equal(w, []string{"red", "blue"}) {
@@ -350,7 +328,7 @@ func TestIntrus_HiddenMemorizeThenGridAndChrono(t *testing.T) {
 	if st.IntrusSubPhase != IntrusSubPhaseMemorize || st.CurrentTime != 3 {
 		t.Fatalf("MEMORIZE attendu: sub=%s t=%d", st.IntrusSubPhase, st.CurrentTime)
 	}
-	if _, err := r.e.IntrusSelect("i1", false, ""); err == nil {
+	if _, err := r.e.IntrusSelect("i1", false, "", r.seq()); err == nil {
 		t.Fatal("désignation pendant MEMORIZE")
 	} else {
 		wantIntrusRef(t, err, IntrusRefWrongSubPhase)
@@ -366,7 +344,7 @@ func TestIntrus_HiddenMemorizeThenGridAndChrono(t *testing.T) {
 	if st.Delay != 60 || st.CurrentTime > 60 || st.CurrentTime < 50 {
 		t.Fatalf("chrono de manche démarré à 60 s: delay=%d t=%d", st.Delay, st.CurrentTime)
 	}
-	if _, err := r.e.IntrusSelect("i1", false, ""); err != nil {
+	if _, err := r.e.IntrusSelect("i1", false, "", r.seq()); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -386,7 +364,7 @@ func TestIntrus_TimeUpEndsRoundInOneAction(t *testing.T) {
 	if st.IntrusEndReason != IntrusEndTimeUp {
 		t.Fatalf("reason = %s", st.IntrusEndReason)
 	}
-	_, err := r.e.IntrusSelect("i1", false, "")
+	_, err := r.e.IntrusSelect("i1", false, "", r.seq())
 	wantIntrusRef(t, err, IntrusRefNotStarted)
 }
 
@@ -431,9 +409,8 @@ func TestIntrus_TimeUpRacesSelectAndContinue(t *testing.T) {
 			defer close(done)
 			ids := []string{"i1", "i2", "i3", "i4", "i5"}
 			for i := 0; i < 400; i++ {
-				_, err := r.e.IntrusSelect(ids[i%len(ids)], false, "")
+				_, err := r.e.IntrusSelect(ids[i%len(ids)], false, "", r.seq())
 				if err == nil {
-					r.e.IntrusContinue()
 					continue
 				}
 				if ie, ok := err.(*IntrusError); ok && ie.Reason == IntrusRefNotStarted {
@@ -526,5 +503,80 @@ func TestValidateIntrusContent_MemorizeZeroAccepted(t *testing.T) {
 		if e := ValidateIntrusContent(c); (e == nil) != tc.ok {
 			t.Errorf("memorize %d: ok=%v, got %v", tc.n, tc.ok, e)
 		}
+	}
+}
+
+// Rév. 8 (cycle 4) — plus d'étape « Continuer » : régression « deux sélections de suite sans pause ».
+func TestIntrus_TwoSelectionsInARow_NoPauseBetween(t *testing.T) {
+	r := newIntrusRig(t, func(q *Question) { q.IntrusMode = "CHACUN_SON_TOUR" }, "red", "blue")
+	r.start()
+	r.sel("i1")
+	if r.hand() != "blue" || r.e.GetState().IntrusSubPhase != IntrusSubPhaseGrid {
+		t.Fatalf("après le verdict la main a déjà passé et la grille reste ouverte: hand=%s sub=%s", r.hand(), r.e.GetState().IntrusSubPhase)
+	}
+	if res := r.sel("i2"); res.Team != "blue" || res.Result != IntrusCardGood {
+		t.Fatalf("la 2e sélection suit aussitôt, pour blue: %+v", res)
+	}
+	if st := r.e.GetState(); st.IntrusLastResult.Seq != 2 || r.score("red") != 2 || r.score("blue") != 2 {
+		t.Fatalf("seq=%d red=%d blue=%d", st.IntrusLastResult.Seq, r.score("red"), r.score("blue"))
+	}
+}
+
+func TestIntrus_StaleSelection(t *testing.T) {
+	r := newIntrusRig(t, nil, "red")
+	r.start()
+	_, err := r.e.IntrusSelect("i1", false, "", -1) // SEQ absent
+	wantIntrusRef(t, err, IntrusRefStaleSelection)
+	r.sel("i1")                                   // seq 0 → 1
+	_, err = r.e.IntrusSelect("i2", false, "", 0) // the client still shows verdict 0
+	wantIntrusRef(t, err, IntrusRefStaleSelection)
+	if st := r.e.GetState(); st.IntrusCardStates["i2"] != IntrusCardUnplayed || st.IntrusLastResult.Seq != 1 {
+		t.Fatal("une désignation refusée laisse l'état intact")
+	}
+	if _, err := r.e.IntrusSelect("i2", false, "", 1); err != nil {
+		t.Fatalf("seq courant accepté: %v", err)
+	}
+}
+
+// Rév. 8, §6.2 / §5.4 : SCORE_CHANGE DISPLAY=false à chaque réponse, un seul marqueur DISPLAY=true en fin de manche
+// pour la gagnante (U1 sans RAZ : plus grand gain net > 0), sans toucher aux scores.
+func TestIntrus_ScoreChangeSilentThenEndMarkerForWinner(t *testing.T) {
+	r := newIntrusRig(t, func(q *Question) { q.IntrusMode = "CHACUN_SON_TOUR"; q.IntrusWrongPenalty = -1 }, "red", "blue")
+	r.start()
+	r.sel("i1") // red +2
+	if sc := r.e.GetState().ScoreChange; sc.Display || len(sc.Gains) != 1 || sc.Gains[0].Points != 2 {
+		t.Fatalf("par réponse: DISPLAY=false: %+v", sc)
+	}
+	r.sel("i4") // blue −1
+	if sc := r.e.GetState().ScoreChange; sc.Display || sc.Gains[0].Points != -1 {
+		t.Fatalf("la pénalité aussi est silencieuse: %+v", sc)
+	}
+	r.sel("i2")        // red +2 (red: 4)
+	end := r.sel("i3") // blue +2 (blue: 1) — last good answer
+	if !end.Ended || end.EndReason != IntrusEndAllGoodFound {
+		t.Fatalf("fin: %+v", end)
+	}
+	st := r.e.GetState()
+	if !slices.Equal(st.IntrusWinners, []string{"red"}) {
+		t.Fatalf("U1: red (gain net 4) gagne, WINNERS rempli sans RAZ: %v", st.IntrusWinners)
+	}
+	if sc := st.ScoreChange; !sc.Display || !slices.Equal(sc.Teams, []string{"red"}) || len(sc.Gains) != 1 || sc.Gains[0].Points != 4 {
+		t.Fatalf("marqueur de fin DISPLAY=true pour red, gain net 4: %+v", sc)
+	}
+	if r.score("red") != 4 || r.score("blue") != 1 {
+		t.Fatalf("le marqueur ne modifie aucun score: red=%d blue=%d", r.score("red"), r.score("blue"))
+	}
+}
+
+func TestIntrus_NoWinnerNoMarkerWhenNoPositiveGain(t *testing.T) {
+	r := newIntrusRig(t, func(q *Question) { q.IntrusWrongPenalty = -1 }, "red")
+	r.start()
+	r.sel("i4")
+	seq := r.e.GetState().ScoreChange.Seq
+	r.e.Stop()
+	r.e.Reveal()
+	st := r.e.GetState()
+	if len(st.IntrusWinners) != 0 || st.ScoreChange.Seq != seq || st.ScoreChange.Display {
+		t.Fatalf("aucun gain positif: ni gagnante ni marqueur: %v %+v", st.IntrusWinners, st.ScoreChange)
 	}
 }
