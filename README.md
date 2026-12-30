@@ -33,6 +33,7 @@ BuzzControl est une solution complete pour animer des jeux de quiz avec des buzz
 | **RAFALE** | 🌀 Rafale Speedy : une manche de questions qui s'enchaînent, avec le pool « Pool Speedy » (génération IA, catégories, difficultés) |
 | **PICTO** | ✏️ Picto : un dessinateur (joueur VJoueur de l'équipe, choisi ou tiré au hasard) dessine un mot secret sur sa tablette, l'équipe le devine à l'oral ; mots saisis dans la question (1 à 20) ou Pool Picto (tirage stratifié), un mot tiré au lancement ; « Trouvé ! » (y compris sur le gong), temps écoulé, arrêt, relance ; crédit manuel à l'équipe ; LED de l'équipe qui dessine |
 | **RAFALE_PICTO** | 🖍️ Rafale Picto : même dessinateur du début à la fin ; le plus de mots possible en un temps donné ; passes annoncées à l'oral et déclenchées par l'admin ou l'anim (coût en points, 1 passe ou illimitées) ; fin de pool : reboucler sur les mots passés ou finir la manche ; mots du Pool Picto ou saisis ; crédit pré-rempli (mots trouvés × points − passes × coût) |
+| **INTRUS** | 🕵️ Intrus (v14.0.0) : une grille de 4 à 12 propositions (texte, image facultative) ; l'équipe qui a la main désigne une proposition, le verdict tombe aussitôt (bonne réponse = points, intrus = pénalité). Modes SOLO, Chacun son tour, Tant que je gagne ; affichage face visible ou face cachée (mémorisation de 3 à 120 s, ou 0) ; mort subite ; pénalité ; option RAZ (série et MAX par équipe) ; points au compteur de manche, crédités en fin de manche après confirmation de l'admin ou de l'animateur ; grille réutilisant les cards de MEMOTION ; génération IA disponible (répartition 0 % par défaut) |
 
 ### Interface d'Administration
 
@@ -40,6 +41,7 @@ BuzzControl est une solution complete pour animer des jeux de quiz avec des buzz
 - Gestion des equipes et joueurs
 - Controle du jeu en temps reel (START, PAUSE, STOP)
 - Attribution des points (joueur ou equipe)
+- Génération IA de questions (SPEEDY, QCM, MEMORY, MEMOTION, ARDOISE, INTRUS selon la répartition choisie)
 - Historique complet des parties
 - Palmares par categorie
 - Sauvegarde et restauration des donnees
