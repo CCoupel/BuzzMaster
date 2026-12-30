@@ -208,7 +208,7 @@ premier appel de génération.
 | `categories` | string[] | ✅ | ≥ 1 élément ; chaque clé doit exister dans les catégories connues (dur + custom). Une clé inconnue → `400`. |
 | `volume.mode` | `"count"` \| `"duration"` | ✅ | |
 | `volume.value` | int | ✅ | mode `count` : 1..`ai.max_questions`. mode `duration` : 5..240 (minutes). |
-| `distribution` | objet | ✅ | clés ⊂ {`SPEEDY`,`QCM`,`MEMORY`,`MEMOTION`,**`MEMOTION_PLUS`**,`ARDOISE`} ; valeurs entières ≥ 0 ; **somme = 100** ; au moins une valeur > 0. `MEMOTION_PLUS` — **v7.1.0, #196, cf. §3ter** : pseudo-type de génération, absent ⇒ 0 ⇒ comportement d'avant #196 inchangé. |
+| `distribution` | objet | ✅ | clés ⊂ {`SPEEDY`,`QCM`,`MEMORY`,`MEMOTION`,**`MEMOTION_PLUS`**,`ARDOISE`,**`INTRUS`**} ; valeurs entières ≥ 0 ; **somme = 100** ; au moins une valeur > 0. `MEMOTION_PLUS` — **v7.1.0, #196, cf. §3ter** : pseudo-type de génération, absent ⇒ 0 ⇒ comportement d'avant #196 inchangé. `INTRUS` — **v14.0.0, #334, cf. Amendement v14.0.0 / `intrus.md` §11** : type générable, absent ⇒ 0 ⇒ comportement inchangé. |
 
 > Les libellés `population` / `language` / `difficulties` sont transmis **tels quels** au LLM
 > (ils servent de contexte de rédaction, pas de clés techniques). Seules `categories` et
@@ -584,7 +584,7 @@ de vérité : ce contrat.
 | `QUIZ_POPULATIONS` | `Junior (6-12 ans)`, `Ado (13-17 ans)`, `Adulte (18-64 ans)`, `Senior (65+ ans)`, `Famille` | **≥ 1**, sans doublon |
 | `QUIZ_DIFFICULTIES` | `Facile`, `Moyen`, `Difficile`, `Expert` | **≥ 1**, sans doublon |
 | `QUIZ_LANGUAGE` | `Français` (défaut), `Anglais`, `Espagnol` | **exactement 1** — inchangé |
-| Types générables | `SPEEDY`, `QCM`, `MEMORY`, `MEMOTION`, `ARDOISE` | ≥ 1 actif |
+| Types générables | `SPEEDY`, `QCM`, `MEMORY`, `MEMOTION`, `ARDOISE`, `INTRUS` (v14.0.0, #334) | ≥ 1 actif |
 
 > **Amendement v6.1.0 (§3bis)** : les listes de valeurs sont **inchangées** — seule la
 > cardinalité de `QUIZ_POPULATIONS` et `QUIZ_DIFFICULTIES` passe de 1 à N. Les noms au singulier
