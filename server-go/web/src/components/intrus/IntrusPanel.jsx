@@ -25,6 +25,8 @@ export default function IntrusPanel({ gameState, onEnd }) {
   const teams = gameState.INTRUS_CARD_TEAMS || {}
   const counts = gameState.INTRUS_COUNTS || {}
   const rows = intrusSeriesRows(gameState)
+  const roundPoints = gameState.INTRUS_ROUND_POINTS || {}
+  const counterTeams = gameState.INTRUS_PARTICIPATING_TEAMS || []
   const hidden = question?.INTRUS_DISPLAY === 'HIDDEN'
   const playing = gameState.phase === 'STARTED'
   const canEnd = playing || gameState.phase === 'PAUSED'
@@ -60,6 +62,11 @@ export default function IntrusPanel({ gameState, onEnd }) {
         })}
       </div>
 
+      {counterTeams.length > 0 && (
+        <div className="intrus-panel-series" data-testid="intrus-round">
+          {counterTeams.map(t => <span key={t}>{t} : <b>{roundPoints[t] ?? 0}</b> pts (manche)</span>)}
+        </div>
+      )}
       {rows.length > 0 && (
         <div className="intrus-panel-series" data-testid="intrus-series">
           {rows.map(r => (

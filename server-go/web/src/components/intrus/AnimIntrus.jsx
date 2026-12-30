@@ -24,6 +24,8 @@ export default function AnimIntrus() {
   const cards = buildIntrusCards({ question, gameState, getTeamColor: teamColor, wrongIds: question?.INTRUS_WRONG || [], held })
   const banner = intrusBanner(gameState, held)
   const rows = intrusSeriesRows(gameState)
+  const roundPoints = gameState.INTRUS_ROUND_POINTS || {}
+  const counterTeams = gameState.INTRUS_PARTICIPATING_TEAMS || []
   const last = held?.RESULT
   return (
     <div className="anim-intrus-zone" data-testid="anim-intrus">
@@ -34,6 +36,11 @@ export default function AnimIntrus() {
         canSelect={card => canSelectIntrusCard(card, { gameState, isAdminPreview: true })}
         onSelect={id => intrusSelect(id, gameState.INTRUS_LAST_RESULT?.SEQ ?? 0)}
       />
+      {counterTeams.length > 0 && (
+        <div className="anim-intrus-series" data-testid="anim-intrus-round">
+          {counterTeams.map(t => <span key={t}>{t} : <b>{roundPoints[t] ?? 0}</b> pts (manche)</span>)}
+        </div>
+      )}
       {rows.length > 0 && (
         <div className="anim-intrus-series" data-testid="anim-intrus-series">
           {rows.map(r => (

@@ -85,3 +85,11 @@ describe('IntrusTvGrid — contenu public', () => {
     expect(screen.queryByText('Paris')).toBeNull()
   })
 })
+
+describe('IntrusTvGrid — compteur de manche sur les chips (rév. 8)', () => {
+  it('chaque équipe participante affiche INTRUS_ROUND_POINTS à la place du score', () => {
+    mount(state({ INTRUS_PARTICIPATING_TEAMS: ['Rouge', 'Bleu'], INTRUS_ROUND_POINTS: { Rouge: 4, Bleu: -1 } }))
+    expect(screen.getByTestId('intrus-pts-Rouge').textContent).toBe('4 pts')
+    expect(screen.getByTestId('intrus-pts-Bleu').textContent).toBe('-1 pts')
+  })
+})

@@ -95,3 +95,16 @@ describe('useWebSocket — rév. 8 : plus de INTRUS_CONTINUE ni INTRUS_SELECTED'
     expect('INTRUS_SELECTED' in result.current.gameState).toBe(false)
   })
 })
+
+describe('useWebSocket — INTRUS_ROUND_POINTS (rév. 8)', () => {
+  beforeEach(() => { ws = null; sent.length = 0; vi.stubGlobal('WebSocket', MockWebSocket) })
+  afterEach(() => { vi.unstubAllGlobals() })
+  it('compteur de manche : {} au départ, reçu par UPDATE, conservé si absent', async () => {
+    const { result } = renderHook(() => useWebSocket('/ws/tv'))
+    expect(result.current.gameState.INTRUS_ROUND_POINTS).toEqual({})
+    await push({ PHASE: 'STARTED', QUESTION: GAME.QUESTION, INTRUS_ROUND_POINTS: { Rouge: 3 } })
+    expect(result.current.gameState.INTRUS_ROUND_POINTS).toEqual({ Rouge: 3 })
+    await push({ PHASE: 'STARTED', QUESTION: GAME.QUESTION })
+    expect(result.current.gameState.INTRUS_ROUND_POINTS).toEqual({ Rouge: 3 })
+  })
+})

@@ -71,7 +71,7 @@ function mapNetwork(net, legacyOnlyLocalhost, prev) {
   return prev ?? DEFAULT_NETWORK
 }
 
-// INTRUS (v14.0.0, #332, contracts/intrus.md §4): zero values of the 13 GameState fields (rév. 8: INTRUS_SELECTED removed)
+// INTRUS (v14.0.0, #332, contracts/intrus.md §4): zero values of the 14 GameState fields (rév. 8: INTRUS_SELECTED removed, INTRUS_ROUND_POINTS added)
 // (the UPDATE reducer reads each field explicitly; a field absent keeps its previous value, as for MEMOTION).
 export const INTRUS_STATE_DEFAULTS = {
   INTRUS_SUBPHASE: '',
@@ -86,6 +86,7 @@ export const INTRUS_STATE_DEFAULTS = {
   INTRUS_COUNTS: { GOOD_FOUND: 0, GOOD_TOTAL: 0, WRONG_FOUND: 0, WRONG_TOTAL: 0 },
   INTRUS_TEAM_SERIES: {},
   INTRUS_WINNERS: [],
+  INTRUS_ROUND_POINTS: {}, // team -> round counter, NOT credited to the score (rév. 8)
   INTRUS_END_REASON: '',
 }
 
@@ -625,6 +626,7 @@ export default function useWebSocket(endpoint = '/ws/admin') {
             INTRUS_COUNTS: MSG.GAME.INTRUS_COUNTS ?? prev.INTRUS_COUNTS,
             INTRUS_TEAM_SERIES: MSG.GAME.INTRUS_TEAM_SERIES ?? prev.INTRUS_TEAM_SERIES,
             INTRUS_WINNERS: MSG.GAME.INTRUS_WINNERS ?? prev.INTRUS_WINNERS,
+            INTRUS_ROUND_POINTS: MSG.GAME.INTRUS_ROUND_POINTS ?? prev.INTRUS_ROUND_POINTS,
             INTRUS_END_REASON: MSG.GAME.INTRUS_END_REASON ?? prev.INTRUS_END_REASON,
             // ARDOISE fields (v5.6.0)
             ARDOISE_ANSWERS: MSG.GAME.ARDOISE_ANSWERS !== undefined ? MSG.GAME.ARDOISE_ANSWERS : prev.ARDOISE_ANSWERS,

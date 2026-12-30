@@ -500,6 +500,7 @@ export default function GamePage() {
     rafaleCounters: gameState.RAFALE_TEAM_COUNTERS,
     rafaleBest: gameState.RAFALE_TEAM_BEST,
     pictoRoundPoints: gameState.PICTO_ROUND_POINTS,
+    intrusRoundPoints: gameState.INTRUS_ROUND_POINTS,
   })
 
   // ─── #244/#251/#254 — attribution groupée après le REVEAL ──────────────────
@@ -572,7 +573,7 @@ export default function GamePage() {
 
   const awardTeamAmount = (teamName) => {
     if (pointsInput <= 0) return pointsInput
-    if (awardManual && (questionType === 'MEMORY' || questionType === 'RAFALE' || questionType === 'RAFALE_PICTO')) return pointsInput
+    if (awardManual && (questionType === 'MEMORY' || questionType === 'RAFALE' || questionType === 'RAFALE_PICTO' || questionType === 'INTRUS')) return pointsInput
     return teamDefaultAward(teamName, pointsInput, useHints)
   }
   const awardPlayerAmount = (mac) => {
@@ -659,6 +660,9 @@ export default function GamePage() {
     }
     if (questionType === 'RAFALE_PICTO') {
       return awardManual ? 'modifié à la main, montant uniforme' : `barème de la manche — ${roundPointsFormula(gameState, gameState.question)}`
+    }
+    if (questionType === 'INTRUS') {
+      return awardManual ? 'modifié à la main, montant uniforme' : 'compteur de manche, par équipe'
     }
     if (questionType === 'RAFALE' || questionType === 'MEMORY') {
       return awardManual ? 'modifié à la main, montant uniforme' : 'barème de la question, par équipe'

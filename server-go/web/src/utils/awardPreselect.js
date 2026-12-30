@@ -37,12 +37,15 @@ function candidateKeys({ question, gameState, bumpers, awardLevel }) {
   const gs = gameState || {}
   const player = awardLevel === 'PLAYER'
   // Ces types créditent des équipes (clés = noms) : au niveau JOUEUR, aucune clé n'est valide.
-  if (player && ['PICTO', 'RAFALE_PICTO', 'MEMORY', 'RAFALE'].includes(question?.TYPE)) return []
+  if (player && ['PICTO', 'RAFALE_PICTO', 'MEMORY', 'RAFALE', 'INTRUS'].includes(question?.TYPE)) return []
   switch (question?.TYPE) {
     case 'PICTO':
       return gs.PICTO_OUTCOME === 'FOUND' && gs.PICTO_TEAM ? [gs.PICTO_TEAM] : []
     case 'RAFALE_PICTO':
       return (gs.PICTO_ROUND_POINTS ?? 0) > 0 && gs.PICTO_TEAM ? [gs.PICTO_TEAM] : []
+    case 'INTRUS':
+      // intrus.md §5.4 : gagnante(s) proposée(s) par le serveur (plus grand INTRUS_ROUND_POINTS > 0, ex æquo possibles)
+      return (Array.isArray(gs.INTRUS_WINNERS) ? gs.INTRUS_WINNERS : []).filter(t => (gs.INTRUS_ROUND_POINTS?.[t] ?? 0) > 0)
     case 'MEMORY': {
       const teams = participants(gs.MEMORY_PARTICIPATING_TEAMS)
       if (question.MEMORY_MODE === 'SOLO') return teams.slice(0, 1)

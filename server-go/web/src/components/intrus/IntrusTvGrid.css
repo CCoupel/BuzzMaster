@@ -11,3 +11,4 @@
 .memory-team-chip.intrus-out { opacity: .5; text-decoration: line-through; }
 .memory-team-chip.intrus-win { box-shadow: 0 0 1.4vw #fde68a; transform: scale(1.08); }
 .intrus-chip-max { margin-left: .5em; font-weight: 700; opacity: .9; font-size: .75em; }
+.intrus-chip-pts { margin-left: .4em; font-weight: 700; opacity: .95; }

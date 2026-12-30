@@ -33,6 +33,7 @@ export default function IntrusTvGrid({
   const series = gameState.INTRUS_TEAM_SERIES || {}
   const withReset = Object.keys(series).length > 0
   const seriesRows = intrusSeriesRows(gameState)
+  const roundPoints = gameState.INTRUS_ROUND_POINTS || {}
 
   const teamChips = (
     <div className="zone-answers">
@@ -55,6 +56,7 @@ export default function IntrusTvGrid({
                 {isActive && <span className="team-play-icon">🎮</span>}
                 {win && <span className="team-play-icon">🏆</span>}
                 <span className="team-name">{name}</span>
+                <small className="intrus-chip-pts" data-testid={`intrus-pts-${name}`}>{roundPoints[name] ?? 0} pts</small>
                 {withReset && row && <small className="intrus-chip-max">MAX {row.max}</small>}
               </div>
             )

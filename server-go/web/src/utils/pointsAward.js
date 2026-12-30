@@ -187,7 +187,7 @@ export function resolvePointsTarget(question) {
 export function resolveAwardLevel(question) {
   const type = question?.TYPE
   // PICTO et RAFALE_PICTO (famille Picto, contrat picto.md §7 et §17) : équipe seule, pas de score individuel pour le dessinateur
-  if (type === 'MEMORY' || type === 'MEMOTION' || type === 'RAFALE' || isPictoFamily(type)) return 'TEAM'
+  if (type === 'MEMORY' || type === 'MEMOTION' || type === 'RAFALE' || type === 'INTRUS' || isPictoFamily(type)) return 'TEAM'
   const target = question?.POINTS_TARGET
   if (target === 'TEAM' || target === 'PLAYER') return target
   // QCM, ARDOISE : TEAM ; SPEEDY (et tout type inconnu / absent, jamais servi par le serveur) : PLAYER
@@ -355,12 +355,13 @@ export function calcQcmTeamAward(question, basePoints, teamBumpers, invalidatedC
  * @param {Object<string,number>} [p.memoryTeamErrors] - gameState.MEMORY_TEAM_ERRORS
  * @param {Object<string,number>} [p.rafaleCounters] - gameState.RAFALE_TEAM_COUNTERS
  * @param {Object<string,number>} [p.rafaleBest] - gameState.RAFALE_TEAM_BEST
+ * @param {Object<string,number>} [p.intrusRoundPoints] - gameState.INTRUS_ROUND_POINTS (INTRUS)
  * @param {boolean} [p.useHints] - QCM : false = montant uniforme (commutateur « Tenir compte des indices » désactivé, #254)
  * @returns {number}
  */
 export function defaultTeamAward({
   question, teamName, basePoints, teamBumpers, invalidatedCount = 0, memorySoloScore = null,
-  memoryTeamPairs, memoryTeamErrors, rafaleCounters, rafaleBest, useHints = true, pictoRoundPoints,
+  memoryTeamPairs, memoryTeamErrors, rafaleCounters, rafaleBest, useHints = true, pictoRoundPoints, intrusRoundPoints,
 }) {
   // #254 : montant négatif (pénalité) = uniforme, quel que soit le type
   if (!(basePoints > 0)) return basePoints
@@ -372,6 +373,9 @@ export function defaultTeamAward({
     amount = memorySoloScore.score
   } else if (question?.TYPE === 'QCM' && question?.QCM_HINTS_ENABLED) {
     amount = calcQcmTeamAward(question, basePoints, teamBumpers, invalidatedCount, useHints).amount
+  } else if (question?.TYPE === 'INTRUS' && Number.isInteger(intrusRoundPoints?.[teamName])) {
+    // INTRUS (intrus.md §5.4) : crédit pré-rempli = compteur de manche de l'équipe, calculé par le serveur ; ajustable
+    amount = intrusRoundPoints[teamName]
   } else if (question?.TYPE === 'RAFALE_PICTO' && Number.isInteger(pictoRoundPoints)) {
     // Rafale Picto (picto.md §17.7) : crédit pré-rempli = PICTO_ROUND_POINTS, calculé par le serveur
     // (max(0, trouvés × POINTS − passes × coût)) ; jamais recalculé ici.

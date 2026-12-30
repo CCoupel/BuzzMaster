@@ -597,6 +597,11 @@ export default function AnimPage() {
       // Rafale Picto (picto.md §17.7) : crédit pré-rempli = montant suggéré par le serveur (PICTO_ROUND_POINTS), ajustable
       return { amount: Number.isInteger(gameState.PICTO_ROUND_POINTS) ? gameState.PICTO_ROUND_POINTS : basePoints, hasCorrectAnswer: null }
     }
+    if (question?.TYPE === 'INTRUS') {
+      // INTRUS (intrus.md §5.4) : crédit pré-rempli = compteur de manche de l'équipe (INTRUS_ROUND_POINTS), ajustable
+      const counter = gameState.INTRUS_ROUND_POINTS?.[teamName]
+      return { amount: Number.isInteger(counter) ? counter : basePoints, hasCorrectAnswer: null }
+    }
     if (question?.TYPE === 'RAFALE') {
       // RAFALE (v8.0.0, #16/#199, contrat rafale.md §6.2) — même règle que
       // GamePage.jsx (mutualisée, utils/pointsAward.js) : suggestion =
@@ -1074,7 +1079,8 @@ export default function AnimPage() {
           // MEMORY_PARTICIPATING_TEAMS ne se voit proposer que "0 pt".
           // PICTO (#194, contrat picto.md §7) : « +N pts » seulement pour l'équipe qui a trouvé (issue FOUND), « 0 pt » pour toutes les autres
           const isPictoQuestion = isPictoFamily(question?.TYPE)
-          const attempted = isPictoQuestion ? (gameState.PICTO_TEAM === team.name && (question?.TYPE === 'RAFALE_PICTO' ? (gameState.PICTO_ROUND_POINTS || 0) > 0 : gameState.PICTO_OUTCOME === 'FOUND')) : isMemoryQuestion ? memoryParticipating : isRafaleQuestion ? rafaleParticipating : canAwardPoints(question, bumpersByTeam[team.name])
+          const isIntrusQuestion = question?.TYPE === 'INTRUS'
+          const attempted = isIntrusQuestion ? (gameState.INTRUS_ROUND_POINTS?.[team.name] ?? 0) > 0 : isPictoQuestion ? (gameState.PICTO_TEAM === team.name && (question?.TYPE === 'RAFALE_PICTO' ? (gameState.PICTO_ROUND_POINTS || 0) > 0 : gameState.PICTO_OUTCOME === 'FOUND')) : isMemoryQuestion ? memoryParticipating : isRafaleQuestion ? rafaleParticipating : canAwardPoints(question, bumpersByTeam[team.name])
           const teamCreditAmount = attempted ? getTeamAward(team.name).amount : null
           const noAttemptLabel = question?.TYPE === 'QCM' ? 'pas de réponse' : 'pas de buzz'
           const hasExtra = reactionTime || qcmAnswer || creditEnabled || memoryStat || motionStat || rafaleStat
