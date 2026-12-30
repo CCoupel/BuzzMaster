@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import useWebSocket from './useWebSocket'
-import { buildIntrusCards, canSelectIntrusCard } from '../utils/intrusCardsView'
+import { buildIntrusCards, canSelectIntrusCard, intrusBanner } from '../utils/intrusCardsView'
 
 // Cycle 3 (#332, KO B2) : le hook ne recopiait aucun champ INTRUS_* dans gameState → INTRUS_SUBPHASE restait
 // undefined → aucune card sélectionnable. Ces tests passent par le vrai hook (message serveur → état React → clic → trame).
@@ -76,5 +76,15 @@ describe('useWebSocket — champs INTRUS (#332, cycle 3)', () => {
     expect(canSelectIntrusCard(card, { gameState: gs, playerTeam: 'Rouge' })).toBe(true)
     act(() => result.current.intrusSelect(card.id))
     expect(sent).toContainEqual({ ACTION: 'INTRUS_SELECT', MSG: { ID: 'i1' } })
+  })
+})
+
+describe('INTRUS HIDDEN avec mémorisation 0 : directement en GRID, cards de dos (rév. 7)', () => {
+  it('aucune hypothèse « HIDDEN ⇒ MEMORIZE » : cards de dos, sélectionnables, sans bandeau « Mémorisez ! »', () => {
+    const gs = { ...GAME, phase: 'STARTED', question: { ...GAME.QUESTION, INTRUS_DISPLAY: 'HIDDEN', INTRUS_MEMORIZE_DURATION: 0 } }
+    const cards = buildIntrusCards({ question: gs.question, gameState: gs, getTeamColor: () => '#f00' })
+    expect(cards.every(c => c.face === 'back')).toBe(true)
+    expect(canSelectIntrusCard(cards[0], { gameState: gs, isAdminPreview: true })).toBe(true)
+    expect(intrusBanner(gs)).not.toMatch(/Mémorisez/)
   })
 })
