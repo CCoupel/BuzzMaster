@@ -3615,7 +3615,7 @@ Une question INTRUS pose un thème et une grille de 4 à 12 propositions (texte,
 - Thème, catégorie, points par bonne réponse, chronomètre de manche (0 = aucun).
 - Propositions : texte obligatoire (1 à 40 caractères, sans doublon), image facultative. Marquer les intrus.
 - Mode : **SOLO**, **Chacun son tour** ou **Tant que je gagne**.
-- Affichage : **face visible** (textes lisibles en permanence) ou **face cachée** (mémorisation puis cards retournées ; durée de 3 à 120 s).
+- Affichage : **face visible** (textes lisibles en permanence) ou **face cachée** (mémorisation puis cards retournées ; durée de 3 à 120 s, ou **0** : pas de mémorisation, les cards apparaissent directement retournées).
 - Options : mort subite (un intrus élimine l'équipe) ; pénalité par intrus (0 à −100) ; **RAZ** (seulement avec « Tant que je gagne ») : à chaque changement d'équipe la grille est remise en jeu, et chaque équipe joue pour sa meilleure série (MAX). L'équipe qui sélectionne toutes les bonnes réponses gagne. Avec RAZ, la pénalité est ignorée.
 
 Le serveur refuse une question invalide et affiche le code de refus sur la ligne concernée. Les images sont publiques (TV, tablettes, anim) : ne pas y mettre d'indice sur le verdict.
@@ -3623,7 +3623,7 @@ Le serveur refuse une question invalide et affiche le code de refus sur la ligne
 ### Animer la manche
 
 1. Choisir les équipes participantes et leur ordre (régie). La première équipe a la main.
-2. Lancer la question. En face cachée, les propositions sont montrées pendant la mémorisation, puis retournées.
+2. Lancer la question. En face cachée, les propositions sont montrées pendant la mémorisation, puis retournées ; avec une durée de mémorisation de 0, elles sont retournées dès le lancement.
 3. L'équipe qui a la main désigne une proposition (tablette de l'équipe, anim, ou aperçu TV de la régie). Bonne réponse : points. Intrus : pénalité, et élimination en mort subite.
 4. « Continuer » (anim ou régie) efface le verdict et passe la main selon le mode. Le chronomètre de manche, s'il existe, continue pendant le verdict.
 5. La manche finit : sans RAZ, quand il n'y a plus de bonne réponse à trouver ou plus d'intrus à trouver ; en mort subite, quand toutes les équipes sont éliminées (en SOLO, dès le premier intrus). Une équipe active seule en mort subite continue. Elle finit aussi au chronomètre, ou par « Terminer la manche » (régie). Avec RAZ, « plus d'intrus à trouver » ne termine pas la manche. Avec RAZ, une équipe qui sélectionne toutes les bonnes réponses gagne immédiatement.

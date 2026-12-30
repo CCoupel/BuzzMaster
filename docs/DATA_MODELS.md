@@ -2135,7 +2135,7 @@ Référence : `contracts/intrus.md` §3. Une question INTRUS pose un thème (`QU
   "INTRUS_WRONG": ["i6"],               // intrus — SECRET (jamais TV ni tablettes)
   "INTRUS_MODE": "TANT_QUE_JE_GAGNE",   // SOLO | CHACUN_SON_TOUR | TANT_QUE_JE_GAGNE ; absent = SOLO
   "INTRUS_DISPLAY": "HIDDEN",           // VISIBLE | HIDDEN ; absent = VISIBLE
-  "INTRUS_MEMORIZE_DURATION": 10,       // 3 à 120 s, HIDDEN seulement
+  "INTRUS_MEMORIZE_DURATION": 10,       // 0 (pas de mémorisation) ou 3 à 120 s, HIDDEN seulement
   "INTRUS_SUDDEN_DEATH": true,          // absent = false
   "INTRUS_RESET": false,                // absent = false ; TANT_QUE_JE_GAGNE seulement
   "INTRUS_WRONG_PENALTY": -1            // −100..0, 0 = aucune ; ignorée avec la RAZ
@@ -2157,7 +2157,7 @@ Appliquées côté serveur uniquement, à l'upload (`POST /questions`, multipart
 | `INTRUS_WRONG` non vide, IDs existants, au moins une bonne réponse | `INTRUS_WRONG_COUNT` |
 | `INTRUS_MODE` valide ou absent | `INTRUS_MODE_INVALID` |
 | `INTRUS_DISPLAY` valide ou absent | `INTRUS_DISPLAY_INVALID` |
-| `HIDDEN` : mémorisation entière de 3 à 120 | `INTRUS_MEMORIZE_INVALID` |
+| `HIDDEN` : mémorisation entière égale à 0 (pas de phase `MEMORIZE`) ou de 3 à 120 ; 1, 2, négative, > 120 ou non entière refusée | `INTRUS_MEMORIZE_INVALID` |
 | `INTRUS_RESET = true` seulement en `TANT_QUE_JE_GAGNE` | `INTRUS_RESET_MODE` |
 | Image : extension autorisée (png, jpg, jpeg, gif, webp, svg), 2 Mo max par fichier, chemin dans `questions/<id>/` | `INTRUS_IMAGE_INVALID` |
 

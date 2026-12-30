@@ -6,7 +6,7 @@ Historique des versions du projet BuzzControl.
 
 ### Added
 
-- **Jeu INTRUS — « trouver les bonnes réponses sans tomber sur les intrus » (#332)** : nouveau type de question. Une grille de 4 à 12 propositions (texte, image facultative) ; l'équipe qui a la main désigne une proposition et le verdict tombe aussitôt. Modes SOLO, Chacun son tour et Tant que je gagne ; affichage face visible ou face cachée (mémorisation) ; mort subite ; pénalité ; option RAZ (série et MAX par équipe, fin immédiate quand une équipe complète sa série ; sinon au chronomètre, à la régie ou quand toutes les équipes sont éliminées, la plus grande série gagnant). Éditeur de question, régie, TV, tablettes VPlayer et conduite anim. Les LED et l'ambiance suivent l'équipe qui a la main. Procédure manuelle : `tests/procedures/`.
+- **Jeu INTRUS — « trouver les bonnes réponses sans tomber sur les intrus » (#332)** : nouveau type de question. Une grille de 4 à 12 propositions (texte, image facultative) ; l'équipe qui a la main désigne une proposition et le verdict tombe aussitôt. Modes SOLO, Chacun son tour et Tant que je gagne ; affichage face visible ou face cachée (mémorisation de 3 à 120 s, ou 0 pour aucune mémorisation) ; mort subite ; pénalité ; option RAZ (série et MAX par équipe, fin immédiate quand une équipe complète sa série ; sinon au chronomètre, à la régie ou quand toutes les équipes sont éliminées, la plus grande série gagnant). Éditeur de question, régie, TV, tablettes VPlayer et conduite anim. Les LED et l'ambiance suivent l'équipe qui a la main. Procédure manuelle : `tests/procedures/`.
 
 ### Changed
 

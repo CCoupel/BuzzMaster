@@ -1377,11 +1377,11 @@ Référence : `contracts/intrus.md` (rév. 6). La machine d'états principale es
 
 | Sous-phase | Quand | Sortie |
 |------------|-------|--------|
-| `MEMORIZE` | `INTRUS_DISPLAY = HIDDEN` seulement : toutes les faces montrées pendant `INTRUS_MEMORIZE_DURATION` secondes (3 à 120) | Minuterie échue → `GRID` (jamais `OnTimeUp` ni `Stop`) |
+| `MEMORIZE` | `INTRUS_DISPLAY = HIDDEN` et `INTRUS_MEMORIZE_DURATION` de 3 à 120 s : toutes les faces montrées pendant la durée. **Absente si la durée vaut 0** (pas de mémorisation, rév. 7) | Minuterie échue → `GRID` (jamais `OnTimeUp` ni `Stop`) |
 | `GRID` | Grille en jeu : l'équipe qui a la main désigne une proposition | `INTRUS_SELECT` → `REVEAL`, ou fin de manche |
 | `REVEAL` | Verdict affiché (bon ou intrus), en attente de « Continuer » | `INTRUS_CONTINUE` → `GRID` ou fin de manche |
 
-En `VISIBLE`, la manche entre directement en `GRID` au `STARTED`.
+En `VISIBLE`, la manche entre directement en `GRID` au `STARTED`. En `HIDDEN` avec `INTRUS_MEMORIZE_DURATION = 0`, c'est pareil : pas de `MEMORIZE`, la grille est face cachée (dos à coordonnées) dès le `STARTED`.
 
 ### Verdict immédiat
 
@@ -1417,7 +1417,7 @@ Testée à `INTRUS_CONTINUE`, dans l'ordre :
 
 ### Chronomètre global
 
-`TIME > 0` : le chronomètre de manche démarre à l'entrée en `GRID` (au `STARTED` en `VISIBLE`, à la fin de la mémorisation en `HIDDEN`). À l'expiration, `OnTimeUp` puis `INTRUS_END_REASON = TIME_UP` et révélation dans la même action. Il continue pendant le verdict affiché. `TIME = 0` : pas de chronomètre.
+`TIME > 0` : le chronomètre de manche démarre à l'entrée en `GRID` (au `STARTED` en `VISIBLE` et en `HIDDEN` sans mémorisation, à la fin de la mémorisation en `HIDDEN` avec une durée de 3 à 120 s). À l'expiration, `OnTimeUp` puis `INTRUS_END_REASON = TIME_UP` et révélation dans la même action. Il continue pendant le verdict affiché. `TIME = 0` : pas de chronomètre.
 
 ### Refus (`ACTION_REFUSED`)
 
