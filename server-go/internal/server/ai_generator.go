@@ -410,9 +410,9 @@ func buildQuestionSchema(categories, difficulties []string, activeTypes []string
 
 	// #196 QUALIF v7.1.0.7 bugfix — only build the anyOf branches for types
 	// actually present in activeTypes (see this function's own doc comment
-	// above for why). isActive/allVariants keep the six variant() calls
+	// above for why). isActive/allVariants keep the seven variant() calls (INTRUS joined in #334)
 	// exactly as they were — declared unconditionally, filtered here — so a
-	// future 7th type only ever needs one more map entry, not a new
+	// future type only ever needs one more map entry, not a new
 	// if-cascade.
 	isActive := make(map[string]bool, len(activeTypes))
 	for _, t := range activeTypes {
