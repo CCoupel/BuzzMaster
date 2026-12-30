@@ -23,7 +23,7 @@ les champs inconnus.
   `TEAM_COMPLETED` et `TIME_UP`).
 - **[NEW]** Actions WebSocket entrantes : `INTRUS_SET_TEAMS` (admin), `INTRUS_SELECT { ID, SEQ }` (TV, VPlayer, anim ;
   verdict, points, passage de main et fin de manche dans la même action) ; refus par l'`ACTION_REFUSED` existant
-  (`NOT_YOUR_TURN`, `TEAM_ELIMINATED`, `ITEM_ALREADY_PLAYED`, `STALE_SELECTION`…).
+  (`STALE_SELECTION`, `TEAM_ELIMINATED` — testé avant `NOT_YOUR_TURN` pour un VPlayer d'équipe éliminée —, `NOT_YOUR_TURN`, `ITEM_ALREADY_PLAYED`…).
 - **[CHANGED]** `award-preselect.md` rév. 4 : ligne INTRUS — présélection = `INTRUS_WINNERS`, montant par équipe =
   `INTRUS_ROUND_POINTS` ; le crédit reste manuel (« Attribuer les points » → `TEAM_POINTS_BATCH`). Le moteur INTRUS ne
   crédite plus rien en cours de manche (aucun `SCORE_CHANGE` ni `POINTS_AWARDED` de sa part).

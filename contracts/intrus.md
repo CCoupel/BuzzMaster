@@ -217,7 +217,8 @@ test de fin de manche (§6.3 / §6.4), puis — si la manche continue — le pas
 
 **Refus** (`ACTION_REFUSED { ACTION, REASON }`, ciblé vers l'émetteur, même mécanisme que #248/#253), dans cet ordre :
 `NOT_STARTED`, `WRONG_SUBPHASE` (désignation pendant `MEMORIZE`), `STALE_SELECTION` **[rév. 8]**, `ITEM_NOT_FOUND`,
-`NOT_YOUR_TURN` (VPlayer d'une autre équipe ou non lié), `TEAM_ELIMINATED`, `ITEM_ALREADY_PLAYED` (proposition déjà
+`TEAM_ELIMINATED` (VPlayer dont l'équipe est éliminée — testé **avant** `NOT_YOUR_TURN`, conformément à §6.5),
+`NOT_YOUR_TURN` (VPlayer d'une autre équipe active, ou non lié), `ITEM_ALREADY_PLAYED` (proposition déjà
 désignée dans la grille en jeu, c'est-à-dire depuis la dernière RAZ avec l'option, depuis le début sans elle).
 
 **Concurrence** **[rév. 8]** : sans étape entre deux désignations, deux désignations quasi simultanées (tablette +
