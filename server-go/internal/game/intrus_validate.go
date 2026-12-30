@@ -119,8 +119,9 @@ func ValidateIntrusContent(c IntrusContent) *IntrusInvalid {
 	switch c.Display {
 	case "", IntrusDisplayVisible:
 	case IntrusDisplayHidden:
-		if c.MemorizeDuration < IntrusMemorizeMin || c.MemorizeDuration > IntrusMemorizeMax {
-			return intrusInvalid(IntrusErrMemorizeInvalid, "la mémorisation dure de %d à %d secondes", IntrusMemorizeMin, IntrusMemorizeMax)
+		// 0 = no memorisation phase: the grid is played face down from the start (A4, cycle 3).
+		if c.MemorizeDuration != 0 && (c.MemorizeDuration < IntrusMemorizeMin || c.MemorizeDuration > IntrusMemorizeMax) {
+			return intrusInvalid(IntrusErrMemorizeInvalid, "la mémorisation dure 0 (aucune) ou de %d à %d secondes", IntrusMemorizeMin, IntrusMemorizeMax)
 		}
 	default:
 		return intrusInvalid(IntrusErrDisplayInvalid, "affichage %q inconnu (VISIBLE ou HIDDEN)", c.Display)

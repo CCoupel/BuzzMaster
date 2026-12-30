@@ -455,7 +455,7 @@ type TypedContent struct {
 	IntrusWrong            []string     `json:"INTRUS_WRONG,omitempty"`             // IDs of the odd ones out — SECRET
 	IntrusMode             string       `json:"INTRUS_MODE,omitempty"`              // SOLO (default) | CHACUN_SON_TOUR | TANT_QUE_JE_GAGNE
 	IntrusDisplay          string       `json:"INTRUS_DISPLAY,omitempty"`           // VISIBLE (default) | HIDDEN
-	IntrusMemorizeDuration int          `json:"INTRUS_MEMORIZE_DURATION,omitempty"` // HIDDEN only: 3..120 seconds
+	IntrusMemorizeDuration int          `json:"INTRUS_MEMORIZE_DURATION,omitempty"` // HIDDEN only: 0 (no memorisation) or 3..120 seconds
 	IntrusSuddenDeath      bool         `json:"INTRUS_SUDDEN_DEATH,omitempty"`
 	IntrusReset            bool         `json:"INTRUS_RESET,omitempty"`         // TANT_QUE_JE_GAGNE only
 	IntrusWrongPenalty     WrongPenalty `json:"INTRUS_WRONG_PENALTY,omitempty"` // -100..0, ignored with the reset

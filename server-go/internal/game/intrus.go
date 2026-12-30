@@ -324,7 +324,7 @@ func (e *Engine) startIntrusRoundUnsafe() (memorize int) {
 		e.intrusSetCurrentTeamUnsafe(st.IntrusParticipating[0])
 	}
 
-	if q.IntrusHidden() {
+	if q.IntrusHidden() && q.IntrusMemorizeDuration > 0 { // duration 0: no MEMORIZE, straight to the face-down grid
 		st.IntrusSubPhase = IntrusSubPhaseMemorize
 		// Initialised synchronously so the first broadcast already carries the memorisation countdown.
 		st.CurrentTime = q.IntrusMemorizeDuration

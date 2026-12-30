@@ -132,12 +132,12 @@ func TestIntrusValidate_ModeAndDisplay(t *testing.T) {
 }
 
 func TestIntrusValidate_MemorizeBounds(t *testing.T) {
-	for _, d := range []int{-1, 0, 2, 121, 1000} {
+	for _, d := range []int{-1, 2, 121, 1000} {
 		c := validIntrus()
 		c.Display, c.MemorizeDuration = IntrusDisplayHidden, d
 		wantCode(t, c, IntrusErrMemorizeInvalid)
 	}
-	for _, d := range []int{3, 10, 120} {
+	for _, d := range []int{0, 3, 10, 120} { // 0 = aucune mémorisation (A4, cycle 3)
 		c := validIntrus()
 		c.Display, c.MemorizeDuration = IntrusDisplayHidden, d
 		wantCode(t, c, "")

@@ -491,3 +491,29 @@ func TestIntrus_TimeZeroOrInvalidMeansNoChrono(t *testing.T) {
 		}
 	}
 }
+
+// A4 (cycle 3): HIDDEN with a memorisation of 0 has no MEMORIZE phase; the grid is face down from the start.
+func TestIntrus_HiddenMemorizeZero_StraightToGrid(t *testing.T) {
+	r := newIntrusRig(t, func(q *Question) { q.IntrusDisplay = IntrusDisplayHidden; q.IntrusMemorizeDuration = 0; q.Time = "60" }, "red")
+	r.start()
+	if st := r.e.GetState(); st.IntrusSubPhase != IntrusSubPhaseGrid {
+		t.Fatalf("subphase = %q, want GRID", st.IntrusSubPhase)
+	}
+	if res := r.sel("i1"); res.Result != IntrusCardGood {
+		t.Fatalf("a face-down grid must be playable at once: %+v", res)
+	}
+}
+
+func TestValidateIntrusContent_MemorizeZeroAccepted(t *testing.T) {
+	base := IntrusContent{Items: []IntrusItem{{ID: "a", Text: "a"}, {ID: "b", Text: "b"}, {ID: "c", Text: "c"}, {ID: "d", Text: "d"}}, Wrong: []string{"d"}, Display: IntrusDisplayHidden}
+	for _, tc := range []struct {
+		n  int
+		ok bool
+	}{{0, true}, {3, true}, {120, true}, {1, false}, {2, false}, {121, false}, {-1, false}} {
+		c := base
+		c.MemorizeDuration = tc.n
+		if e := ValidateIntrusContent(c); (e == nil) != tc.ok {
+			t.Errorf("memorize %d: ok=%v, got %v", tc.n, tc.ok, e)
+		}
+	}
+}

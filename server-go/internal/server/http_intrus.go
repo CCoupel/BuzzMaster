@@ -108,7 +108,8 @@ func (h *HTTPServer) applyIntrusFields(r *http.Request, questionID, questionsDir
 	suddenDeath := r.FormValue("intrus_sudden_death") == "true"
 	memorize := 0
 	if display == game.IntrusDisplayHidden {
-		// An absent / unreadable duration is refused below (0 is out of 3..120), like any other invalid value.
+		// An absent / unreadable duration is refused below (-1 is out of range); an explicit 0 means "no memorisation".
+		memorize = -1
 		if n, err := strconv.Atoi(strings.TrimSpace(r.FormValue("intrus_memorize_duration"))); err == nil {
 			memorize = n
 		}
