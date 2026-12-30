@@ -338,5 +338,5 @@ Référence : `contracts/intrus.md` §9. Aucun changement firmware.
 - **Autres équipes** (éliminées comprises) : buzzers en `DIM`, couleur d'équipe, intensité `DimIntensityFor(rgb)`.
 - **Avant qu'une équipe soit choisie**, à l'arrêt et en `REVEALED` : couleur d'équipe en `SOLID`.
 - **Pause** : `DIM`.
-- Rafraîchies à chaque passage de main (`INTRUS_CONTINUE`).
+- Rafraîchies à chaque passage de main (dans la même action que la désignation qui le provoque).
 - L'appui sur un buzzer est ignoré par le moteur, quelle que soit la LED allumée.

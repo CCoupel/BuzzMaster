@@ -594,17 +594,19 @@ Fichier : `components/WaitReasonLines.jsx`. Affiche la liste des motifs de bloca
 
 ### INTRUS — composants de la manche (v14.0.0, #332)
 
-Dossier `components/intrus/` et adaptateur `utils/intrusCardsView.js`. Référence : `contracts/intrus.md` (rév. 6), §2 D4 et §5.7.
+Dossier `components/intrus/` et adaptateur `utils/intrusCardsView.js`. Référence : `contracts/intrus.md` (rév. 8), §2 D4 et §5.7.
 
 | Élément | Fichier | Rôle |
 |---------|---------|------|
 | `IntrusEditor` | `components/intrus/IntrusEditor.jsx` | Éditeur de la question INTRUS (propositions, image, intrus, options), câblé dans `QuestionsPage.jsx`. L'aperçu des cards passe par `MotionCardGrid` |
-| `IntrusPanel` | `components/intrus/IntrusPanel.jsx` | Panneau régie (`GamePage.jsx`) : clé (coordonnées, ✓/✗, état), mode d'affichage, compteurs, séries / MAX en RAZ, boutons « Continuer » (actif quand un verdict attend) et « Terminer la manche ». Le choix des équipes n'y est pas (c'est `ParticipatingTeamsSelector`). Le panneau ne rend aucune grille de cards : la désignation côté régie passe par l'aperçu TV (`QuestionPreview` → `PlayerDisplay` → `IntrusTvGrid` → `MotionCardGrid`). La clé est en lecture seule (`INTRUS_SELECT` n'est pas ouvert à l'admin) |
+| `IntrusPanel` | `components/intrus/IntrusPanel.jsx` | Panneau régie (`GamePage.jsx`) : clé (coordonnées, ✓/✗, état), mode d'affichage, compteurs, séries / MAX en RAZ, bouton « Terminer la manche ». Le choix des équipes n'y est pas (c'est `ParticipatingTeamsSelector`). Le panneau ne rend aucune grille de cards. La clé est en lecture seule (`INTRUS_SELECT` n'est pas ouvert à l'admin) |
 | `IntrusTvGrid` | `components/intrus/IntrusTvGrid.jsx` | Grille TV (`PlayerDisplay.jsx`) : rend `MotionCardGrid`, cards construites par `intrusCardsView` |
-| `AnimIntrus` | `components/intrus/AnimIntrus.jsx` | Conduite sur `/anim` (`AnimConductPanel.jsx`) : rend `AnimMotionGrid` paramétrée (cards normalisées + HUD), bouton « Continuer » |
+| `AnimIntrus` | `components/intrus/AnimIntrus.jsx` | Conduite sur `/anim` (`AnimConductPanel.jsx`) : rend `AnimMotionGrid` paramétrée (cards normalisées + HUD) |
 | `utils/intrusCardsView.js` | `utils/intrusCardsView.js` | Adaptateur INTRUS → cards normalisées : `intrusOrderedItems` (ordre `INTRUS_ORDER`), `buildIntrusCards`, `canSelectIntrusCard`, `intrusBanner`, `intrusHud`, `intrusSeriesRows` |
 
 **Réutilisation** : aucun nouveau composant de grille. La grille s'appuie sur `MotionCardGrid` / `MotionCardTile` (TV, aperçu éditeur), sur `AnimMotionGrid` (anim) et sur `utils/motionGrid.js` (colonnes). Il n'y a pas de zoom plein écran pour INTRUS : le retournement se fait sur place, piloté par la face de la card (`card.face`, branche dédiée de `MotionCardTile` : rotation 0° pour le dos, 180° pour l'autre face, 0,5 s). `IntrusTvGrid` et l'éditeur ne passent pas `flippable` / `flipped`.
+
+**Verdict visible 1,5 s avec RAZ** : affichage client seulement (`SEQ` nouveau, card désignée déjà remise en jeu) ; ne bloque aucune saisie.
 
 **Confidentialité** : `INTRUS_WRONG` n'est jamais envoyé à la TV ni aux tablettes (`SecretQuestionFields`). La clé n'apparaît que dans l'éditeur, la régie et l'anim.
 

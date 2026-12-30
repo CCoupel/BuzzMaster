@@ -3608,7 +3608,7 @@ Les changements apparaissent en direct sur la TV, le VJoueur et l'animateur, san
 
 ## Jeu INTRUS — créer et animer une question (v14.0.0, #332)
 
-Une question INTRUS pose un thème et une grille de 4 à 12 propositions (texte, image facultative). Certaines sont bonnes (liées au thème), d'autres sont des intrus. Une équipe désigne une proposition et le verdict tombe aussitôt.
+Une question INTRUS pose un thème et une grille de 4 à 12 propositions (texte, image facultative). Certaines sont bonnes (liées au thème), d'autres sont des intrus. L'équipe qui a la main désigne une proposition : le verdict tombe aussitôt, et la main passe sans étape intermédiaire.
 
 ### Créer la question (éditeur)
 
@@ -3623,7 +3623,8 @@ Le serveur refuse une question invalide et affiche le code de refus sur la ligne
 ### Animer la manche
 
 1. Choisir les équipes participantes et leur ordre (régie). La première équipe a la main.
-2. Lancer la question. En face cachée, les propositions sont montrées pendant la mémorisation, puis retournées ; avec une durée de mémorisation de 0, elles sont retournées dès le lancement.
-3. L'équipe qui a la main désigne une proposition (tablette de l'équipe, anim, ou aperçu TV de la régie). Bonne réponse : points. Intrus : pénalité, et élimination en mort subite.
-4. « Continuer » (anim ou régie) efface le verdict et passe la main selon le mode. Le chronomètre de manche, s'il existe, continue pendant le verdict.
-5. La manche finit : sans RAZ, quand il n'y a plus de bonne réponse à trouver ou plus d'intrus à trouver ; en mort subite, quand toutes les équipes sont éliminées (en SOLO, dès le premier intrus). Une équipe active seule en mort subite continue. Elle finit aussi au chronomètre, ou par « Terminer la manche » (régie). Avec RAZ, « plus d'intrus à trouver » ne termine pas la manche. Avec RAZ, une équipe qui sélectionne toutes les bonnes réponses gagne immédiatement.
+2. Lancer la question. En face cachée, les propositions sont montrées pendant la mémorisation, puis retournées ; avec une durée de 0, elles sont retournées dès le lancement.
+3. L'équipe qui a la main désigne une proposition, depuis sa tablette, l'anim, ou l'aperçu TV de la régie. Le verdict tombe aussitôt : bonne réponse = points au compteur de manche ; intrus = pénalité, et élimination en mort subite. Le score d'équipe ne bouge pas pendant la manche. Il n'y a pas de bouton « Continuer ».
+4. Le compteur de manche de chaque équipe s'affiche sur sa chip (TV, tablettes, anim, régie).
+5. La manche finit : sans RAZ, quand il n'y a plus de bonne réponse à trouver ou plus d'intrus à trouver ; en mort subite, quand toutes les équipes sont éliminées (en SOLO, dès le premier intrus). Une équipe active seule en mort subite continue. Elle finit aussi au chronomètre, ou par « Terminer la manche » (régie). Avec RAZ, une équipe qui sélectionne toutes les bonnes réponses gagne immédiatement, et « plus d'intrus à trouver » ne termine pas la manche.
+6. **Attribution de fin de manche** : la gagnante est proposée (plus grand compteur de manche, ex æquo possibles) et son montant est pré-rempli. L'admin ou l'animateur confirme (il peut décocher, modifier), puis « Attribuer les points ». Rien n'est crédité avant cette confirmation.

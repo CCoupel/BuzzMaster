@@ -2199,7 +2199,7 @@ Référence : `contracts/picto.md` §8, §9, §10. Aucun buzzer ne reçoit une a
 
 ## Type de jeu INTRUS — actions et champs (v14.0.0, #332)
 
-Référence : `contracts/intrus.md` §7-§8. Trois actions entrantes ajoutées ; aucune action sortante nouvelle (tout passe par les broadcasts `UPDATE` / `UPDATE_TIMER` existants, et les refus par `ACTION_REFUSED`).
+Référence : `contracts/intrus.md` §4, §7, §8 (rév. 8). Deux actions entrantes ; aucune action sortante nouvelle (tout passe par les broadcasts `UPDATE` / `UPDATE_TIMER` existants, et les refus par `ACTION_REFUSED`).
 
 ### Liste blanche (`inbound_allowlist.go`)
 
@@ -2207,26 +2207,24 @@ Référence : `contracts/intrus.md` §7-§8. Trois actions entrantes ajoutées ;
 |--------|---------------------|-----------------------|
 | `INTRUS_SET_TEAMS` | admin | refusée |
 | `INTRUS_SELECT` | TV, VPlayer, anim | refusée, sauf VPlayer (action de joueur) |
-| `INTRUS_CONTINUE` | admin, anim | refusée |
+
+Pendant un ENTRACTE, les deux sont refusées comme toute action de jeu. `INTRUS_CONTINUE` n'existe plus **[rév. 8]**.
 
 ### `INTRUS_SET_TEAMS` (admin) — `{ "TEAMS": ["Rouge", "Bleu"] }`
 
 Choix et ordre des équipes participantes, même patron que `MEMOTION_SET_TEAMS`. La première équipe devient `INTRUS_CURRENT_TEAM`.
 
-### `INTRUS_SELECT` (TV, VPlayer, anim) — `{ "ID": "i3" }`
+### `INTRUS_SELECT` (TV, VPlayer, anim) — `{ "ID": "i3", "SEQ": 4 }`
 
-`ID` est l'identifiant d'une **proposition** (jamais une équipe). Le verdict est immédiat ; `INTRUS_SELECTED` et `INTRUS_LAST_RESULT` sont renseignés.
-
+- `ID` : identifiant d'une **proposition** (jamais une équipe).
+- `SEQ` : obligatoire ; c'est `INTRUS_LAST_RESULT.SEQ` tel que le client l'a affiché. Si absent ou différent du courant : `STALE_SELECTION`.
+- Le verdict, les points au compteur de manche, la série, l'élimination et la fin de manche sont appliqués dans la même action.
 - Depuis un VPlayer, l'action est liée (`isBoundPlayerAction`) : l'équipe est celle du joueur lié par jeton de session, jamais une valeur du payload.
-- Refus (`ACTION_REFUSED`) : `NOT_STARTED`, `WRONG_SUBPHASE`, `ITEM_NOT_FOUND`, `ITEM_ALREADY_PLAYED`, `NOT_YOUR_TURN`, `TEAM_ELIMINATED`.
-
-### `INTRUS_CONTINUE` (admin, anim) — `{}`
-
-Quitte la face de verdict : teste la fin de manche, sinon passe la main (et remet la grille en jeu en RAZ), puis retourne en `GRID`. Refus : `NOT_STARTED`, `WRONG_SUBPHASE` (hors `REVEAL`).
+- Refus (`ACTION_REFUSED`), dans l'ordre : `NOT_STARTED`, `WRONG_SUBPHASE`, `STALE_SELECTION`, `ITEM_NOT_FOUND`, `TEAM_ELIMINATED`, `NOT_YOUR_TURN`, `ITEM_ALREADY_PLAYED`.
 
 ### Champs `GameState` INTRUS
 
-Tous présents, jamais `omitempty`, non persistés : `INTRUS_SUBPHASE`, `INTRUS_ORDER`, `INTRUS_SELECTED`, `INTRUS_CARD_STATES`, `INTRUS_CARD_TEAMS`, `INTRUS_CURRENT_TEAM`, `INTRUS_CURRENT_TEAM_COLOR`, `INTRUS_PARTICIPATING_TEAMS`, `INTRUS_ELIMINATED_TEAMS`, `INTRUS_LAST_RESULT`, `INTRUS_COUNTS`, `INTRUS_TEAM_SERIES`, `INTRUS_WINNERS`, `INTRUS_END_REASON`. Description de chacun : `contracts/intrus.md` §4.
+14 champs, tous présents, jamais `omitempty`, non persistés : `INTRUS_SUBPHASE` (`""` | `MEMORIZE` | `GRID`), `INTRUS_ORDER`, `INTRUS_CARD_STATES`, `INTRUS_CARD_TEAMS`, `INTRUS_CURRENT_TEAM`, `INTRUS_CURRENT_TEAM_COLOR`, `INTRUS_PARTICIPATING_TEAMS`, `INTRUS_ELIMINATED_TEAMS`, `INTRUS_LAST_RESULT` (`SEQ`, `ID`, `TEAM`, `RESULT`, `POINTS`, `SERIES_LOST`), `INTRUS_COUNTS`, `INTRUS_TEAM_SERIES`, `INTRUS_ROUND_POINTS` (compteur de manche par équipe, non crédité), `INTRUS_WINNERS` (gagnante(s) proposée(s)), `INTRUS_END_REASON`. `INTRUS_SELECTED` et `INTRUS_CONTINUE` n'existent plus **[rév. 8]**.
 
 ### Confidentialité de `INTRUS_WRONG`
 
