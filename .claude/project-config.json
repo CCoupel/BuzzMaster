@@ -51,7 +51,7 @@
             "at": "2026-11-24T00:00:00Z",
             "checks": [
               "target-dir (build/qualif_v<X.Y.Z>/ writable) : ok (rejoue 2026-11-24)",
-              "toolchain (go1.26.11, node v22.23.3, pio) : ok",
+              "toolchain (go1.26.12, node v22.23.3, pio) : ok",
               "livraison = exe Windows remis a l utilisateur (lancement et smoke tests cote utilisateur, port 9090 non sonde depuis le conteneur — hors perimetre du jalon)"
             ]
           }
@@ -153,7 +153,7 @@
     "coverage": "cd server-go && go test ./... -coverprofile=coverage.out && go tool cover -html=coverage.out",
     "ci": "scripts/ci.sh",
     "test_related": "cd server-go/web && npx vitest related --run {FILES}",
-    "env": "export PATH=$HOME/.local/bin:$HOME/go/bin:$PATH GOTOOLCHAIN=go1.26.11",
+    "env": "export PATH=$HOME/.local/bin:$HOME/go/bin:$PATH GOTOOLCHAIN=go1.26.12",
     "test_targeted": "cd server-go && go test {TARGETS}"
   },
   "extended_commands": {
