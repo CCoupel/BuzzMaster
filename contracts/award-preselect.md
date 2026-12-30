@@ -1,6 +1,6 @@
 # Contrat — Présélection des gagnants au crédit (#321, v13.1.0)
 
-**Statut** : contrat de référence (contract-first), **révision 3** (2026-11-24, écarts de la revue LOT-1,
+**Statut** : contrat de référence (contract-first), **révision 4** (2026-12-30 : ligne INTRUS, `intrus.md` rév. 8, v14.0.0 #332) ; révision 3 (2026-11-24, écarts de la revue LOT-1,
 `_work/reports/code-review-20261124-170140.md`, puis relecture des docs
 `_work/reports/code-review-docs-lot1-20261124-171306.md`).
 **Périmètre** : **frontend seul**. Aucun champ `GameState`, aucune action, aucun endpoint n'est ajouté : toutes les
@@ -34,7 +34,7 @@ preselectAwardKeys({ question, gameState, bumpers, awardLevel, awarded, amountOf
   (le joueur premier buzzeur) produisent des clés de joueur (MAC) ;
 - **ARDOISE** compare des réponses **par équipe** : au niveau joueur, ses clés d'équipe ne correspondent à aucune
   unité attribuable, elles sont écartées par `knownKeys` et **rien n'est coché** ;
-- Picto, Rafale Picto, Mémoire et Rafale Speedy sont toujours au niveau équipe (`resolveAwardLevel`).
+- Picto, Rafale Picto, Mémoire, Rafale Speedy et Intrus sont toujours au niveau équipe (`resolveAwardLevel`).
 
 Les clés candidates sont dédoublonnées.
 
@@ -60,6 +60,7 @@ Les clés candidates sont dédoublonnées.
 | `SPEEDY` | le **premier buzzeur**, c'est-à-dire le bumper de plus petit `TIME > 0` (ordre de `utils/buzzOrder.js`) : le joueur au niveau joueur, son équipe au niveau équipe. **L'admin décoche** si la réponse était fausse. Aucun buzz : rien n'est coché | bumpers |
 | `ARDOISE` | les équipes dont la réponse **repliée** est égale à la réponse attendue `ANSWER` repliée (§3). `ANSWER` vide : rien n'est coché | réponses ARDOISE de l'admin, `question.ANSWER` |
 | `MEMOTION` | voir §4 (gagnant de **carte**, pas la colonne Équipes) | — |
+| `INTRUS` | les équipes de `INTRUS_WINNERS` (gagnante(s) proposée(s) par le serveur : plus grand `INTRUS_ROUND_POINTS` > 0, ex æquo possibles). **Montant par équipe** = son `INTRUS_ROUND_POINTS` (`defaultTeamAward` sur l'admin, `getTeamAward` sur l'anim), ajustable. Niveau équipe seul (`resolveAwardLevel`) | `GameState` (`intrus.md` §5.4) |
 | `ROUE` | rien (crédit automatique `ROUE_AWARDS`) | — |
 | `ENTRACTE` | rien (aucun point) | — |
 

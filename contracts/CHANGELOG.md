@@ -3,7 +3,7 @@
 ---
 ## [20261229-a] — v14.0.0 — Nouveau type de jeu INTRUS (#332 + génération IA, contrat avant implémentation)
 
-`intrus.md` (nouveau, **révision 8** : corrections du GATE 2, amendement de la revue du LOT-2, mémorisation 0 acceptée, puis suppression de l'étape « Continuer » et animation de points en fin de manche, au test QUALIF 14.0.0.3) ; `question-types.md` §7 (ligne du registre).
+`intrus.md` (nouveau, **révision 8** : corrections du GATE 2, amendement de la revue du LOT-2, mémorisation 0 acceptée, puis suppression de l'étape « Continuer » et crédit par le flux habituel de fin de manche, au test QUALIF 14.0.0.3) ; `award-preselect.md` révision 4 (ligne INTRUS) ; `question-types.md` §7 (ligne du registre).
 **Aucun BREAKING** : tous les ajouts sont des champs, valeurs ou variantes nouveaux, et les clients existants ignorent
 les champs inconnus.
 - **[NEW]** `QuestionType` `INTRUS` : champs de question `INTRUS_ITEMS` (`ID`, `TEXT`, `IMAGE` facultative),
@@ -18,16 +18,17 @@ les champs inconnus.
   gagne) et `INTRUS_IMAGE_INVALID`.
 - **[NEW]** Champs `GameState` (jamais `omitempty`, non persistés) : `INTRUS_SUBPHASE` (`""` | `MEMORIZE` | `GRID`), `INTRUS_ORDER`,
   `INTRUS_CARD_STATES`, `INTRUS_CARD_TEAMS`, `INTRUS_CURRENT_TEAM`, `INTRUS_CURRENT_TEAM_COLOR`,
-  `INTRUS_PARTICIPATING_TEAMS`, `INTRUS_ELIMINATED_TEAMS`, `INTRUS_LAST_RESULT` (avec `SEQ`), `INTRUS_COUNTS`,
-  `INTRUS_TEAM_SERIES` (série et MAX par équipe, option RAZ en Tant que je gagne), `INTRUS_WINNERS` (avec ou sans RAZ), `INTRUS_END_REASON` (dont
+  `INTRUS_PARTICIPATING_TEAMS`, `INTRUS_ELIMINATED_TEAMS`, `INTRUS_LAST_RESULT` (avec `SEQ`), `INTRUS_COUNTS`, `INTRUS_ROUND_POINTS` (compteur de manche par équipe, non crédité),
+  `INTRUS_TEAM_SERIES` (série et MAX par équipe, option RAZ en Tant que je gagne), `INTRUS_WINNERS` (gagnante(s) proposée(s), avec ou sans RAZ), `INTRUS_END_REASON` (dont
   `TEAM_COMPLETED` et `TIME_UP`).
 - **[NEW]** Actions WebSocket entrantes : `INTRUS_SET_TEAMS` (admin), `INTRUS_SELECT { ID, SEQ }` (TV, VPlayer, anim ;
   verdict, points, passage de main et fin de manche dans la même action) ; refus par l'`ACTION_REFUSED` existant
   (`NOT_YOUR_TURN`, `TEAM_ELIMINATED`, `ITEM_ALREADY_PLAYED`, `STALE_SELECTION`…).
-- **[CHANGED]** `SCORE_CHANGE` pour INTRUS : crédit par réponse en `DISPLAY = false` (compteur sans animation) ; un
-  marqueur `DISPLAY = true` sans changement de score, à l'entrée en `REVEALED`, anime le gain net de la ou des gagnantes.
+- **[CHANGED]** `award-preselect.md` rév. 4 : ligne INTRUS — présélection = `INTRUS_WINNERS`, montant par équipe =
+  `INTRUS_ROUND_POINTS` ; le crédit reste manuel (« Attribuer les points » → `TEAM_POINTS_BATCH`). Le moteur INTRUS ne
+  crédite plus rien en cours de manche (aucun `SCORE_CHANGE` ni `POINTS_AWARDED` de sa part).
 - **[BREAKING — interne au milestone, jamais publié]** rév. 8 : retrait de l'action `INTRUS_CONTINUE`, du champ
-  `INTRUS_SELECTED` et de la valeur `REVEAL` de `INTRUS_SUBPHASE` ; `SEQ` obligatoire dans `INTRUS_SELECT`. Seuls les
+  `INTRUS_SELECTED` et de la valeur `REVEAL` de `INTRUS_SUBPHASE` ; `SEQ` obligatoire dans `INTRUS_SELECT` ; plus de crédit au score à chaque réponse (compteur de manche à valider en fin de manche). Seuls les
   clients et tests du LOT-2 en cours sont touchés ; aucun client publié.
 - **[CHANGED]** `SecretQuestionFields` : ajout de `INTRUS_WRONG` (retiré pour la TV et les tablettes, conservé pour l'admin
   et l'anim). Le retrait des autres champs est inchangé.
