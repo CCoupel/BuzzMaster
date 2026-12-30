@@ -41,7 +41,7 @@ BuzzControl est une solution complete pour animer des jeux de quiz avec des buzz
 - Gestion des equipes et joueurs
 - Controle du jeu en temps reel (START, PAUSE, STOP)
 - Attribution des points (joueur ou equipe)
-- Génération IA de questions (SPEEDY, QCM, MEMORY, MEMOTION, ARDOISE, INTRUS selon la répartition choisie)
+- Génération IA de questions (types : SPEEDY, QCM, MEMORY, MEMOTION, MEMOTION+, ARDOISE, INTRUS, selon la répartition choisie)
 - Historique complet des parties
 - Palmares par categorie
 - Sauvegarde et restauration des donnees
