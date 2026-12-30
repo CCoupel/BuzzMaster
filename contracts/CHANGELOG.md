@@ -3,7 +3,7 @@
 ---
 ## [20261229-a] — v14.0.0 — Nouveau type de jeu INTRUS (#332 + génération IA, contrat avant implémentation)
 
-`intrus.md` (nouveau, **révision 8** : corrections du GATE 2, amendement de la revue du LOT-2, mémorisation 0 acceptée, puis suppression de l'étape « Continuer » et crédit par le flux habituel de fin de manche, au test QUALIF 14.0.0.3) ; `award-preselect.md` révision 4 (ligne INTRUS) ; `question-types.md` §7 (ligne du registre).
+`intrus.md` (nouveau, **révision 9** — §11 génération IA alignée pour le LOT-3 ; révision 8 : corrections du GATE 2, amendement de la revue du LOT-2, mémorisation 0 acceptée, puis suppression de l'étape « Continuer » et crédit par le flux habituel de fin de manche, au test QUALIF 14.0.0.3) ; `award-preselect.md` révision 4 (ligne INTRUS) ; `question-types.md` §7 (ligne du registre).
 **Aucun BREAKING** : tous les ajouts sont des champs, valeurs ou variantes nouveaux, et les clients existants ignorent
 les champs inconnus.
 - **[NEW]** `QuestionType` `INTRUS` : champs de question `INTRUS_ITEMS` (`ID`, `TEXT`, `IMAGE` facultative),
@@ -27,6 +27,9 @@ les champs inconnus.
 - **[CHANGED]** `award-preselect.md` rév. 4 : ligne INTRUS — présélection = `INTRUS_WINNERS`, montant par équipe =
   `INTRUS_ROUND_POINTS` ; le crédit reste manuel (« Attribuer les points » → `TEAM_POINTS_BATCH`). Le moteur INTRUS ne
   crédite plus rien en cours de manche (aucun `SCORE_CHANGE` ni `POINTS_AWARDED` de sa part).
+- **[NEW]** `POST /api/generate-questions` (LOT-3, #334, `intrus.md` §11 rév. 9) : clé `INTRUS` dans `distribution`,
+  variante de schéma `INTRUS_ITEMS [{TEXT, WRONG}]` (seulement si demandée), validation par `ValidateIntrusContent`
+  (motifs `INTRUS: <CODE>: …`), `TIME` clampé `[30, 300]` pour INTRUS ; `GENERABLE_TYPES` côté client (défaut 0 %).
 - **[BREAKING — interne au milestone, jamais publié]** rév. 8 : retrait de l'action `INTRUS_CONTINUE`, du champ
   `INTRUS_SELECTED` et de la valeur `REVEAL` de `INTRUS_SUBPHASE` ; `SEQ` obligatoire dans `INTRUS_SELECT` ; plus de crédit au score à chaque réponse (compteur de manche à valider en fin de manche). Seuls les
   clients et tests du LOT-2 en cours sont touchés ; aucun client publié.

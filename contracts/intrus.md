@@ -2,7 +2,9 @@
 
 **Issue** : #332 (LOT-2) ; génération IA : nouvelle issue (LOT-3). Plan : `_work/reports/plan-20261229-111041-v14.0.0-r5.md`.
 
-**Statut** : contrat de référence, écrit avant l'implémentation (contract-first). **Révision 8** (2026-12-30) : modification demandée par l'utilisateur au test QUALIF 14.0.0.3 du LOT-2
+**Statut** : contrat de référence, écrit avant l'implémentation (contract-first). **Révision 9** (2026-12-30) : démarrage du LOT-3 (#334, génération IA) — §11 aligné sur le code livré au LOT-2
+(`ValidateIntrusContent`, `AssignIntrusItemIDs`) et sur la rév. 8 (aucun champ de jeu généré) : chronomètre, motifs
+d'écart, répartition par défaut, consigne. Révision 8 (2026-12-30) : modification demandée par l'utilisateur au test QUALIF 14.0.0.3 du LOT-2
 (`_work/tasks/lot2-change-c4.md`) — **plus d'étape « Continuer »** : la désignation applique verdict, points, élimination,
 passage de main, RAZ et fin de manche dans la même action, la désignation suivante est possible aussitôt
 (`INTRUS_CONTINUE`, la sous-phase `REVEAL` et `INTRUS_SELECTED` sont retirés) ; **plus d'animation de gain par
@@ -500,55 +502,82 @@ MEMOTION (pas de pastille « reçu » : la card désignée, qui prend sa face de
 | Génération IA (LOT-3) | Schémas, validation et mapping des types déjà générables (SPEEDY, QCM, MEMORY, MEMOTION, MEMOTION_PLUS, ARDOISE) inchangés ; un job sans INTRUS ne paie pas son schéma (filtrage #1710.7) |
 | Types existants | Suites complètes au vert |
 
-## 11. Génération IA des questions INTRUS — LOT-3 **[GATE 2 P8]**
+## 11. Génération IA des questions INTRUS — LOT-3 (#334) **[GATE 2 P8, rév. 9]**
 
 Amendement de `contracts/ai-generation.md` (renvoi ajouté par `doc-updater`) ; fournisseurs : `ai-multi-provider.md`.
+La génération ne produit que le **contenu** d'une question (thème, propositions, clé, chronomètre, catégorie,
+difficulté) : aucun champ `GameState`, aucune action, aucun réglage de jeu de la rév. 8 n'est concerné.
 
 ### 11.1 Requête
 
-`POST /api/generate-questions` : la clé `"INTRUS"` est acceptée dans `distribution` (validation
-`validateGenerateRequest`). Côté client, `INTRUS` rejoint `GENERABLE_TYPES` (`questionTypeMeta.js`) et la répartition
-de `AIGenerateModal`.
+`POST /api/generate-questions` : la clé `"INTRUS"` est acceptée dans `distribution` (`generableQuestionTypes` +
+validation `validateGenerateRequest`). Côté client, `INTRUS` **sort du filtre d'exclusion** de `GENERABLE_TYPES`
+(`questionTypeMeta.js`, miroir de `generableQuestionTypes`) et apparaît dans la répartition de `AIGenerateModal`, avec
+le libellé « Intrus » et l'icône 🕵️ de `QUESTION_TYPES`. **Par défaut : 0 % et décoché** (`DEFAULT_DISTRIBUTION` /
+`DEFAULT_TYPE_ENABLED`, comme MEMOTION et ARDOISE) **[planner]** : un job existant n'en génère pas sans le demander.
 
 ### 11.2 Variante du schéma de sortie
 
 Ajoutée à `buildQuestionSchema` **seulement si** `INTRUS` est actif dans la répartition (`activeGenerableTypes`).
 Compatible avec le mode strict de Groq (`ai-multi-provider.md` §6, leçon #142) : racine non-`anyOf`, toutes les
-propriétés dans `required`, `additionalProperties: false`, aucun identifiant.
+propriétés dans `required`, `additionalProperties: false` à chaque niveau objet (y compris les items), aucun identifiant,
+aucune contrainte `minItems` / `maxItems` / `maxLength` (inapplicables en strict : les bornes sont vérifiées au §11.3).
 
 | Champ | Type schéma | Note |
 |-------|-------------|------|
-| `TYPE` | `enum` `["INTRUS"]` | discriminant |
+| `TYPE` | `enum` `["INTRUS"]` | discriminant de la variante |
 | `CATEGORY`, `QUESTION`, `TIME`, `DIFFICULTY` | communs (§5 de `ai-generation.md`) | `QUESTION` = le thème ; `TIME` = chronomètre de manche choisi par le LLM |
 | `INTRUS_ITEMS` | array de `{ "TEXT": string, "WRONG": boolean }` | propositions et clé dans une seule liste (le LLM ne manipule pas d'ID) |
 
-Mode, mode d'affichage, options, pénalité et images ne sont **pas** générés : défauts appliqués au mapping.
+Mode, mode d'affichage, mémorisation, options, pénalité et images ne sont **pas** générés : défauts appliqués au
+mapping (§11.4).
 
 ### 11.3 Validation serveur (`validateGeneratedQuestions`, cas INTRUS)
 
-Une question est écartée (motif ajouté à `reasons`, jamais d'erreur globale) si : moins de 4 ou plus de 12
-propositions ; une proposition vide ou de plus de 40 caractères après `trim` ; un doublon (sans casse ni accents) ; aucune
-bonne réponse (X = 0) ou aucun intrus (Y = 0) ; un `ID` fourni hors forme (`INTRUS_ITEM_ID_INVALID`, en pratique
-inutile puisque le mapping §11.4 attribue `i1…iN`). Même règle que §3.1, appliquée par une **fonction partagée** avec
-l'upload (une seule implémentation).
+Contrôles communs inchangés (`CATEGORY`, `DIFFICULTY`, `QUESTION` non vide, `TIME` clampé). Puis, pour INTRUS, la
+question est convertie en `IntrusContent` (textes **trimés**, ID `i1…iN` par `AssignIntrusItemIDs`, `Wrong` = ID des
+items `WRONG: true`, mode / affichage absents) et passée à **`ValidateIntrusContent`** — la fonction partagée avec
+l'upload, livrée au LOT-2 (`internal/game/intrus_validate.go`) ; aucune règle n'est réécrite côté IA. Premier refus →
+question écartée, comptée dans `skipped_count`, motif ajouté à `reasons` sous la forme
+`INTRUS: <CODE>: <message>` (ex. `INTRUS: INTRUS_WRONG_COUNT: au moins un intrus est exigé`), jamais d'erreur globale.
+Couvre : nombre (4 à 12, `INTRUS_ITEM_COUNT`), longueur (1 à 40 après trim, `INTRUS_ITEM_LENGTH`), doublon (sans casse
+ni accents, `IntrusTextKey`, `INTRUS_ITEM_DUPLICATE`), X = 0 ou Y = 0 (`INTRUS_WRONG_COUNT`). `INTRUS_ITEM_ID_INVALID`
+ne peut pas se produire (ID attribués par le serveur).
+
+**`TIME`** **[planner]** : le clamp commun `[5, 300]` de `ai-generation.md` §5.1 s'applique ; pour INTRUS seulement, le
+plancher est relevé à **30 s** (clamp `[30, 300]`) — un chronomètre de manche de 5 s rendrait la grille injouable.
+Une question générée a donc toujours un chronomètre (`TIME > 0`) ; l'admin peut le mettre à 0 dans l'éditeur.
 
 ### 11.4 Mapping vers `question.json`
 
-`ID` des propositions attribués `i1…iN` dans l'ordre reçu ; `INTRUS_WRONG` = ID des propositions `WRONG: true` ;
-`INTRUS_MODE` absent (SOLO), `INTRUS_DISPLAY` absent (`VISIBLE`), `INTRUS_SUDDEN_DEATH` / `INTRUS_RESET` absents,
-`INTRUS_WRONG_PENALTY` absent (0) ; `POINTS` selon la difficulté (`speedyOrQCMPoints`) ; aucune image. La question
-générée passe ensuite par la même validation que l'upload (§3.1) avant écriture.
+`TYPE: "INTRUS"` ; `QUESTION` = thème ; `INTRUS_ITEMS` = `[{ID, TEXT}]` (textes trimés, `ID` `i1…iN` dans l'ordre reçu,
+sans `IMAGE`) ; `INTRUS_WRONG` = ID des propositions `WRONG: true` ; `INTRUS_MODE`, `INTRUS_DISPLAY`,
+`INTRUS_MEMORIZE_DURATION`, `INTRUS_SUDDEN_DEATH`, `INTRUS_RESET`, `INTRUS_WRONG_PENALTY` **absents** (SOLO, face
+visible, sans option, pénalité 0) ; `TIME` = valeur clampée (§11.3, chaîne comme dans le modèle) ; `POINTS` selon la
+difficulté (`speedyOrQCMPoints`, points **par bonne réponse**, versés au compteur de manche, rév. 8). La question écrite
+est identique à une question saisie dans l'éditeur avec ces défauts et se recharge dans `IntrusEditor` sans
+modification.
 
 ### 11.5 Consigne du prompt
 
-Bloc conditionnel (comme MEMOTION, #137), seulement si INTRUS est demandé : un thème précis, des intrus plausibles mais
-**sans ambiguïté** (une proposition ne doit pas pouvoir être défendue comme liée au thème), 4 à 12 propositions, au moins
-une bonne réponse et un intrus, 40 caractères au plus.
+Bloc conditionnel de `buildGenerationPrompt` (comme MEMOTION #137 et ARDOISE), **seulement si** `distribution["INTRUS"]
+> 0` : un thème précis dans `QUESTION` ; 6 à 10 propositions de préférence (4 à 12 permis), dont au moins une bonne
+réponse et au moins un intrus, environ un tiers d'intrus **[planner]** ; intrus plausibles mais **sans ambiguïté**
+(aucune proposition ne doit pouvoir être défendue comme liée au thème, ni une bonne réponse comme étrangère) ; textes
+courts (40 caractères au plus), sans doublon ; `WRONG: true` pour un intrus ; `TIME` de 60 à 180 s selon le nombre de
+propositions et la difficulté.
 
 ### 11.6 Tests
 
-- Schéma : la variante INTRUS respecte les règles du mode strict Groq (test structurel, comme `ai_generator_schema_filtering_1710_7_test.go`) ; absente quand INTRUS n'est pas demandé.
-- Validation et mapping : réponses enregistrées (fixtures) **des deux fournisseurs** (`anthropic`, `groq`), cas valides et
-  invalides (X = 0, Y = 0, doublons, longueur, nombre).
-- Appel réel **[GATE 2 P10]** : procédure manuelle en QUALIF avec la clé de l'utilisateur (issue du LOT-3 marquée
-  `VALID-HUMAINE`).
+- Schéma : la variante INTRUS respecte les règles du mode strict Groq (test structurel, comme
+  `ai_generator_schema_filtering_1710_7_test.go`) ; absente quand INTRUS n'est pas demandé ; les variantes des types déjà
+  générables sont inchangées octet pour octet.
+- Validation et mapping : réponses enregistrées (fixtures `internal/server/testdata/ai/intrus_*.json`) **des deux
+  fournisseurs** (`anthropic`, `groq`), cas valides et invalides (X = 0, Y = 0, doublon accentué, texte de 41
+  caractères, 3 et 13 propositions, `TIME` 5 → 30 et 900 → 300), motif `INTRUS: <CODE>` ; la question mappée passe
+  `ValidateIntrusContent` et se relit via le modèle (round-trip).
+- Prompt : bloc INTRUS présent seulement si demandé.
+- Front : `GENERABLE_TYPES` contient INTRUS (et toujours pas RAFALE, ENTRACTE, ROUE, PICTO, RAFALE_PICTO) ; ligne de
+  répartition, défaut 0 % / décoché.
+- Appel réel **[GATE 2 P10]** : procédure manuelle `tests/procedures/` en QUALIF, exécutée par l'utilisateur avec sa
+  propre clé (aucune clé réelle ne passe par l'équipe) ; issue #334 marquée `VALID-HUMAINE`.
