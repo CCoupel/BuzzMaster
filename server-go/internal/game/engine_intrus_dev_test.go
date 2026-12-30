@@ -499,6 +499,17 @@ func TestIntrus_HiddenMemorizeZero_StraightToGrid(t *testing.T) {
 	if st := r.e.GetState(); st.IntrusSubPhase != IntrusSubPhaseGrid {
 		t.Fatalf("subphase = %q, want GRID", st.IntrusSubPhase)
 	}
+	if st := r.e.GetState(); st.Delay != 60 || st.CurrentTime > 60 {
+		t.Fatalf("chrono de manche attendu à 60 s dès le STARTED: delay=%d t=%d", st.Delay, st.CurrentTime)
+	}
+	r.e.tickInterval = 5 * time.Millisecond
+	deadline := time.Now().Add(2 * time.Second)
+	for r.e.GetState().CurrentTime >= 60 && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	if r.e.GetState().CurrentTime >= 60 {
+		t.Fatal("le chrono global ne décompte pas")
+	}
 	if res := r.sel("i1"); res.Result != IntrusCardGood {
 		t.Fatalf("a face-down grid must be playable at once: %+v", res)
 	}
