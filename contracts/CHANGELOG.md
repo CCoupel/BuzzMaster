@@ -3,7 +3,7 @@
 ---
 ## [20261229-a] — v14.0.0 — Nouveau type de jeu INTRUS (#332 + génération IA, contrat avant implémentation)
 
-`intrus.md` (nouveau, **révision 7** : corrections du GATE 2, amendement de la revue du LOT-2, puis mémorisation 0 acceptée au test du LOT-2) ; `question-types.md` §7 (ligne du registre).
+`intrus.md` (nouveau, **révision 8** : corrections du GATE 2, amendement de la revue du LOT-2, mémorisation 0 acceptée, puis suppression de l'étape « Continuer » et animation de points en fin de manche, au test QUALIF 14.0.0.3) ; `question-types.md` §7 (ligne du registre).
 **Aucun BREAKING** : tous les ajouts sont des champs, valeurs ou variantes nouveaux, et les clients existants ignorent
 les champs inconnus.
 - **[NEW]** `QuestionType` `INTRUS` : champs de question `INTRUS_ITEMS` (`ID`, `TEXT`, `IMAGE` facultative),
@@ -16,14 +16,19 @@ les champs inconnus.
   `^[A-Za-z0-9_-]{1,32}$` ou en double, rév. 6 — aussi appliqué à la génération IA), `INTRUS_ITEM_LENGTH`, `INTRUS_ITEM_DUPLICATE`, `INTRUS_WRONG_COUNT`,
   `INTRUS_MODE_INVALID`, `INTRUS_DISPLAY_INVALID`, `INTRUS_MEMORIZE_INVALID`, `INTRUS_RESET_MODE` (RAZ hors Tant que je
   gagne) et `INTRUS_IMAGE_INVALID`.
-- **[NEW]** Champs `GameState` (jamais `omitempty`, non persistés) : `INTRUS_SUBPHASE` (dont `MEMORIZE`), `INTRUS_ORDER`, `INTRUS_SELECTED`,
+- **[NEW]** Champs `GameState` (jamais `omitempty`, non persistés) : `INTRUS_SUBPHASE` (`""` | `MEMORIZE` | `GRID`), `INTRUS_ORDER`,
   `INTRUS_CARD_STATES`, `INTRUS_CARD_TEAMS`, `INTRUS_CURRENT_TEAM`, `INTRUS_CURRENT_TEAM_COLOR`,
-  `INTRUS_PARTICIPATING_TEAMS`, `INTRUS_ELIMINATED_TEAMS`, `INTRUS_LAST_RESULT`, `INTRUS_COUNTS`,
-  `INTRUS_TEAM_SERIES` (série et MAX par équipe, option RAZ en Tant que je gagne), `INTRUS_WINNERS`, `INTRUS_END_REASON` (dont
+  `INTRUS_PARTICIPATING_TEAMS`, `INTRUS_ELIMINATED_TEAMS`, `INTRUS_LAST_RESULT` (avec `SEQ`), `INTRUS_COUNTS`,
+  `INTRUS_TEAM_SERIES` (série et MAX par équipe, option RAZ en Tant que je gagne), `INTRUS_WINNERS` (avec ou sans RAZ), `INTRUS_END_REASON` (dont
   `TEAM_COMPLETED` et `TIME_UP`).
-- **[NEW]** Actions WebSocket entrantes : `INTRUS_SET_TEAMS` (admin), `INTRUS_SELECT` (TV, VPlayer, anim ; verdict
-  immédiat), `INTRUS_CONTINUE` (admin, anim) ; refus par l'`ACTION_REFUSED` existant
-  (`NOT_YOUR_TURN`, `TEAM_ELIMINATED`, `ITEM_ALREADY_PLAYED`…).
+- **[NEW]** Actions WebSocket entrantes : `INTRUS_SET_TEAMS` (admin), `INTRUS_SELECT { ID, SEQ }` (TV, VPlayer, anim ;
+  verdict, points, passage de main et fin de manche dans la même action) ; refus par l'`ACTION_REFUSED` existant
+  (`NOT_YOUR_TURN`, `TEAM_ELIMINATED`, `ITEM_ALREADY_PLAYED`, `STALE_SELECTION`…).
+- **[CHANGED]** `SCORE_CHANGE` pour INTRUS : crédit par réponse en `DISPLAY = false` (compteur sans animation) ; un
+  marqueur `DISPLAY = true` sans changement de score, à l'entrée en `REVEALED`, anime le gain net de la ou des gagnantes.
+- **[BREAKING — interne au milestone, jamais publié]** rév. 8 : retrait de l'action `INTRUS_CONTINUE`, du champ
+  `INTRUS_SELECTED` et de la valeur `REVEAL` de `INTRUS_SUBPHASE` ; `SEQ` obligatoire dans `INTRUS_SELECT`. Seuls les
+  clients et tests du LOT-2 en cours sont touchés ; aucun client publié.
 - **[CHANGED]** `SecretQuestionFields` : ajout de `INTRUS_WRONG` (retiré pour la TV et les tablettes, conservé pour l'admin
   et l'anim). Le retrait des autres champs est inchangé.
 - **[CHANGED]** Chronomètre global : son expiration, pour une question INTRUS, fait l'arrêt puis la révélation dans la même

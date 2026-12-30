@@ -2,7 +2,13 @@
 
 **Issue** : #332 (LOT-2) ; génération IA : nouvelle issue (LOT-3). Plan : `_work/reports/plan-20261229-111041-v14.0.0-r5.md`.
 
-**Statut** : contrat de référence, écrit avant l'implémentation (contract-first). **Révision 7** (2026-12-30) : décision utilisateur au test du LOT-2 (scénario A4) — en face cachée, une durée de
+**Statut** : contrat de référence, écrit avant l'implémentation (contract-first). **Révision 8** (2026-12-30) : modification demandée par l'utilisateur au test QUALIF 14.0.0.3 du LOT-2
+(`_work/tasks/lot2-change-c4.md`) — **plus d'étape « Continuer »** : la désignation applique verdict, points, élimination,
+passage de main, RAZ et fin de manche dans la même action, la désignation suivante est possible aussitôt
+(`INTRUS_CONTINUE`, la sous-phase `REVEAL` et `INTRUS_SELECTED` sont retirés) ; **plus d'animation de gain par
+réponse** : le compteur de points s'incrémente seul, l'animation de points a lieu **en fin de manche, pour la ou les
+équipes gagnantes** (§5.3, §5.4, §5.6, §5.7, §6, §7, §9). Points à confirmer par l'utilisateur : **[U1]**, **[U2]**.
+Révision 7 (2026-12-30) : décision utilisateur au test du LOT-2 (scénario A4) — en face cachée, une durée de
 mémorisation de **0** est acceptée et supprime la phase `MEMORIZE` (§3.1, §5.2, §5.3, §5.6). Révision 6 (2026-12-29) : amendement issu de la revue du LOT-2 (`_work/reports/code-review-20261229-210000.md`) —
 forme de l'`ID` d'une proposition et code `INTRUS_ITEM_ID_INVALID` (§3.1, §11.3), démarrage direct du chronomètre en
 face cachée sans son différé en lecture (§5.6). Révision 5, après les corrections du GATE 2 : P2 (RAZ totale), P3 (modes d'affichage face visible / face cachée), P3b (verdict immédiat),
@@ -11,7 +17,7 @@ manuel — P10), P11 (avec RAZ : série, MAX, équipe gagnante), **P11bis (RAZ r
 pénalité avec la RAZ)** ; maquettes retenues M1 = B (révélation sur place), M2 = A (liste à bascule). **Aucun point
 ouvert.**
 
-Les choix techniques du planner sont marqués **[planner]**. Décisions utilisateur du GATE 2 : **[GATE 2]**.
+Les choix techniques du planner sont marqués **[planner]**. Décisions utilisateur du GATE 2 : **[GATE 2]** ; décisions de la rév. 8 : **[rév. 8]** ; points de la rév. 8 que l'utilisateur doit confirmer : **[U1]**, **[U2]** (l'option écrite est la recommandation du planner).
 
 > Ce fichier est la **référence unique** pour `dev-backend` et `dev-frontend` sur le type INTRUS.
 > En cas de divergence entre backend et frontend, ce document tranche.
@@ -28,7 +34,9 @@ X propositions sont liées au thème (bonnes réponses) et Y ne le sont pas (int
 mode d'affichage de la question, les propositions sont **face visible** (lisibles en permanence) ou **face cachée**
 (montrées pendant une phase de mémorisation, puis retournées ; une card se retourne quand on la désigne). L'équipe qui
 a la main désigne une proposition, et le verdict tombe aussitôt : une bonne réponse rapporte des points, un intrus
-coûte une pénalité et, avec l'option mort subite, élimine l'équipe. Avec l'option RAZ, la grille est remise en jeu à
+coûte une pénalité et, avec l'option mort subite, élimine l'équipe. Il n'y a aucune étape entre deux désignations : la
+main passe et la désignation suivante est possible tout de suite ; les points s'ajoutent au compteur sans animation, et
+l'animation de points salue la ou les équipes gagnantes en fin de manche **[rév. 8]**. Avec l'option RAZ, la grille est remise en jeu à
 chaque changement d'équipe et chaque équipe joue pour sa meilleure série (MAX) : celle qui sélectionne toutes les bonnes
 réponses gagne. La manche se joue dans le temps du chronomètre global.
 
@@ -41,7 +49,7 @@ réponses gagne. La manche se joue dans le temps du chronomètre global.
 | D3 | **Les modes réutilisent la logique de MEMOTION** : constantes `SOLO` / `CHACUN_SON_TOUR` / `TANT_QUE_JE_GAGNE` (`MemoryMode*`), règle de conformité des participants `participantsCountConform`, helper de rotation `rotateTeam` (`team_rotation.go`) |
 | D4 | **L'affichage réutilise le système de cards de MEMOTION**, factorisé au LOT-1 du plan : grille TV / VPlayer / aperçu régie (`MotionCardGrid` + `MotionCardTile`, retournement **sur place** — maquette M1 retenue B, pas de zoom plein écran pour INTRUS), grille anim (`AnimMotionGrid` paramétrée), formule de colonnes `utils/motionGrid.js`. **Aucun nouveau composant de grille** (consigne utilisateur). La card MEMOTION garde son découpage entête 1/6 · média 4/6 · pied 1/6 |
 | D5 | **Confidentialité de la clé** : la liste des intrus `INTRUS_WRONG` rejoint `SecretQuestionFields` : elle n'est jamais envoyée à la TV ni aux tablettes, quelle que soit la phase. Le verdict d'une proposition n'est publié qu'à sa désignation, dans `INTRUS_CARD_STATES` |
-| D6 | **Le serveur est seule autorité** sur le verdict, les points, la rotation, l'élimination, le chronomètre et la fin de manche. Les clients n'envoient que des intentions (désigner, continuer) |
+| D6 | **Le serveur est seule autorité** sur le verdict, les points, la rotation, l'élimination, le chronomètre et la fin de manche. Les clients n'envoient que des intentions (désigner) |
 | D7 | **Ordre de la grille mélangé à chaque `START`** **[planner]** : `INTRUS_ORDER` (des identifiants seulement, sans fuite). Toutes les surfaces rendent la grille dans cet ordre, ce qui garantit la même position partout (même motif que `motionGrid.js`) |
 | D8 | Fichiers dédiés **[planner]** : `internal/game/intrus.go` (moteur), `cmd/server/intrus.go` (handlers), `internal/server/http_intrus.go` (upload), `internal/server/ai_generator_intrus.go` (génération IA, LOT-3). `engine.go` n'est pas alourdi |
 | D9 | **Chronomètre global de manche** **[GATE 2 P5]** : le timer global existant (`startTimer`, `CURRENT_TIME`, composant `Timer` commun) ; INTRUS n'est **pas** ajouté à la liste des types sans chronomètre global (MEMOTION, ENTRACTE, ROUE) |
@@ -139,24 +147,33 @@ Le chronomètre utilise les champs génériques existants (`CURRENT_TIME`, `DELA
 
 | Champ JSON | Type | Valeur hors INTRUS | Description |
 |------------|------|--------------------|-------------|
-| `INTRUS_SUBPHASE` | string | `""` | `""` \| `MEMORIZE` (HIDDEN seulement) \| `GRID` \| `REVEAL` (verdict affiché, en attente de « Continuer ») |
+| `INTRUS_SUBPHASE` | string | `""` | `""` \| `MEMORIZE` (HIDDEN, mémorisation > 0) \| `GRID`. La valeur `REVEAL` est **retirée** **[rév. 8]** : il n'y a plus de sous-phase bloquante après un verdict |
 | `INTRUS_ORDER` | []string | `[]` | Ordre d'affichage des ID, mélangé au `START` (D7) |
-| `INTRUS_SELECTED` | string | `""` | ID de la dernière désignation (`REVEAL`), `""` sinon |
 | `INTRUS_CARD_STATES` | map[string]string | `{}` | Grille **en jeu** : ID → `UNPLAYED` \| `GOOD` \| `WRONG`. `UNPLAYED` = pas encore désignée dans la grille en jeu (face visible ou dos, selon `INTRUS_DISPLAY`, §5.7). Avec RAZ, toute la grille repasse `UNPLAYED` à chaque changement d'équipe (§6.4) |
 | `INTRUS_CARD_TEAMS` | map[string]string | `{}` | ID → équipe qui l'a désigné dans la grille en jeu ; `""` pour une proposition dévoilée en fin de manche sans avoir été désignée |
 | `INTRUS_CURRENT_TEAM` | string | `""` | Équipe qui a la main |
 | `INTRUS_CURRENT_TEAM_COLOR` | []int | `[]` | RGB de l'équipe qui a la main |
 | `INTRUS_PARTICIPATING_TEAMS` | []string | `[]` | Équipes participantes, dans l'ordre de passage |
 | `INTRUS_ELIMINATED_TEAMS` | []string | `[]` | Équipes éliminées (mort subite) |
-| `INTRUS_LAST_RESULT` | object | `{"ID":"","TEAM":"","RESULT":"","POINTS":0,"SERIES_LOST":false}` | Dernier verdict (`RESULT` : `GOOD` \| `WRONG` \| `""`), `POINTS` signé réellement crédité (+POINTS, pénalité, différence de MAX avec RAZ, ou 0), `SERIES_LOST` = la série vient de revenir à 0. Sert à la face de verdict et à l'anim |
+| `INTRUS_LAST_RESULT` | object | `{"SEQ":0,"ID":"","TEAM":"","RESULT":"","POINTS":0,"SERIES_LOST":false}` | Dernier verdict (`RESULT` : `GOOD` \| `WRONG` \| `""`), `POINTS` signé réellement crédité (+POINTS, pénalité, différence de MAX avec RAZ, ou 0), `SERIES_LOST` = la série vient de revenir à 0. **`SEQ`** **[rév. 8]** : numéro du verdict, +1 à chaque désignation acceptée, 0 au `START` / `Ready()` ; il identifie un verdict même quand la même proposition est redésignée après une RAZ, sert au contrôle de concurrence de `INTRUS_SELECT` (§5.3) et à l'affichage minimal du verdict (§5.7). Remplace `INTRUS_SELECTED` (retiré, redondant avec `ID`) |
 | `INTRUS_COUNTS` | object | `{"GOOD_FOUND":0,"GOOD_TOTAL":0,"WRONG_FOUND":0,"WRONG_TOTAL":0}` | Sans RAZ : compteurs de la grille (base de la fin, §6.3). Avec RAZ : propositions distinctes trouvées au moins une fois, pour information (la fin se juge sur les séries, §6.4). Les totaux X et Y sont publics |
 | `INTRUS_TEAM_SERIES` | map[string]object | `{}` | Avec RAZ : équipe → `{"GOOD":n,"POINTS":p,"MAX":m}` (série en cours — non nulle seulement pour l'équipe qui a la main — : nombre de bonnes réponses et points ; meilleure série en points). Vide sans RAZ |
-| `INTRUS_WINNERS` | []string | `[]` | En `REVEALED`, avec RAZ : équipe(s) gagnante(s) (§6.4) ; vide sans RAZ |
+| `INTRUS_WINNERS` | []string | `[]` | En `REVEALED` : équipe(s) gagnante(s) — avec RAZ selon §6.4 ; sans RAZ, plus grand gain net de la manche (§6.3) **[rév. 8, U1]** ; vide si aucune |
 | `INTRUS_END_REASON` | string | `""` | En `REVEALED` : `ALL_GOOD_FOUND` \| `ALL_WRONG_FOUND` (sans RAZ) \| `TEAM_COMPLETED` (avec RAZ) \| `ALL_ELIMINATED` \| `TIME_UP` \| `ADMIN` |
 
 État interne du moteur, **non sérialisé** : `intrusFound map[id]{result, team}` (première désignation de chaque
 proposition, toutes équipes confondues — base des compteurs et, sans RAZ, de la grille dévoilée en `REVEALED`) et, avec RAZ,
-les bonnes réponses de la série en cours (celles de la grille en jeu de l'équipe qui a la main).
+les bonnes réponses de la série en cours (celles de la grille en jeu de l'équipe qui a la main) ; `intrusRoundGain
+map[team]int` **[rév. 8]** : somme des points réellement crédités à chaque équipe pendant la manche (points − pénalités
+sans RAZ, MAX avec RAZ), base de l'animation de fin de manche (§5.4).
+
+Bilan des 14 champs `GameState` **[rév. 8]** : `INTRUS_SELECTED` **disparaît** (13 champs) ; `INTRUS_SUBPHASE` perd la
+valeur `REVEAL` ; `INTRUS_LAST_RESULT` gagne `SEQ` ; `INTRUS_WINNERS` est aussi renseigné sans RAZ (U1) ; les 10 autres
+sont inchangés. Les champs contenant un nom d'équipe — à traiter au renommage et à la purge d'équipe — restent
+`INTRUS_CURRENT_TEAM`, `INTRUS_PARTICIPATING_TEAMS`, `INTRUS_ELIMINATED_TEAMS`, `INTRUS_CARD_TEAMS`,
+`INTRUS_LAST_RESULT.TEAM`, `INTRUS_TEAM_SERIES`, `INTRUS_WINNERS` (et `intrusFound`, `intrusRoundGain` côté moteur) ;
+`INTRUS_SELECTED` n'en contenait pas. Tout test qui énumère les champs `INTRUS_*` (taille du nœud `GAME`, exhaustivité
+de la sérialisation) passe de 14 à 13.
 
 ## 5. Déroulé d'une manche
 
@@ -181,31 +198,51 @@ les bonnes réponses de la série en cours (celles de la grille en jeu de l'équ
 
 ### 5.3 Sous-phases pendant `STARTED`
 
-Le verdict est **immédiat**, dans les deux modes d'affichage **[GATE 2 P3b]** : la désignation donne le verdict dans la
-même action (en `HIDDEN`, la card se retourne en même temps). Il n'y a ni « Révéler » ni « Annuler ». « Continuer » reste
-manuel (anim ou régie) **[planner]** : le verdict et l'animation de points restent à l'écran jusque-là, et l'animateur
-garde le rythme.
+Le verdict est **immédiat**, dans les deux modes d'affichage **[GATE 2 P3b]**, et **rien ne sépare deux désignations**
+**[rév. 8]** : une désignation acceptée applique, dans la même action et sous le même verrou, le verdict (en `HIDDEN`, la
+card se retourne), les points ou la pénalité (sans animation, §6.2), la série et le MAX (§6.4), l'élimination (§6.5), le
+test de fin de manche (§6.3 / §6.4), puis — si la manche continue — le passage de main (§6.1) et la RAZ éventuelle
+(§6.4). La sous-phase reste `GRID` : la désignation suivante est acceptée aussitôt. Il n'y a ni « Révéler », ni
+« Annuler », ni « Continuer ».
 
 | Depuis | Action | Émetteurs | Vers | Effet |
 |--------|--------|-----------|------|-------|
 | `MEMORIZE` (absente si durée 0) | fin de la minuterie de mémorisation (serveur) | — | `GRID` | Cards retournées (dos), chronomètre de manche démarré si `TIME > 0`. Toute action INTRUS pendant `MEMORIZE` : `WRONG_SUBPHASE` |
-| `GRID` | `INTRUS_SELECT { ID }` | VPlayer **de l'équipe qui a la main** (non éliminée), anim, TV (aperçu régie) | `REVEAL` | `INTRUS_SELECTED = ID`, verdict via `INTRUS_WRONG` (`GOOD` / `WRONG`), points et série selon §6.2 / §6.4, élimination en mort subite (§6.5), `INTRUS_LAST_RESULT`, compteurs et séries mis à jour. Bruitage : `gagne` (bonne réponse) ou `perdu` (intrus). Si la désignation termine la manche (victoire d'équipe avec RAZ, §6.4), la fin est appliquée **sans attendre « Continuer »** |
-| `REVEAL` | `INTRUS_CONTINUE {}` | admin, anim | `GRID` ou fin de manche | Teste la fin de manche (§6.3) ; sinon passage de main (§6.1), RAZ éventuelle (§6.4), retour à `GRID` |
+| `GRID` | `INTRUS_SELECT { ID, SEQ }` | VPlayer **de l'équipe qui a la main** (non éliminée), anim, TV (aperçu régie) | `GRID`, ou fin de manche (`REVEALED`) | Verdict via `INTRUS_WRONG` (`GOOD` / `WRONG`), `INTRUS_LAST_RESULT` (`SEQ` + 1), points et série selon §6.2 / §6.4, élimination en mort subite (§6.5), compteurs et séries mis à jour ; puis fin de manche si une condition §6.3 / §6.4 est remplie (arrêt + révélation dans la même action, §5.4), sinon passage de main (§6.1) et RAZ éventuelle (§6.4). Bruitage : `gagne` (bonne réponse) ou `perdu` (intrus) **[U2]** |
 | toute | `REVEAL` (action existante de la régie, « Terminer la manche ») | admin, anim (conduite existante) | `REVEALED` | `INTRUS_END_REASON = ADMIN` |
 
-**Refus** (`ACTION_REFUSED { ACTION, REASON }`, ciblé vers l'émetteur, même mécanisme que #248/#253) : `NOT_STARTED`,
-`WRONG_SUBPHASE` (désignation pendant `MEMORIZE` ou `REVEAL`), `ITEM_NOT_FOUND`, `ITEM_ALREADY_PLAYED` (proposition
-déjà désignée dans la grille en jeu), `NOT_YOUR_TURN` (VPlayer d'une autre équipe ou non lié), `TEAM_ELIMINATED`. Deux
-désignations simultanées : la première l'emporte (verdict), la seconde reçoit `WRONG_SUBPHASE`.
+**Refus** (`ACTION_REFUSED { ACTION, REASON }`, ciblé vers l'émetteur, même mécanisme que #248/#253), dans cet ordre :
+`NOT_STARTED`, `WRONG_SUBPHASE` (désignation pendant `MEMORIZE`), `STALE_SELECTION` **[rév. 8]**, `ITEM_NOT_FOUND`,
+`NOT_YOUR_TURN` (VPlayer d'une autre équipe ou non lié), `TEAM_ELIMINATED`, `ITEM_ALREADY_PLAYED` (proposition déjà
+désignée dans la grille en jeu, c'est-à-dire depuis la dernière RAZ avec l'option, depuis le début sans elle).
+
+**Concurrence** **[rév. 8]** : sans étape entre deux désignations, deux désignations quasi simultanées (tablette +
+anim, ou deux tablettes de la même équipe) sont **sérialisées** sous `e.mu` et chacune est jugée sur l'état laissé par
+la précédente. Pour qu'une désignation ne s'applique jamais à un état qu'elle n'a pas vu (ex. l'anim désigne pour
+Rouge, mais un intrus de Rouge vient de donner la main à Bleu et de remettre la grille à zéro), `INTRUS_SELECT` porte
+`SEQ` = la valeur de `INTRUS_LAST_RESULT.SEQ` affichée par le client au moment du toucher : **obligatoire** pour les
+trois émetteurs ; si elle est absente ou différente de la valeur courante, refus `STALE_SELECTION` (le client se
+resynchronise sur l'`UPDATE` déjà reçu ; l'anim et la tablette peuvent afficher « la grille a changé, touchez à
+nouveau » ou rien). Conséquence : de deux touchers simultanés, le premier traité l'emporte et le second reçoit
+`STALE_SELECTION` ; un double toucher rapide de la même équipe n'applique que le premier.
 
 Pendant `PAUSED`, toute action INTRUS est refusée (`NOT_STARTED`) ; le chronomètre (ou la minuterie de mémorisation)
 est suspendu par la pause existante. Un appui sur un buzzer physique est **ignoré** (`ProcessButtonPress`, cas INTRUS).
 
 ### 5.4 Fin de manche et révélation — `REVEALED`
 
-Une fin automatique (§6.3, §6.4) ou l'expiration du chronomètre (§5.6) fait l'arrêt puis la révélation **dans la même
-action** (D2). La régie peut aussi terminer (STOP puis RÉPONSE, ou « Terminer la manche ») : `ADMIN`. Avec RAZ,
-`INTRUS_WINNERS` est fixé à ce moment (§6.4) ; la TV l'annonce dans le bandeau (« Bleu gagne ! »).
+Une fin automatique (§6.3, §6.4) est déclenchée **par la désignation qui la provoque** (désignation fatale : dernier
+intrus en mort subite, dernière bonne réponse, dernier intrus, série complète) et fait l'arrêt puis la révélation **dans
+la même action** (D2) ; l'expiration du chronomètre (§5.6) aussi. La régie peut aussi terminer (STOP puis RÉPONSE, ou
+« Terminer la manche ») : `ADMIN`. `INTRUS_WINNERS` est fixé à ce moment (§6.3 sans RAZ, §6.4 avec) ; la TV l'annonce
+dans le bandeau (« Bleu gagne ! »).
+
+**Animation de points de fin de manche** **[rév. 8]** — mécanisme existant, rien de nouveau : dans la même action que
+l'entrée en `REVEALED`, si `INTRUS_WINNERS` n'est pas vide, le moteur émet **un** marqueur `SCORE_CHANGE`
+(`recordScoreChangeUnsafe`, #252 / #265) avec `DISPLAY = true`, `TEAMS = INTRUS_WINNERS` et `GAINS` = pour chaque
+gagnante son gain net de la manche (`intrusRoundGain`), **sans modifier les scores** (déjà crédités au fil de l'eau).
+`TvPointsAward` (TV, VJoueur, anim) anime alors « +N » pour la ou les gagnantes, comme le crédit de fin de manche de la
+ROUE (`roue.go`). Aucune gagnante (ou gain net ≤ 0) : pas de marqueur, pas d'animation.
 
 À l'entrée en `REVEALED`, toutes les cards passent **face visible** (dans les deux modes) :
 - **sans RAZ**, la grille dévoilée est la **grille globale** (`intrusFound`) : chaque proposition trouvée garde son
@@ -215,7 +252,7 @@ action** (D2). La régie peut aussi terminer (STOP puis RÉPONSE, ou « Terminer
 - dans les deux cas, les propositions non jouées sont dévoilées (`GOOD` / `WRONG`, `INTRUS_CARD_TEAMS = ""`, faces
   « non trouvée »).
 Bruitage : `reveal`, sauf après `TIME_UP` où le `temps-ecoule` de `OnTimeUp` suffit **[planner]**. Le crédit au fil de
-l'eau étant déjà fait, aucun crédit n'a lieu à la révélation. L'historique et le palmarès suivent le traitement de
+l'eau étant déjà fait, aucun crédit n'a lieu à la révélation (seul le marqueur d'animation ci-dessus est émis). L'historique et le palmarès suivent le traitement de
 MEMOTION (à aligner par `dev-backend`, à documenter ici).
 
 ### 5.5 Relance
@@ -236,8 +273,8 @@ MEMOTION (à aligner par `dev-backend`, à documenter ici).
 - **Minuterie de mémorisation** (`HIDDEN`) : même patron que `StartMotionMemorizeTimer` (démarrée hors verrou après le
   broadcast du `STARTED`, affichée par le `Timer` commun) ; son expiration fait passer en `GRID` et démarre le
   chronomètre de manche, **jamais** `OnTimeUp` ni `Stop`.
-- **Pendant le verdict affiché** (`REVEAL`, avant « Continuer »), le chronomètre **continue** **[GATE 2 P9]** ; la
-  régie dispose de la PAUSE existante.
+- Le chronomètre tourne sans interruption entre deux désignations (il n'y a plus d'étape de verdict, rév. 8 ; P9
+  sans objet) ; la régie dispose de la PAUSE existante.
 - **Expiration** : `OnTimeUp` (bruitage `temps-ecoule`, pulsation lumineuse existante), puis, dans `stopIfCurrent`, cas
   INTRUS : `INTRUS_END_REASON = TIME_UP`, arrêt puis révélation dans la même action (§5.4). Un verdict déjà donné
   reste acquis (le verdict étant immédiat, aucune désignation n'est jamais « en attente »).
@@ -250,8 +287,8 @@ MEMOTION (à aligner par `dev-backend`, à documenter ici).
 |-------------------|--------------------------|------------------------|
 | `MEMORIZE` | — (n'existe pas) | Absente si durée 0 (les cards apparaissent directement de dos) **[rév. 7]**. Sinon : toutes les faces (texte, image) ; TV : bandeau « Mémorisez ! » et minuterie de mémorisation dans `zone-timer` (patron MEMOTION) ; aucune card touchable |
 | `UNPLAYED` en `GRID` | Face : texte (+ image) lisible, nature inconnue | **Dos** : coordonnées seulement (`A1`…`C4`, patron du mode Secret MEMOTION) |
-| Désignation → `GOOD` / `WRONG` (`REVEAL`) | La card prend aussitôt sa face de verdict **sur place**, message dans le bandeau haut | La card **se retourne sur place** et montre en même temps la proposition et son verdict, message dans le bandeau haut |
-| `GOOD` / `WRONG` (grille en jeu, après « Continuer ») | Face de verdict (couleur d'équipe / intrus hachuré) | Idem, face visible (une card jouée reste ouverte tant que la RAZ ne la referme pas) |
+| Désignation → `GOOD` / `WRONG` | La card prend aussitôt sa face de verdict **sur place**, message dans le bandeau haut | La card **se retourne sur place** et montre en même temps la proposition et son verdict, message dans le bandeau haut |
+| `GOOD` / `WRONG` (grille en jeu) | Face de verdict (couleur d'équipe / intrus hachuré), qui reste affichée | Idem, face visible (une card jouée reste ouverte tant que la RAZ ne la referme pas) |
 | `REVEALED` | Grille globale dévoilée | Idem, toutes les cards face visible |
 
 - **TV, aperçu régie, VPlayer** : la même grille, au même endroit (D7). Les tablettes de l'équipe qui a la main peuvent
@@ -259,6 +296,14 @@ MEMOTION (à aligner par `dev-backend`, à documenter ici).
 - **Anim et régie** : voient toujours les textes et la clé (petit ✗ discret), même en `HIDDEN` ; les cards encore
   retournées sur la TV y sont marquées « dos » (🂠), pour que l'animateur sache ce que voit le public.
 - **Mémorisation** : une seule fois, au lancement ; la RAZ ne la rejoue pas **[planner]** (l'enjeu est la mémoire).
+- **Affichage minimal du verdict** **[rév. 8]** (purement visuel, côté client, ne bloque **aucune** saisie) : quand un
+  nouveau `INTRUS_LAST_RESULT.SEQ` arrive et que la card désignée n'est plus dans l'état de son verdict (cas de la RAZ :
+  l'intrus fait passer la main et remet la grille à `UNPLAYED` dans la même action), la TV, l'aperçu régie et les
+  tablettes gardent la face de verdict de cette card (`ID`, `RESULT`, couleur de `TEAM`) **1,5 s** **[planner]**, puis
+  appliquent l'état reçu (retour face visible sans verdict, ou dos en `HIDDEN`). Un nouveau `SEQ` pendant ce délai
+  l'interrompt et affiche le nouveau verdict. Sans RAZ, la card jouée garde son verdict et ce délai n'a pas d'effet.
+- **Compteurs** : le score de l'équipe s'incrémente sans animation (`SCORE_CHANGE.DISPLAY = false`, §6.2) ; seul le
+  bandeau du verdict et le bruitage signalent la désignation.
 - **Avec RAZ**, toutes les surfaces affichent la série de l'équipe qui a la main (« Série 3/7 · 6 pts ») et le MAX de
   chaque équipe (sur sa chip d'équipe) ; l'anim et la régie, en plus, un tableau série / MAX par équipe.
 
@@ -271,7 +316,7 @@ Deux familles de règles, selon l'option RAZ :
   série, la perd quand elle se trompe, ne garde que sa meilleure série ; une équipe qui sélectionne toutes les bonnes
   réponses gagne (§6.4).
 
-### 6.1 Passage de main (`INTRUS_CONTINUE`)
+### 6.1 Passage de main — immédiat, dans l'action `INTRUS_SELECT` **[rév. 8]**
 
 | Mode | Après une bonne réponse | Après un intrus |
 |------|------------------------|-----------------|
@@ -279,7 +324,9 @@ Deux familles de règles, selon l'option RAZ :
 | `CHACUN_SON_TOUR` | équipe suivante | équipe suivante |
 | `TANT_QUE_JE_GAGNE` | garde la main | équipe suivante |
 
-« Équipe suivante » = la suivante dans `INTRUS_PARTICIPATING_TEAMS` en **sautant les équipes éliminées**, à partir de la
+Le passage de main a lieu dans la même action que le verdict, après le test de fin de manche : en Chacun son tour,
+l'équipe suivante a la main dès l'`UPDATE` du verdict (après une bonne réponse comme après un intrus), et peut désigner
+aussitôt. « Équipe suivante » = la suivante dans `INTRUS_PARTICIPATING_TEAMS` en **sautant les équipes éliminées**, à partir de la
 position de l'équipe courante, **même si celle-ci vient d'être éliminée**. ⚠️ `rotateTeam` appelé sur une liste filtrée
 renverrait `list[0]` quand l'équipe courante en est absente : il faut un helper dédié `nextActiveTeam` (tests de rotation
 dédiés).
@@ -289,9 +336,12 @@ dédiés).
 - Bonne réponse : `+POINTS` (entier tiré de `POINTS`), crédité à l'équipe dès la désignation (niveau `TEAM`,
   `DefaultPointsTarget` = `TEAM`).
 - Intrus : `INTRUS_WRONG_PENALTY` (≤ 0). **Le score peut devenir négatif**, comme avec la pénalité QCM (#254) **[planner]**.
-- Le crédit émet `SCORE_CHANGE` (#252), donc l'animation commune `TvPointsAward` (#265) s'applique, montant négatif compris.
+- Le crédit émet `SCORE_CHANGE` (#252) avec **`DISPLAY = false`** **[rév. 8]** (règle « correction cachée » de
+  `game-state.md`) : les compteurs de score changent sur tous les écrans, **sans** « +X pts », célébration, surbrillance
+  ni flash d'ambiance ; le montant est cumulé dans `intrusRoundGain`. L'événement d'historique `POINTS_AWARDED`
+  (palmarès) est inchangé.
 
-### 6.3 Fin de manche — sans RAZ (testée à `INTRUS_CONTINUE`)
+### 6.3 Fin de manche — sans RAZ (testée à chaque désignation, juste après le verdict) **[rév. 8]**
 
 Dans cet ordre :
 1. Plus aucune équipe active (toutes éliminées) → `ALL_ELIMINATED`. En SOLO avec mort subite : dès le premier intrus.
@@ -300,8 +350,12 @@ Dans cet ordre :
 
 Sans RAZ, rien n'est remis en jeu : une proposition jouée le reste, et les compteurs sont ceux de la grille. En multi
 avec mort subite, s'il ne reste qu'une équipe active, elle **continue seule** jusqu'à une autre condition de fin
-**[GATE 2 P4]**. Le chronomètre (§5.6) ou la régie peuvent aussi terminer la manche. Pas d'équipe gagnante désignée :
-les scores font foi (`INTRUS_WINNERS` reste vide).
+**[GATE 2 P4]**. Le chronomètre (§5.6) ou la régie peuvent aussi terminer la manche.
+
+**Gagnante(s) sans RAZ** **[rév. 8, U1]** : à la fin de manche (quel qu'en soit le motif), `INTRUS_WINNERS` = la ou les
+équipes au **plus grand gain net de la manche** (`intrusRoundGain`, points − pénalités), s'il est strictement positif ;
+égalité : ex æquo ; aucun gain positif : aucune gagnante. En SOLO, la seule équipe est gagnante si son gain net est
+positif. C'est elle qui reçoit l'animation de fin de manche (§5.4).
 
 ### 6.4 Option RAZ — série, MAX et équipe gagnante (Tant que je gagne seulement) **[GATE 2 P2 + P11 + P11bis + P12]**
 
@@ -310,8 +364,9 @@ les scores font foi (`INTRUS_WINNERS` reste vide).
 un autre mode (`INTRUS_RESET_MODE`, §3.1) ; l'éditeur grise la case hors Tant que je gagne et la décoche si le mode
 change.
 
-**Grille** — à chaque changement d'équipe (`INTRUS_CONTINUE` qui donne la main à une autre équipe, élimination
-comprise), toute la grille en jeu repasse `UNPLAYED` et `INTRUS_CARD_TEAMS` est vidé, **trouvailles comprises** : en
+**Grille** — à chaque changement d'équipe (désignation qui donne la main à une autre équipe, élimination comprise ;
+**sans étape intermédiaire**, dans la même action que le verdict **[rév. 8]** — l'affichage minimal §5.7 garde le
+verdict lisible), toute la grille en jeu repasse `UNPLAYED` et `INTRUS_CARD_TEAMS` est vidé, **trouvailles comprises** : en
 `VISIBLE`, les faces de verdict disparaissent (les textes restent lisibles) ; en `HIDDEN`, toutes les cards se referment.
 Tant qu'une équipe garde la main, sa grille reste ouverte, et une proposition ne s'y désigne qu'une fois
 (`ITEM_ALREADY_PLAYED`).
@@ -326,13 +381,13 @@ de main :
 
 **MAX et score** — le **MAX** d'une équipe est sa meilleure série de la manche, en points ; **seul le MAX compte**.
 Le serveur crédite l'équipe **à chaque nouveau MAX, de la différence** (série − ancien MAX) **[planner]** : le score
-évolue en direct (animation `TvPointsAward`), une erreur ne retire rien, et l'apport de la manche au score d'équipe est
+évolue en direct, sans animation (`DISPLAY = false`, §6.2 ; l'animation est réservée à la fin de manche, §5.4), une erreur ne retire rien, et l'apport de la manche au score d'équipe est
 exactement son MAX. **Pas de pénalité** avec la RAZ **[GATE 2 P12]** : la perte de la série en tient lieu ;
 `INTRUS_WRONG_PENALTY` est ignorée par le serveur et le champ est grisé dans l'éditeur quand la RAZ est cochée.
 
 **Fin de manche** (remplace la fin sur le cumul de r3) :
 1. L'équipe qui a la main sélectionne **toutes les bonnes réponses** (X) dans sa série → fin immédiate, à la
-   désignation, `INTRUS_END_REASON = TEAM_COMPLETED`, cette équipe est **gagnante** (`INTRUS_WINNERS = [équipe]`).
+   désignation (avant tout passage de main), `INTRUS_END_REASON = TEAM_COMPLETED`, cette équipe est **gagnante** (`INTRUS_WINNERS = [équipe]`).
    Pas de bonus **[planner]** : son MAX (X × POINTS) est de toute façon le plus haut possible.
 2. Plus aucune équipe active (mort subite) → `ALL_ELIMINATED` ; gagnante(s) = plus grand MAX.
 3. Chronomètre écoulé → `TIME_UP` ; gagnante(s) = **plus grand MAX** (« l'équipe avec le plus grand MAX gagne »).
@@ -372,8 +427,12 @@ gagnante.
 | Action | Payload | Liste blanche (`inbound_allowlist.go`) | Pendant `LAUNCH_LOCK` |
 |--------|---------|----------------------------------------|-----------------------|
 | `INTRUS_SET_TEAMS` | `{ "TEAMS": ["Rouge","Bleu"] }` | admin | refusée (conduite) |
-| `INTRUS_SELECT` | `{ "ID": "i3" }` | TV, VPlayer, anim | refusée, **sauf VPlayer** (action de joueur, même exemption que `FLIP_MEMORY_CARD`) |
-| `INTRUS_CONTINUE` | `{}` | admin, anim | refusée |
+| `INTRUS_SELECT` | `{ "ID": "i3", "SEQ": 4 }` (`SEQ` obligatoire, §5.3) | TV, VPlayer, anim | refusée, **sauf VPlayer** (action de joueur, même exemption que `FLIP_MEMORY_CARD`) |
+
+`INTRUS_CONTINUE` est **retirée** **[rév. 8]** (constante, payload, liste blanche, dispatch, boutons « Continuer » de
+l'anim, de la régie et de l'aperçu). Les actions INTRUS sont donc **2**. Pendant un **ENTRACTE** (`GameState.ENTRACTE =
+true`, liste réduite de `inbound_allowlist.go`), les deux sont refusées comme toute action de jeu (aucune n'est ajoutée à
+la liste réduite).
 
 `INTRUS_SELECT` d'un VPlayer est une action liée (`isBoundPlayerAction`) : l'équipe est celle du joueur lié par jeton
 de session (`vplayer-session.md`), jamais une valeur du payload. Aucune action existante n'est ouverte à un nouveau type
@@ -407,8 +466,8 @@ MEMOTION (pas de pastille « reçu » : la card désignée, qui prend sa face de
 | Élément | Comportement |
 |---------|--------------|
 | Buzzers (LED) | Pendant la manche : buzzers de l'équipe qui a la main en `SOLID` à la couleur d'équipe, ceux des autres équipes (éliminées comprises) en `DIM` — helper actif / participants de `led.go`, déjà partagé par MEMORY, RAFALE, ROUE et PICTO. Rafraîchis à chaque passage de main. Appui ignoré. **Aucun changement firmware** |
-| Éclairage d'ambiance | `ambiance.ActiveTeam` = `INTRUS_CURRENT_TEAM` (scène « tour d'équipe » existante) ; pulsation « temps écoulé » existante à l'expiration |
-| Sons | Bruitages globaux existants seulement : `gagne` (bonne réponse créditée ; avec RAZ, à chaque bonne réponse, même sans nouveau MAX), `perdu` (intrus), `reveal` (fin de manche hors `TIME_UP`), `temps-ecoule` et décompte (#287) du chronomètre global. **Aucun nouveau bruitage.** Le sous-titre de `perdu` (`soundCues.js`) devient « Paire ratée en MEMORY, intrus en INTRUS » |
+| Éclairage d'ambiance | `ambiance.ActiveTeam` = `INTRUS_CURRENT_TEAM` (scène « tour d'équipe » existante) ; pulsation « temps écoulé » existante à l'expiration ; **aucun flash de gain par réponse** (`DISPLAY = false`) ; le comportement existant lié à un `SCORE_CHANGE` affiché ne joue qu'au marqueur de fin de manche (§5.4) **[rév. 8]** |
+| Sons | Bruitages globaux existants seulement : `gagne` (bonne réponse ; avec RAZ, à chaque bonne réponse, même sans nouveau MAX), `perdu` (intrus) — signal du verdict, conservé à chaque désignation **[U2]** —, `reveal` (fin de manche hors `TIME_UP`), `temps-ecoule` et décompte (#287) du chronomètre global. **Aucun nouveau bruitage.** Le sous-titre de `perdu` (`soundCues.js`) devient « Paire ratée en MEMORY, intrus en INTRUS » |
 | TV | Structure commune (`DECISIONS.md` « tv ») : `zone-timer` = composant `Timer` commun (mm:ss + barre) ; `zone-question` = thème + équipe qui a la main + compteurs (sans RAZ) ou série de l'équipe au tour (avec RAZ) ; `zone-media` = grille de cards MEMOTION (image facultative en 4/6, dos à coordonnées en `HIDDEN`) ; en `MEMORIZE`, `zone-timer` porte la minuterie de mémorisation ; `zone-answers` = bandeau des équipes (éliminées barrées ; avec RAZ, MAX de chaque équipe sur sa chip, gagnante(s) mises en avant en `REVEALED`). Écran statique : `overflow: hidden`, unités viewport, `min-height: 0` |
 
 ## 10. Non-régression exigée
@@ -420,7 +479,7 @@ MEMOTION (pas de pastille « reçu » : la card désignée, qui prend sa face de
 | Upload multipart | Images MEMORY / MEMOTION / cartes inchangées ; champs `intrus_*` ignorés pour les autres types |
 | Registre de types | `TestQuestionTypeRegistry_Exhaustive` ; un type inconnu ne retombe pas sur `SPEEDY` (#183) |
 | Fixtures | Round-trip octet pour octet des fixtures `testdata/questions/*.json` et des `question.json` de `data/files/questions` (`models_roundtrip_test.go`) |
-| Liste blanche entrante | Seules les 5 actions INTRUS sont ajoutées, aucune action existante n'est élargie |
+| Liste blanche entrante | Seules les 2 actions INTRUS (`INTRUS_SET_TEAMS`, `INTRUS_SELECT`) sont ajoutées, aucune action existante n'est élargie ; liste réduite de l'ENTRACTE inchangée **[rév. 8]** |
 | Filtres de sérialisation | Retrait de `ROUE_PHRASE` / `PICTO_WORDS` / `RAFALE_PICTO_WORDS` inchangé ; seul `INTRUS_WRONG` est ajouté |
 | LED MEMORY / RAFALE / ROUE / PICTO | Inchangées |
 | Génération IA (LOT-3) | Schémas, validation et mapping des types déjà générables (SPEEDY, QCM, MEMORY, MEMOTION, MEMOTION_PLUS, ARDOISE) inchangés ; un job sans INTRUS ne paie pas son schéma (filtrage #1710.7) |
