@@ -71,8 +71,8 @@ function mapNetwork(net, legacyOnlyLocalhost, prev) {
   return prev ?? DEFAULT_NETWORK
 }
 
-// INTRUS (v14.0.0, #332, contracts/intrus.md §4): zero values of the 14 GameState fields, and the UPDATE merge
-// (a field absent from the message keeps its previous value, as for MEMOTION).
+// INTRUS (v14.0.0, #332, contracts/intrus.md §4): zero values of the 14 GameState fields
+// (the UPDATE reducer reads each field explicitly; a field absent keeps its previous value, as for MEMOTION).
 export const INTRUS_STATE_DEFAULTS = {
   INTRUS_SUBPHASE: '',
   INTRUS_ORDER: [],
@@ -88,11 +88,6 @@ export const INTRUS_STATE_DEFAULTS = {
   INTRUS_TEAM_SERIES: {},
   INTRUS_WINNERS: [],
   INTRUS_END_REASON: '',
-}
-export function mergeIntrusFields(prev, game) {
-  const out = {}
-  for (const key of Object.keys(INTRUS_STATE_DEFAULTS)) out[key] = game?.[key] !== undefined && game[key] !== null ? game[key] : prev?.[key]
-  return out
 }
 
 export default function useWebSocket(endpoint = '/ws/admin') {
@@ -619,7 +614,20 @@ export default function useWebSocket(endpoint = '/ws/admin') {
             MEMOTION_CURRENT_TEAM_COLOR: MSG.GAME.MEMOTION_CURRENT_TEAM_COLOR ?? prev.MEMOTION_CURRENT_TEAM_COLOR,
             MEMOTION_PARTICIPATING_TEAMS: MSG.GAME.MEMOTION_PARTICIPATING_TEAMS ?? prev.MEMOTION_PARTICIPATING_TEAMS,
             // INTRUS fields (#332) — without this mapping the React state never saw INTRUS_SUBPHASE (cycle 3 KO B2)
-            ...mergeIntrusFields(prev, MSG.GAME),
+            INTRUS_SUBPHASE: MSG.GAME.INTRUS_SUBPHASE ?? prev.INTRUS_SUBPHASE,
+            INTRUS_ORDER: MSG.GAME.INTRUS_ORDER ?? prev.INTRUS_ORDER,
+            INTRUS_SELECTED: MSG.GAME.INTRUS_SELECTED ?? prev.INTRUS_SELECTED,
+            INTRUS_CARD_STATES: MSG.GAME.INTRUS_CARD_STATES ?? prev.INTRUS_CARD_STATES,
+            INTRUS_CARD_TEAMS: MSG.GAME.INTRUS_CARD_TEAMS ?? prev.INTRUS_CARD_TEAMS,
+            INTRUS_CURRENT_TEAM: MSG.GAME.INTRUS_CURRENT_TEAM ?? prev.INTRUS_CURRENT_TEAM,
+            INTRUS_CURRENT_TEAM_COLOR: MSG.GAME.INTRUS_CURRENT_TEAM_COLOR ?? prev.INTRUS_CURRENT_TEAM_COLOR,
+            INTRUS_PARTICIPATING_TEAMS: MSG.GAME.INTRUS_PARTICIPATING_TEAMS ?? prev.INTRUS_PARTICIPATING_TEAMS,
+            INTRUS_ELIMINATED_TEAMS: MSG.GAME.INTRUS_ELIMINATED_TEAMS ?? prev.INTRUS_ELIMINATED_TEAMS,
+            INTRUS_LAST_RESULT: MSG.GAME.INTRUS_LAST_RESULT ?? prev.INTRUS_LAST_RESULT,
+            INTRUS_COUNTS: MSG.GAME.INTRUS_COUNTS ?? prev.INTRUS_COUNTS,
+            INTRUS_TEAM_SERIES: MSG.GAME.INTRUS_TEAM_SERIES ?? prev.INTRUS_TEAM_SERIES,
+            INTRUS_WINNERS: MSG.GAME.INTRUS_WINNERS ?? prev.INTRUS_WINNERS,
+            INTRUS_END_REASON: MSG.GAME.INTRUS_END_REASON ?? prev.INTRUS_END_REASON,
             // ARDOISE fields (v5.6.0)
             ARDOISE_ANSWERS: MSG.GAME.ARDOISE_ANSWERS !== undefined ? MSG.GAME.ARDOISE_ANSWERS : prev.ARDOISE_ANSWERS,
             // RAFALE fields (v8.0.0, #16/#107 — contrat rafale.md §4). `??`
