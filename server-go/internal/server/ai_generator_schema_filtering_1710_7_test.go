@@ -113,11 +113,11 @@ func schemaAnyOfTypeConsts(t *testing.T, schema map[string]any) []string {
 	return consts
 }
 
-func TestSchemaFiltering_BuildQuestionSchema_AllTypesActive_SixBranches(t *testing.T) {
+func TestSchemaFiltering_BuildQuestionSchema_AllTypesActive_SevenBranches(t *testing.T) {
 	schema := buildQuestionSchema([]string{"GEOGRAPHY"}, []string{"Facile"}, generableQuestionTypes)
 	consts := schemaAnyOfTypeConsts(t, schema)
-	if len(consts) != 6 {
-		t.Fatalf("expected 6 anyOf branches with all types active, got %d: %v", len(consts), consts)
+	if len(consts) != 7 {
+		t.Fatalf("expected 7 anyOf branches with all types active, got %d: %v", len(consts), consts)
 	}
 }
 

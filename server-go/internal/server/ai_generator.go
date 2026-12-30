@@ -48,7 +48,7 @@ var quizLanguages = []string{"Français", "Anglais", "Espagnol"}
 // buildQuestionSchema) rather than a request-level flag, so the model can
 // mix classic and "+" MEMOTION cards freely across questions in the same
 // batch — the same mechanism already used to mix all the other types.
-var generableQuestionTypes = []string{"SPEEDY", "QCM", "MEMORY", "MEMOTION", "MEMOTION_PLUS", "ARDOISE"}
+var generableQuestionTypes = []string{"SPEEDY", "QCM", "MEMORY", "MEMOTION", "MEMOTION_PLUS", "ARDOISE", "INTRUS"}
 
 func stringInSlice(list []string, v string) bool {
 	for _, x := range list {
@@ -418,6 +418,9 @@ func buildQuestionSchema(categories, difficulties []string, activeTypes []string
 	for _, t := range activeTypes {
 		isActive[t] = true
 	}
+	intrusProps := mergeJSONSchemaProps(common, map[string]any{
+		"INTRUS_ITEMS": intrusItemsSchema(),
+	})
 	allVariants := []struct {
 		typeConst string
 		schema    map[string]any
@@ -428,6 +431,7 @@ func buildQuestionSchema(categories, difficulties []string, activeTypes []string
 		{"MEMOTION", variant(motionProps, "MEMOTION", "MOTION_CARDS")},
 		{"MEMOTION_PLUS", variant(motionPlusProps, "MEMOTION_PLUS", "MOTION_CARDS")}, // #196
 		{"ARDOISE", variant(ardoiseProps, "ARDOISE", "ANSWER", "ARDOISE_KEYBOARD_TYPE")},
+		{"INTRUS", variant(intrusProps, "INTRUS", "INTRUS_ITEMS")}, // #334
 	}
 	anyOf := make([]any, 0, len(allVariants))
 	for _, v := range allVariants {
@@ -495,6 +499,7 @@ type llmRawQuestion struct {
 	MemoryPairs         []llmMemoryPair `json:"MEMORY_PAIRS,omitempty"`
 	MotionCards         []llmMotionCard `json:"MOTION_CARDS,omitempty"`
 	ArdoiseKeyboardType string          `json:"ARDOISE_KEYBOARD_TYPE,omitempty"`
+	IntrusItems         []llmIntrusItem `json:"INTRUS_ITEMS,omitempty"` // #334
 }
 
 type llmResponseRoot struct {
@@ -634,8 +639,12 @@ func validateGeneratedQuestions(raw []llmRawQuestion, allowedCategories, allowed
 			reasons = append(reasons, fmt.Sprintf("%s: énoncé vide", q.Type))
 			continue
 		}
-		if q.Time < 5 {
-			q.Time = 5
+		minTime := 5
+		if q.Type == "INTRUS" {
+			minTime = intrusGenMinTime // #334, contract §11.3
+		}
+		if q.Time < minTime {
+			q.Time = minTime
 		} else if q.Time > 300 {
 			q.Time = 300
 		}
@@ -681,6 +690,11 @@ func validateGeneratedQuestions(raw []llmRawQuestion, allowedCategories, allowed
 			case "AZERTY", "NUMPAD":
 			default:
 				reasons = append(reasons, "ARDOISE: ARDOISE_KEYBOARD_TYPE invalide")
+				continue
+			}
+		case "INTRUS": // #334
+			if reason := validateGeneratedIntrus(q.IntrusItems); reason != "" {
+				reasons = append(reasons, reason)
 				continue
 			}
 		default:
@@ -806,6 +820,9 @@ func mapGeneratedQuestion(q llmRawQuestion, id string, order int) map[string]int
 			"SHOW_DURING_MEMORIZE": true,
 			"REVEAL_DELAY":         0.5,
 		}
+
+	case "INTRUS": // #334
+		mapGeneratedIntrus(question, q)
 
 	case "MEMOTION", "MEMOTION_PLUS": // #196 — same construction, persistedType already normalized above
 		question["ANSWER"] = fmt.Sprintf("%d cartes", len(q.MotionCards))
@@ -1030,6 +1047,10 @@ func (h *HTTPServer) buildGenerationPrompt(req generateQuestionsRequest, batchCo
 	// say "value depends on ANSWER's content").
 	if v, ok := req.Distribution["ARDOISE"]; ok && v > 0 {
 		b.WriteString("\nPour TYPE=\"ARDOISE\" : choisis ARDOISE_KEYBOARD_TYPE selon la nature de la réponse — \"NUMPAD\" si ANSWER est purement numérique (un nombre, une date, une année), \"AZERTY\" dans tous les autres cas (texte, nom propre, mot).\n")
+	}
+
+	if v, ok := req.Distribution["INTRUS"]; ok && v > 0 {
+		writeIntrusPromptBlock(&b)
 	}
 
 	// Anti-duplicate context: in-job questions first (freshest, most likely

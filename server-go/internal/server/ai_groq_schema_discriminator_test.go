@@ -53,8 +53,8 @@ func TestGroqProvider_AdaptSchema_StripsEnumFromCategoryAndDifficultyInEveryBran
 	// not a flag under MEMOTION — see buildQuestionSchema). It shares the
 	// exact same common{TYPE,CATEGORY,QUESTION,TIME,DIFFICULTY} base as
 	// every other branch, so it must pass this exact same check.
-	if len(branches) != 6 {
-		t.Fatalf("Expected 6 anyOf branches (SPEEDY/QCM/MEMORY/MEMOTION/MEMOTION_PLUS/ARDOISE), got %d", len(branches))
+	if len(branches) != 7 { // #334: INTRUS joined
+		t.Fatalf("Expected 7 anyOf branches (SPEEDY/QCM/MEMORY/MEMOTION/MEMOTION_PLUS/ARDOISE/INTRUS), got %d", len(branches))
 	}
 
 	for _, branch := range branches {
